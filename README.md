@@ -1,0 +1,27 @@
+# Hybrid Six
+
+Android app for the 6-week ATHX hybrid programme with Macros v2 nutrition. Spec: `docs/BUILD_PLAN.md`.
+
+## Build
+GitHub Actions builds a signed APK on every push to `main` and attaches it to a GitHub Release on every `v*` tag.
+No Android Studio needed. To build locally you need the Android SDK and Gradle 8.11+: `gradle :app:assembleRelease`.
+
+## One-time setup (Phase 0)
+1. Run `scripts/make-keystore.sh` once (needs `keytool` from any JDK). Keep `release.keystore` and `signing.properties` somewhere safe outside the repo; they are git-ignored.
+2. In the repo: Settings → Secrets and variables → Actions → New repository secret, four times:
+   `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+3. Push to `main`, then tag: `git tag v0.0.1 && git push --tags`. The APK appears under Releases.
+
+## Install on the phone
+Open the Releases page in the phone's browser, download the `.apk`, tap it, and allow the browser to install unknown apps when asked. Updates install over the top and keep your data, because every build is signed with the same key.
+
+### If direct installs are blocked
+Android is phasing in developer verification. If the phone refuses the APK:
+- **ADB over USB:** enable Developer options → USB debugging, then on a computer with platform-tools: `adb install -r HybridSix-x.y.z.apk`.
+- **Advanced flow:** Settings → Security → the one-time "install from unverified developers" flow (name varies by phone), then install as normal.
+- **Limited-distribution account:** register a free hobbyist developer account and add the phone's device ID.
+
+## Layout
+- `engine/` pure Kotlin calculations + unit tests (every rule in the plan lives here)
+- `app/` Jetpack Compose UI, Room, DataStore
+- `docs/` the plan and source files
