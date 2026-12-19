@@ -10,7 +10,7 @@ No Android Studio needed. To build locally you need the Android SDK and Gradle 8
 1. Run `scripts/make-keystore.sh` once (needs `keytool` from any JDK). Keep `release.keystore` and `signing.properties` somewhere safe outside the repo; they are git-ignored.
 2. In the repo: Settings → Secrets and variables → Actions → New repository secret, four times:
    `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
-3. Push to `main`, then tag: `git tag v0.0.1 && git push --tags`. The APK appears under Releases.
+3. Push to `main`. Every push builds and publishes a release `v0.0.<build number>` with the APK attached under Releases.
 
 ## Install on the phone
 Open the Releases page in the phone's browser, download the `.apk`, tap it, and allow the browser to install unknown apps when asked. Updates install over the top and keep your data, because every build is signed with the same key.
