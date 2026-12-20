@@ -7,6 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -109,6 +110,7 @@ fun TrainScreen(s: Settings) {
             var total = 0; var done = 0
             def.exercises.forEach { e ->
                 val r = Plan.resolve(e, week, liftConfigs, s.deloadWeek)
+                val tk: Double? = r.targetKg
                 total += r.sets
                 val isPu = e.lift == "pu"
                 val hint = if (e.isMainLift && e.pct == null && week > 1) {
@@ -120,8 +122,8 @@ fun TrainScreen(s: Settings) {
                 Card(accent = if (e.isMainLift) P.acc else null) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f)) { H3(r.name); MonoText("${r.sets}×${r.reps}", size = 13) }
-                        if (r.targetKg != null) Column(horizontalAlignment = Alignment.End) {
-                            androidx.compose.material3.Text((if (isPu) "+" else "") + r.targetKg.kg(), fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, color = P.acc, lineHeight = 40.sp)
+                        if (tk != null) Column(horizontalAlignment = Alignment.End) {
+                            androidx.compose.material3.Text((if (isPu) "+" else "") + tk.kg(), fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, color = P.acc, lineHeight = 40.sp)
                             MonoText(r.pctLabel ?: "KG TARGET", size = 11)
                         }
                     }
@@ -135,7 +137,7 @@ fun TrainScreen(s: Settings) {
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             MonoText("${i + 1}", size = 12, weight = FontWeight.Medium)
                             if (!e.noLoad) {
-                                Field(log.kg, { v -> app.io { dao.upsert(log.copy(kg = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), placeholder = r.targetKg?.kg() ?: "kg", decimal = true, center = true, okBorder = log.done)
+                                Field(log.kg, { v -> app.io { dao.upsert(log.copy(kg = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), placeholder = tk?.kg() ?: "kg", decimal = true, center = true, okBorder = log.done)
                                 MonoText("kg", size = 12, weight = FontWeight.Normal)
                             }
                             Field(log.reps, { v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), placeholder = r.targetReps?.toString() ?: "", numeric = true, center = true, okBorder = log.done)
@@ -144,7 +146,7 @@ fun TrainScreen(s: Settings) {
                                 val nowDone = !log.done
                                 var n = log.copy(done = nowDone, ts = System.currentTimeMillis())
                                 if (nowDone) {
-                                    if (n.kg.isBlank() && r.targetKg != null && !e.noLoad) n = n.copy(kg = r.targetKg.kg())
+                                    if (n.kg.isBlank() && tk != null && !e.noLoad) n = n.copy(kg = tk.kg())
                                     if (n.reps.isBlank() && r.targetReps != null) n = n.copy(reps = r.targetReps.toString())
                                     if (s.restTimerOn) {
                                         val secs = if (e.isMainLift) s.restMainSec else s.restAccessorySec
