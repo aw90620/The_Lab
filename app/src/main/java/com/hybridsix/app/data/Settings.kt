@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.hybridsix.engine.*
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -102,5 +103,5 @@ class SettingsStore(private val context: Context) {
         }
     }
     suspend fun replace(s: Settings) = update { s }
-    suspend fun current(): Settings = kotlinx.coroutines.flow.first(flow)
+    suspend fun current(): Settings = flow.first()
 }
