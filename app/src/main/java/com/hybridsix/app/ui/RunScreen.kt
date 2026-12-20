@@ -14,15 +14,15 @@ import com.hybridsix.app.data.TimeTrial
 import com.hybridsix.engine.Running
 
 @Composable
-fun RunScreen(s: Settings) {
+fun RunContent(s: Settings) {
     val app = App.instance; val dao = app.db.dao()
-    val tt by dao.timeTrial(s.cycle).collectAsStateWithLifecycle(null)
-    val trial = tt ?: TimeTrial("tt|${s.cycle}", s.cycle)
+    val tt by dao.timeTrial(s.plan.id, s.cycle).collectAsStateWithLifecycle(null)
+    val trial = tt ?: TimeTrial("${s.plan.id}|tt|${s.cycle}", s.cycle, plan = s.plan.id)
     val hr = s.effectiveMaxHr; val z2 = Running.zone2(hr); val hard = Running.hardReps(hr)
     val cur = Running.parseTime(s.current5k) ?: 28 * 60; val goal = Running.parseTime(s.goal5k) ?: 25 * 60
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
-        H2("Running")
+    Column(Modifier.fillMaxWidth()) {
+        H2("Running", modifier = Modifier.padding(top = 22.dp))
         Note("Three runs a week: Zone 2 on Monday, VO2 max intervals on Tuesday, intervals on Thursday. Goal ${s.goal5k} for 5 km from ${s.current5k}.")
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             KV("${z2.first}–${z2.last}", "Zone 2 HR (bpm)", P.run, Modifier.weight(1f))
@@ -74,7 +74,6 @@ fun RunScreen(s: Settings) {
                 }
             } else { Spacer(Modifier.height(6.dp)); Note("Enter both times to see the change.", size = 12) }
         }
-        Spacer(Modifier.height(24.dp))
     }
 }
 

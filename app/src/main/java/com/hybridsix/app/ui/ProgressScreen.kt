@@ -33,12 +33,13 @@ fun CheckInRow.toEntry() = CheckInEntry(absWeek(cycle, week), avgWeight.d(), avg
 @Composable
 fun ProgressScreen(s: Settings) {
     val app = App.instance; val dao = app.db.dao()
-    val sessions by dao.sessions(s.cycle).collectAsStateWithLifecycle(emptyList())
-    val allSets by dao.allSets(s.cycle).collectAsStateWithLifecycle(emptyList())
+    val plan = s.plan
+    val sessions by dao.sessions(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
+    val allSets by dao.allSets(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
     val allCheckIns by dao.allCheckIns().collectAsStateWithLifecycle(emptyList())
     val weekStart0 = s.start
     val weekEntries by dao.entriesBetween(weekStart0.toString(), weekStart0.plusDays(41).toString()).collectAsStateWithLifecycle(emptyList())
-    val checkIns = allCheckIns.filter { it.cycle == s.cycle }
+    val checkIns = allCheckIns.filter { it.cycle == s.cycle && it.plan == plan.id }
     val bw = effectiveBodyweight(s, allCheckIns)
     val cfg = s.nutrition
     val floor = Nutrition.proteinFloor(bw, cfg)
@@ -72,7 +73,7 @@ fun ProgressScreen(s: Settings) {
                         val ch = if (present.size >= 2 && present.first() != present.last()) Lifting.percentChange(present.first(), present.last()) else null
                         Divider()
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Cell(if (k == "pu") "Pull-up (bw + added)" else Plan.lift(k).name, 150)
+                            Cell(if (k == "pu") "Pull-up (bw + added)" else plan.lift(k).name, 150)
                             vals.forEach { v -> Box(Modifier.width(58.dp).padding(4.dp)) { MonoText(v?.let { "%.1f".format(it) } ?: "", color = P.ink, size = 13) } }
                             Box(Modifier.width(70.dp).padding(4.dp)) { MonoText(ch?.let { (if (it > 0) "+" else "") + "%.1f%%".format(it) } ?: "", color = if (ch == null) P.mute else if (ch > 0) P.ok else P.acc, size = 14, weight = FontWeight.Medium) }
                         }
@@ -103,7 +104,7 @@ fun ProgressScreen(s: Settings) {
         H2("Weekly check-in", modifier = Modifier.padding(top = 22.dp))
         Note("Fill in every Sunday: the week's average morning weight (3–4 weigh-ins), sleep, energy and soreness. Average protein fills in from the food log.")
         (1..6).forEach { w ->
-            val row = checkIns.firstOrNull { it.week == w } ?: CheckInRow(CheckInRow.id(s.cycle, w), s.cycle, w)
+            val row = checkIns.firstOrNull { it.week == w } ?: CheckInRow(CheckInRow.id(plan.id, s.cycle, w), s.cycle, w, plan = plan.id)
             val n = Weekday.values().take(6).count { d -> sessions.any { it.week == w && it.day == d.name && it.done } }
             val ws = s.start.plusDays(((w - 1) * 7).toLong()); val we = ws.plusDays(6)
             val days = weekEntries.filter { it.date >= ws.toString() && it.date <= we.toString() }.groupBy { it.date }
@@ -161,6 +162,8 @@ fun ProgressScreen(s: Settings) {
             }
         }
 
+        RunContent(s)
+
         H2("Next cycle", modifier = Modifier.padding(top = 22.dp))
         Card {
             Note("Cycle ${s.cycle} started ${s.start.format(DateTimeFormatter.ofPattern("d MMM yyyy"))}. Start next cycle sets each lift's start load to its last completed Week 6 load (or keeps the current start if none was logged), moves the start date on 6 weeks and keeps every log.")
@@ -169,7 +172,7 @@ fun ProgressScreen(s: Settings) {
             Btn(if (arm) "Tap again to start cycle ${s.cycle + 1}" else "Start next cycle", primary = arm, small = true) {
                 if (!arm) { arm = true; return@Btn }
                 val newLifts = s.lifts.toMutableMap()
-                Plan.programme.lifts.forEach { l ->
+                plan.lifts.forEach { l ->
                     val ids = if (l.id == "dl") listOf("dl", "dl2") else listOf(l.id)
                     val best = allSets.filter { it.week == 6 && it.exerciseId in ids && it.done }.mapNotNull { it.kg.d() }.maxOrNull()
                     val cur = s.lifts[l.id] ?: LiftSetting(l.start, l.increment)

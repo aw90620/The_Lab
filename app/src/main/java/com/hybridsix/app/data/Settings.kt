@@ -38,6 +38,7 @@ data class ModeSetting(
 @Serializable
 data class Settings(
     val onboarded: Boolean = false,
+    val planId: String = "athx",
     val bodyweight: Double = 95.0,
     val targetWeight: Double = 87.0,
     val goalMode: GoalMode = GoalMode.CUT,
@@ -49,9 +50,10 @@ data class Settings(
     val cycle: Int = 1,
     val cut: ModeSetting = ModeSetting.from(NutritionConfig.CUT),
     val maintain: ModeSetting = ModeSetting.from(NutritionConfig.MAINTAIN),
-    val weekTiers: Map<Weekday, Tier> = NutritionConfig.DEFAULT_WEEK,
+    /** Per-weekday tier overrides; null means the plan's own tiers. */
+    val tierOverride: Map<Weekday, Tier>? = null,
     val carbAdjust: Map<Tier, Int> = emptyMap(),
-    val lifts: Map<String, LiftSetting> = Plan.programme.lifts.associate { it.id to LiftSetting(it.start, it.increment) },
+    val lifts: Map<String, LiftSetting> = Plans.get("athx").lifts.associate { it.id to LiftSetting(it.start, it.increment) },
     val athxSpeed: String = "",
     val athxSnatch: String = "",
     val athxKb: String = "",
@@ -62,14 +64,16 @@ data class Settings(
     val remindCheckIn: Boolean = false,
     val remindSupplements: Boolean = false,
 ) {
+    val plan: Programme get() = Plans.get(planId)
+    val weekTiers: Map<Weekday, Tier> get() = tierOverride ?: plan.weekTiers
     val mode: ModeSetting get() = if (goalMode == GoalMode.CUT) cut else maintain
     val nutrition: NutritionConfig get() = mode.toConfig()
     val adjust: CarbAdjust get() = CarbAdjust(carbAdjust)
     fun liftConfig(id: String): LiftConfig {
-        val def = Plan.lift(id); val s = lifts[id] ?: LiftSetting(def.start, def.increment)
+        val def = plan.lift(id); val s = lifts[id] ?: LiftSetting(def.start, def.increment)
         return LiftConfig(id, s.start, s.increment, def.step)
     }
-    val liftConfigs: Map<String, LiftConfig> get() = Plan.programme.lifts.associate { it.id to liftConfig(it.id) }
+    val liftConfigs: Map<String, LiftConfig> get() = plan.lifts.associate { it.id to liftConfig(it.id) }
     val effectiveMaxHr: Int get() = maxHr ?: age?.let { Running.estimateMaxHr(it) } ?: 190
     val start: LocalDate get() = runCatching { LocalDate.parse(startDate) }.getOrDefault(nextMonday())
 

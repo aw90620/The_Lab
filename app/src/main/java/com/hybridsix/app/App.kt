@@ -6,7 +6,7 @@ import android.app.NotificationManager
 import com.hybridsix.app.data.AppDb
 import com.hybridsix.app.data.Food
 import com.hybridsix.app.data.SettingsStore
-import com.hybridsix.engine.Plan
+import com.hybridsix.engine.Plans
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,7 +35,7 @@ class App : Application() {
     private suspend fun seedFoods() {
         val dao = db.dao()
         if (dao.foodCount() == 0) {
-            dao.upsertFoods(Plan.foods.foods.map { Food(it.id, it.name, it.serving, it.protein, it.carbs, it.fat, it.note, builtIn = true) })
+            dao.upsertFoods(Plans.foods.foods.map { Food(it.id, it.name, it.serving, it.protein, it.carbs, it.fat, it.note, builtIn = true) })
         }
     }
 

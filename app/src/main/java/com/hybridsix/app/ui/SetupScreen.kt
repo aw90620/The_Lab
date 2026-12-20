@@ -23,7 +23,14 @@ fun SetupScreen(s: Settings) {
     fun save(f: (Settings) -> Settings) = app.save(f)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
-        H2("You")
+        H2("Plan")
+        Card {
+            Note("Each plan keeps its own logs. Switching changes the sessions, the day types and so the macros; your settings and lifts carry over.", size = 12)
+            Spacer(Modifier.height(8.dp))
+            Plans.all.forEach { p -> PlanCard(p, s.planId == p.id) { if (s.planId != p.id) save { it.copy(planId = p.id, tierOverride = null) } } }
+        }
+
+        H2("You", modifier = Modifier.padding(top = 22.dp))
         Card {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Labeled("Bodyweight (kg)", Modifier.weight(1f)) { Field(s.bodyweight.kg(), { v -> v.d()?.let { x -> save { it.copy(bodyweight = x) } } }, decimal = true) }
@@ -59,7 +66,7 @@ fun SetupScreen(s: Settings) {
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 Column {
                     Row { SCell("Lift", 150, head = true); SCell("Start", 64, head = true); SCell("+/wk", 64, head = true); (1..6).forEach { SCell("W$it", 56, head = true) }; SCell("Sets × reps", 150, head = true) }
-                    Plan.programme.lifts.forEach { l ->
+                    s.plan.lifts.forEach { l ->
                         val cur = s.lifts[l.id] ?: LiftSetting(l.start, l.increment)
                         val cfg = s.liftConfig(l.id)
                         Divider()
@@ -90,11 +97,12 @@ fun SetupScreen(s: Settings) {
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.padding(vertical = 3.dp)) {
                     MonoText(d.name, color = P.ink, size = 13); Spacer(Modifier.width(10.dp))
                     Tier.values().forEach { t ->
-                        Chip(t.short(), s.weekTiers[d] == t, modifier = Modifier.weight(1f).padding(horizontal = 2.dp)) { save { it.copy(weekTiers = it.weekTiers + (d to t)) } }
+                        Chip(t.short(), s.weekTiers[d] == t, modifier = Modifier.weight(1f).padding(horizontal = 2.dp)) { save { it.copy(tierOverride = it.weekTiers + (d to t)) } }
                     }
                 }
             }
-            Note("VH very high · H high · M moderate · R rest", size = 12)
+            Note("VH very high · H high · M moderate · R rest. Defaults come from the plan.", size = 12)
+            if (s.tierOverride != null) { Spacer(Modifier.height(6.dp)); Btn("Reset to plan defaults", small = true) { save { it.copy(tierOverride = null) } } }
         }
 
         H2("ATHX loads", modifier = Modifier.padding(top = 22.dp))
@@ -175,9 +183,9 @@ private fun BestSetHelper(s: Settings) {
     var liftId by remember { mutableStateOf("sq") }
     var load by remember { mutableStateOf("") }
     var reps by remember { mutableStateOf("") }
-    val def = Plan.lift(liftId)
+    val def = s.plan.lift(liftId)
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Plan.programme.lifts.forEach { l -> Chip(l.name.substringBefore(" (").take(14), liftId == l.id) { liftId = l.id } }
+        s.plan.lifts.forEach { l -> Chip(l.name.substringBefore(" (").take(14), liftId == l.id) { liftId = l.id } }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
         Labeled(if (liftId == "pu") "Added kg (best set)" else "Load (kg)", Modifier.weight(1f)) { Field(load, { load = it }, decimal = true, center = true) }
@@ -236,8 +244,8 @@ private fun DataSection(s: Settings) {
     Note("Your logs save to this phone. Export gives you an Excel file with one sheet per day plus nutrition, targets, check-ins and estimated 1RM.", size = 13)
     Spacer(Modifier.height(10.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Btn("Export spreadsheet", primary = true, small = true) { saveXlsx.launch("Hybrid Six Log.xlsx") }
-        Btn("Save backup file", small = true) { saveJson.launch("Hybrid Six backup.json") }
+        Btn("Export spreadsheet", primary = true, small = true) { saveXlsx.launch("The Wolf log.xlsx") }
+        Btn("Save backup file", small = true) { saveJson.launch("The Wolf backup.json") }
     }
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -245,7 +253,7 @@ private fun DataSection(s: Settings) {
             scope.launch {
                 val b = com.hybridsix.app.data.Backup.export(dao, s)
                 val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
-                cm.setPrimaryClip(android.content.ClipData.newPlainText("Hybrid Six backup", b)); msg = "Backup copied to the clipboard."
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("The Wolf backup", b)); msg = "Backup copied to the clipboard."
             }
         }
         Btn(if (arm) "Tap again to erase" else "Erase all logs", small = true) {
@@ -254,7 +262,7 @@ private fun DataSection(s: Settings) {
         }
     }
     Spacer(Modifier.height(16.dp)); H3("Restore from a backup", size = 18)
-    Note("A Hybrid Six backup, or a backup from the Six Week Hybrid Log web app. This replaces everything currently in the app.", size = 12)
+    Note("A Wolf backup, or a backup from the Six Week Hybrid Log web app. This replaces everything currently in the app.", size = 12)
     Spacer(Modifier.height(8.dp))
     Btn("Open backup file", small = true) { openJson.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "*/*")) }
     Spacer(Modifier.height(10.dp)); Labeled("Or paste a copied backup") { Field(pasted, { pasted = it }, mono = false, singleLine = false) }
@@ -264,5 +272,5 @@ private fun DataSection(s: Settings) {
     }
     if (msg.isNotBlank()) { Spacer(Modifier.height(8.dp)); Note(msg, color = P.ink) }
     Spacer(Modifier.height(10.dp))
-    MonoText("Hybrid Six v${BuildConfig.VERSION_NAME} · cycle ${s.cycle}", size = 12)
+    MonoText("The Wolf v${BuildConfig.VERSION_NAME} · ${s.plan.name} · cycle ${s.cycle}", size = 12)
 }

@@ -1,12 +1,12 @@
 package com.hybridsix.app.data
 
-import com.hybridsix.engine.Plan
+import com.hybridsix.engine.Plans
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.*
 
 @Serializable
 data class BackupFile(
-    val app: String = "Hybrid Six",
+    val app: String = "The Wolf",
     val v: Int = 1,
     val exportedAt: Long = System.currentTimeMillis(),
     val settings: Settings,
@@ -37,9 +37,9 @@ object Backup {
         val root = runCatching { json.parseToJsonElement(text.trim()).jsonObject }.getOrNull()
             ?: return Result.Err("That does not look like a backup. Copy the whole text again and retry.")
         return when {
-            root["app"]?.jsonPrimitive?.contentOrNull == "Hybrid Six" -> restore(root, dao, store)
+            root["app"]?.jsonPrimitive?.contentOrNull in setOf("The Wolf", "Hybrid Six") -> restore(root, dao, store)
             root["cfg"] != null && root["logs"] != null -> importHtml(root, dao, store)
-            else -> Result.Err("That text is not a Hybrid Six or Six Week Hybrid Log backup.")
+            else -> Result.Err("That text is not a Wolf or Six Week Hybrid Log backup.")
         }
     }
 
@@ -61,7 +61,7 @@ object Backup {
     private suspend fun importHtml(root: JsonObject, dao: LogDao, store: SettingsStore): Result {
         fun str(o: JsonObject?, k: String) = o?.get(k)?.jsonPrimitive?.contentOrNull ?: ""
         val cfg = root["cfg"]?.jsonObject
-        val cycle = 1
+        val cycle = 1; val plan = "athx"
         val sets = mutableListOf<SetLog>()
         root["logs"]?.jsonObject?.forEach { (key, arr) ->
             val p = key.split("|"); if (p.size != 3) return@forEach
@@ -69,15 +69,15 @@ object Backup {
             arr.jsonArray.forEachIndexed { i, el ->
                 val o = el as? JsonObject ?: return@forEachIndexed
                 val k = str(o, "k"); val r = str(o, "r"); val d = o["d"]?.jsonPrimitive?.booleanOrNull ?: false
-                if (k.isNotEmpty() || r.isNotEmpty() || d) sets += SetLog(SetLog.id(cycle, w, day, ex, i), cycle, w, day, ex, i, k, r, d)
+                if (k.isNotEmpty() || r.isNotEmpty() || d) sets += SetLog(SetLog.id(plan, cycle, w, day, ex, i), cycle, w, day, ex, i, k, r, d, plan = plan)
             }
         }
         val sessions = mutableMapOf<String, SessionLog>()
-        fun session(w: Int, day: String) = sessions.getOrPut(SessionLog.id(cycle, w, day)) { SessionLog(SessionLog.id(cycle, w, day), cycle, w, day) }
+        fun session(w: Int, day: String) = sessions.getOrPut(SessionLog.id(plan, cycle, w, day)) { SessionLog(SessionLog.id(plan, cycle, w, day), cycle, w, day, plan = plan) }
         root["done"]?.jsonObject?.forEach { (key, v) ->
             val p = key.split("|"); if (p.size != 2) return@forEach
             val w = p[0].toIntOrNull()?.plus(1) ?: return@forEach
-            if (v.jsonPrimitive.booleanOrNull == true) sessions[SessionLog.id(cycle, w, p[1].uppercase())] = session(w, p[1].uppercase()).copy(done = true)
+            if (v.jsonPrimitive.booleanOrNull == true) sessions[SessionLog.id(plan, cycle, w, p[1].uppercase())] = session(w, p[1].uppercase()).copy(done = true)
         }
         root["run"]?.jsonObject?.forEach { (key, v) ->
             val p = key.split("|"); val o = v as? JsonObject ?: return@forEach
@@ -89,26 +89,26 @@ object Backup {
         val ticks = root["chk"]?.jsonObject?.mapNotNull { (key, v) ->
             val p = key.split("|"); if (p.size != 3) return@mapNotNull null
             val w = p[0].toIntOrNull()?.plus(1) ?: return@mapNotNull null; val i = p[2].toIntOrNull() ?: return@mapNotNull null
-            RecoveryTick(RecoveryTick.id(cycle, w, i), cycle, w, i, v.jsonPrimitive.booleanOrNull == true)
+            RecoveryTick(RecoveryTick.id(plan, cycle, w, i), cycle, w, i, v.jsonPrimitive.booleanOrNull == true, plan)
         } ?: emptyList()
         val checkIns = root["ck"]?.jsonObject?.mapNotNull { (key, v) ->
             val w = key.toIntOrNull()?.plus(1) ?: return@mapNotNull null; val o = v as? JsonObject ?: return@mapNotNull null
-            CheckInRow(CheckInRow.id(cycle, w), cycle, w, str(o, "bw"), str(o, "sleep"), str(o, "energy"), str(o, "sore"), "", str(o, "best"))
+            CheckInRow(CheckInRow.id(plan, cycle, w), cycle, w, str(o, "bw"), str(o, "sleep"), str(o, "energy"), str(o, "sore"), "", str(o, "best"), plan = plan)
         } ?: emptyList()
         val tt = root["tt"]?.jsonObject
         val lifts = cfg?.get("lifts")?.jsonObject?.mapNotNull { (id, v) ->
             val o = v as? JsonObject ?: return@mapNotNull null
-            val def = Plan.programme.lifts.firstOrNull { it.id == id } ?: return@mapNotNull null
+            val def = Plans.get(plan).lifts.firstOrNull { it.id == id } ?: return@mapNotNull null
             id to LiftSetting(str(o, "s").toDoubleOrNull() ?: def.start, str(o, "i").toDoubleOrNull() ?: def.increment)
         }?.toMap() ?: emptyMap()
         val ath = cfg?.get("ath")?.jsonObject
 
         clearAll(dao)
         dao.upsertSets(sets); dao.upsertSessions(sessions.values.toList()); dao.upsertTicks(ticks); dao.upsertCheckIns(checkIns)
-        if (tt != null) dao.upsertTimeTrials(listOf(TimeTrial("tt|$cycle", cycle, str(tt, "w1"), str(tt, "w6"))))
+        if (tt != null) dao.upsertTimeTrials(listOf(TimeTrial("$plan|tt|$cycle", cycle, str(tt, "w1"), str(tt, "w6"), plan)))
         store.update { s ->
             s.copy(
-                onboarded = true, cycle = cycle,
+                onboarded = true, cycle = cycle, planId = plan,
                 bodyweight = str(cfg, "bw").toDoubleOrNull() ?: s.bodyweight,
                 maxHr = str(cfg, "hr").toIntOrNull() ?: s.maxHr,
                 current5k = str(cfg, "base").ifBlank { s.current5k }, goal5k = str(cfg, "goal").ifBlank { s.goal5k },

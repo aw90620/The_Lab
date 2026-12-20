@@ -196,6 +196,18 @@ class PlanTest {
         assertEquals(5, sq.sets); assertEquals(3, sq.targetReps); assertEquals(107.5, sq.targetKg)
     }
 
+    @Test fun bothPlansLoadWithTiers() {
+        assertEquals(listOf("athx", "fullbody"), Plans.all.map { it.id })
+        val fb = Plans.get("fullbody")
+        assertEquals(7, fb.days.size); assertEquals(2, fb.runsPerWeek); assertEquals(3, fb.liftDays)
+        assertEquals(Tier.VERY_HIGH, fb.weekTiers.getValue(Weekday.MON)); assertEquals(Tier.MODERATE, fb.weekTiers.getValue(Weekday.WED))
+        assertEquals(NutritionConfig.DEFAULT_WEEK, Plans.get("athx").weekTiers)
+        val sq = Plans.resolve(fb, fb.day(Weekday.TUE).exercises.first { it.id == "sq" }, 1, emptyMap())
+        assertEquals(150, sq.rest); assertEquals(80.0, sq.targetKg)
+        // Every exercise has a positive rest and every lift id resolves
+        Plans.all.forEach { p -> p.days.forEach { d -> d.exercises.forEach { e -> assertTrue(e.rest > 0); if (e.lift != null) p.lift(e.lift!!) } } }
+    }
+
     @Test fun foodsAndMeals() {
         val f = Plan.foods
         assertEquals(18, f.foods.size)

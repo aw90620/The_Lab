@@ -12,9 +12,10 @@ data class SetLog(
     @PrimaryKey val id: String,
     val cycle: Int, val week: Int, val day: String, val exerciseId: String, val setIndex: Int,
     val kg: String = "", val reps: String = "", val done: Boolean = false, val ts: Long = 0,
+    @ColumnInfo(defaultValue = "athx") val plan: String = "athx",
 ) {
     companion object {
-        fun id(cycle: Int, week: Int, day: String, ex: String, i: Int) = "$cycle|$week|$day|$ex|$i"
+        fun id(plan: String, cycle: Int, week: Int, day: String, ex: String, i: Int) = "$plan|$cycle|$week|$day|$ex|$i"
     }
 }
 
@@ -27,14 +28,15 @@ data class SessionLog(
     val done: Boolean = false,
     val condTime: String = "", val condRounds: String = "", val condNotes: String = "",
     val runA: String = "", val runDistance: String = "", val runHr: String = "", val runNotes: String = "",
+    @ColumnInfo(defaultValue = "athx") val plan: String = "athx",
 ) {
-    companion object { fun id(cycle: Int, week: Int, day: String) = "$cycle|$week|$day" }
+    companion object { fun id(plan: String, cycle: Int, week: Int, day: String) = "$plan|$cycle|$week|$day" }
 }
 
 @Serializable
 @Entity(tableName = "recovery_tick")
-data class RecoveryTick(@PrimaryKey val id: String, val cycle: Int, val week: Int, val item: Int, val done: Boolean) {
-    companion object { fun id(cycle: Int, week: Int, item: Int) = "$cycle|$week|$item" }
+data class RecoveryTick(@PrimaryKey val id: String, val cycle: Int, val week: Int, val item: Int, val done: Boolean, @ColumnInfo(defaultValue = "athx") val plan: String = "athx") {
+    companion object { fun id(plan: String, cycle: Int, week: Int, item: Int) = "$plan|$cycle|$week|$item" }
 }
 
 @Serializable
@@ -58,33 +60,34 @@ data class CheckInRow(
     @PrimaryKey val id: String, val cycle: Int, val week: Int,
     val avgWeight: String = "", val avgSleep: String = "", val energy: String = "", val soreness: String = "",
     val avgProtein: String = "", val best: String = "", val applied: String = "",
+    @ColumnInfo(defaultValue = "athx") val plan: String = "athx",
 ) {
-    companion object { fun id(cycle: Int, week: Int) = "$cycle|$week" }
+    companion object { fun id(plan: String, cycle: Int, week: Int) = "$plan|$cycle|$week" }
 }
 
 @Serializable
 @Entity(tableName = "time_trial")
-data class TimeTrial(@PrimaryKey val id: String, val cycle: Int, val week1: String = "", val week6: String = "")
+data class TimeTrial(@PrimaryKey val id: String, val cycle: Int, val week1: String = "", val week6: String = "", @ColumnInfo(defaultValue = "athx") val plan: String = "athx")
 
 @Dao
 interface LogDao {
-    @Query("SELECT * FROM set_log WHERE cycle = :cycle AND week = :week AND day = :day")
-    fun sets(cycle: Int, week: Int, day: String): Flow<List<SetLog>>
-    @Query("SELECT * FROM set_log WHERE cycle = :cycle")
-    fun allSets(cycle: Int): Flow<List<SetLog>>
+    @Query("SELECT * FROM set_log WHERE plan = :plan AND cycle = :cycle AND week = :week AND day = :day")
+    fun sets(plan: String, cycle: Int, week: Int, day: String): Flow<List<SetLog>>
+    @Query("SELECT * FROM set_log WHERE plan = :plan AND cycle = :cycle")
+    fun allSets(plan: String, cycle: Int): Flow<List<SetLog>>
     @Query("SELECT * FROM set_log")
     suspend fun allSetsOnce(): List<SetLog>
     @Upsert suspend fun upsert(s: SetLog)
     @Upsert suspend fun upsertSets(s: List<SetLog>)
 
-    @Query("SELECT * FROM session_log WHERE cycle = :cycle")
-    fun sessions(cycle: Int): Flow<List<SessionLog>>
+    @Query("SELECT * FROM session_log WHERE plan = :plan AND cycle = :cycle")
+    fun sessions(plan: String, cycle: Int): Flow<List<SessionLog>>
     @Query("SELECT * FROM session_log") suspend fun allSessionsOnce(): List<SessionLog>
     @Upsert suspend fun upsert(s: SessionLog)
     @Upsert suspend fun upsertSessions(s: List<SessionLog>)
 
-    @Query("SELECT * FROM recovery_tick WHERE cycle = :cycle")
-    fun recovery(cycle: Int): Flow<List<RecoveryTick>>
+    @Query("SELECT * FROM recovery_tick WHERE plan = :plan AND cycle = :cycle")
+    fun recovery(plan: String, cycle: Int): Flow<List<RecoveryTick>>
     @Query("SELECT * FROM recovery_tick") suspend fun allRecoveryOnce(): List<RecoveryTick>
     @Upsert suspend fun upsert(t: RecoveryTick)
     @Upsert suspend fun upsertTicks(t: List<RecoveryTick>)
@@ -102,13 +105,13 @@ interface LogDao {
     @Insert suspend fun insertEntries(e: List<FoodEntry>)
     @Delete suspend fun delete(e: FoodEntry)
 
-    @Query("SELECT * FROM check_in WHERE cycle = :cycle") fun checkIns(cycle: Int): Flow<List<CheckInRow>>
+    @Query("SELECT * FROM check_in WHERE plan = :plan AND cycle = :cycle") fun checkIns(plan: String, cycle: Int): Flow<List<CheckInRow>>
     @Query("SELECT * FROM check_in") fun allCheckIns(): Flow<List<CheckInRow>>
     @Query("SELECT * FROM check_in") suspend fun allCheckInsOnce(): List<CheckInRow>
     @Upsert suspend fun upsert(c: CheckInRow)
     @Upsert suspend fun upsertCheckIns(c: List<CheckInRow>)
 
-    @Query("SELECT * FROM time_trial WHERE cycle = :cycle") fun timeTrial(cycle: Int): Flow<TimeTrial?>
+    @Query("SELECT * FROM time_trial WHERE plan = :plan AND cycle = :cycle") fun timeTrial(plan: String, cycle: Int): Flow<TimeTrial?>
     @Query("SELECT * FROM time_trial") suspend fun allTimeTrialsOnce(): List<TimeTrial>
     @Upsert suspend fun upsert(t: TimeTrial)
     @Upsert suspend fun upsertTimeTrials(t: List<TimeTrial>)
@@ -123,12 +126,19 @@ interface LogDao {
 
 @Database(
     entities = [SetLog::class, SessionLog::class, RecoveryTick::class, Food::class, FoodEntry::class, CheckInRow::class, TimeTrial::class],
-    version = 1, exportSchema = false,
+    version = 2, exportSchema = false,
 )
 abstract class AppDb : RoomDatabase() {
     abstract fun dao(): LogDao
     companion object {
+        private val M1_2 = object : androidx.room.migration.Migration(1, 2) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                listOf("set_log", "session_log", "recovery_tick", "check_in", "time_trial").forEach {
+                    db.execSQL("ALTER TABLE $it ADD COLUMN plan TEXT NOT NULL DEFAULT 'athx'")
+                }
+            }
+        }
         fun build(context: Context): AppDb =
-            Room.databaseBuilder(context, AppDb::class.java, "hybridsix.db").fallbackToDestructiveMigration().build()
+            Room.databaseBuilder(context, AppDb::class.java, "hybridsix.db").addMigrations(M1_2).fallbackToDestructiveMigration().build()
     }
 }

@@ -68,19 +68,19 @@ object Xlsx {
 
     /** Build every sheet from the current cycle's logs. */
     suspend fun build(dao: LogDao, s: Settings): List<Sheet> {
-        val c = s.cycle
-        val sets = dao.allSetsOnce().filter { it.cycle == c }; val sessions = dao.allSessionsOnce().filter { it.cycle == c }
-        val ticks = dao.allRecoveryOnce().filter { it.cycle == c }; val checks = dao.allCheckInsOnce()
-        val tt = dao.allTimeTrialsOnce().firstOrNull { it.cycle == c }; val entries = dao.allEntriesOnce()
+        val c = s.cycle; val plan = s.plan; val pid = plan.id
+        val sets = dao.allSetsOnce().filter { it.cycle == c && it.plan == pid }; val sessions = dao.allSessionsOnce().filter { it.cycle == c && it.plan == pid }
+        val ticks = dao.allRecoveryOnce().filter { it.cycle == c && it.plan == pid }; val checks = dao.allCheckInsOnce().filter { it.plan == pid }
+        val tt = dao.allTimeTrialsOnce().firstOrNull { it.cycle == c && it.plan == pid }; val entries = dao.allEntriesOnce()
         val cfgs = s.liftConfigs; val out = mutableListOf<Sheet>()
-        val names = mapOf(Weekday.MON to "Monday_Pull", Weekday.TUE to "Tuesday_Push", Weekday.WED to "Wednesday_Legs", Weekday.THU to "Thursday_Upper_A", Weekday.FRI to "Friday_Lower", Weekday.SAT to "Saturday_Athletic")
+        val names = Weekday.values().take(6).associateWith { d -> val dd = plan.day(d); d.name.lowercase().replaceFirstChar { it.uppercase() } + "_" + dd.title.replace(Regex("[^A-Za-z0-9]+"), "_").trim('_') }
         names.forEach { (day, sheetName) ->
-            val def = Plan.day(day)
+            val def = plan.day(day)
             val hd = mutableListOf<Any?>("Exercise", "Sets x Reps", "Notes"); (1..6).forEach { hd += "W$it Weight (kg)"; hd += "W$it Reps" }
             val rows = mutableListOf<List<Any?>>(hd)
             def.exercises.forEach { e ->
-                val r0 = Plan.resolve(e, 1, cfgs)
-                val scheme = if (e.lift == null) "${e.sets}x${e.reps}" else if (e.setsReps != null) "${e.setsReps!![0]}x${e.setsReps!![1]}" else schemeStr(Plan.lift(e.lift!!))
+                val r0 = Plans.resolve(plan, e, 1, cfgs)
+                val scheme = if (e.lift == null) "${e.sets}x${e.reps}" else if (e.setsReps != null) "${e.setsReps!![0]}x${e.setsReps!![1]}" else schemeStr(plan.lift(e.lift!!))
                 val r = mutableListOf<Any?>(r0.name, scheme, e.note)
                 (1..6).forEach { w ->
                     val ss = sets.filter { it.week == w && it.day == day.name && it.exerciseId == e.id && (it.done || it.kg.isNotBlank() || it.reps.isNotBlank()) }.sortedBy { it.setIndex }
@@ -104,7 +104,7 @@ object Xlsx {
             out += Sheet(sheetName, rows, wd)
         }
         val sun = mutableListOf<List<Any?>>(listOf("Recovery", "Details", "W1", "W2", "W3", "W4", "W5", "W6"))
-        Plan.day(Weekday.SUN).recovery.forEachIndexed { i, it -> val r = mutableListOf<Any?>(it[0], it[1]); (1..6).forEach { w -> r += if (ticks.any { t -> t.week == w && t.item == i && t.done }) "Yes" else "" }; sun += r }
+        plan.day(Weekday.SUN).recovery.forEachIndexed { i, it -> val r = mutableListOf<Any?>(it[0], it[1]); (1..6).forEach { w -> r += if (ticks.any { t -> t.week == w && t.item == i && t.done }) "Yes" else "" }; sun += r }
         out += Sheet("Sunday_Rest", sun, listOf(18, 28, 8, 8, 8, 8, 8, 8))
         out += Sheet("Run_Progression", listOf(
             listOf("Run Type", "Weeks 1-2", "Weeks 3-4", "Weeks 5-6"), listOf("VO2 Max") + Running.VO2MAX, listOf("Intervals") + Running.INTERVALS, listOf("Zone 2") + Running.ZONE2,
@@ -123,14 +123,14 @@ object Xlsx {
         }
         out += Sheet("Nutrition", nut, listOf(12, 10, 10, 12, 12, 14, 14, 12, 12, 10, 10))
         val tg = mutableListOf<List<Any?>>(listOf("Lift", "Start (kg)", "Increment (kg/wk)", "W1", "W2", "W3", "W4", "W5", "W6", "Sets x Reps"))
-        Plan.programme.lifts.forEach { l -> val cfg = cfgs.getValue(l.id); val r = mutableListOf<Any?>(l.name, cfg.start, cfg.increment); (1..6).forEach { r += Lifting.target(cfg, it, s.deloadWeek) }; r += schemeStr(l); tg += r }
+        plan.lifts.forEach { l -> val cfg = cfgs.getValue(l.id); val r = mutableListOf<Any?>(l.name, cfg.start, cfg.increment); (1..6).forEach { r += Lifting.target(cfg, it, s.deloadWeek) }; r += schemeStr(l); tg += r }
         out += Sheet("Targets", tg, listOf(30, 11, 17, 8, 8, 8, 8, 8, 8, 28))
         val ck = mutableListOf<List<Any?>>(listOf("Cycle", "Week", "Avg bodyweight (kg)", "Avg sleep (h)", "Energy 1-5", "Soreness 1-5", "Avg protein (g)", "Sessions done /6", "Best performance", "Applied"))
         checks.sortedWith(compareBy({ it.cycle }, { it.week })).forEach { r -> val n = if (r.cycle == c) Weekday.values().take(6).count { d -> sessions.any { it.week == r.week && it.day == d.name && it.done } } else ""; ck += listOf(r.cycle, r.week, num(r.avgWeight), num(r.avgSleep), num(r.energy), num(r.soreness), num(r.avgProtein), n, r.best, r.applied) }
         out += Sheet("Check_In", ck, listOf(7, 7, 20, 14, 12, 14, 16, 18, 40, 30))
         val em = mutableListOf<List<Any?>>(listOf("Lift (best set, Epley)", "W1", "W2", "W3", "W4", "W5", "W6"))
         listOf("sq" to listOf("sq"), "bp" to listOf("bp"), "dl" to listOf("dl", "dl2"), "pu" to listOf("pu"), "ohp" to listOf("ohp")).forEach { (k, ids) ->
-            val r = mutableListOf<Any?>(if (k == "pu") "Pull-up (bodyweight + added)" else Plan.lift(k).name)
+            val r = mutableListOf<Any?>(if (k == "pu") "Pull-up (bodyweight + added)" else plan.lift(k).name)
             (1..6).forEach { w -> val v = Lifting.estimated1RM(sets.filter { it.week == w && it.exerciseId in ids }.map { LoggedSet(it.kg.d(), it.reps.i() ?: 0, it.done) }, if (k == "pu") bw else null); r += v?.let { Math.round(it * 10) / 10.0 } ?: "" }
             em += r
         }

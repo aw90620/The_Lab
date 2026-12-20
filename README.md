@@ -1,6 +1,6 @@
-# Hybrid Six
+# The Wolf
 
-Android app for the 6-week ATHX hybrid programme with Macros v2 nutrition. Spec: `docs/BUILD_PLAN.md`.
+Android app for six-week hybrid programmes (Hybrid ATHX, Full Body Hybrid) with Macros v2 nutrition. Spec: `docs/BUILD_PLAN.md`.
 
 ## Build
 GitHub Actions builds a signed APK on every push to `main` and attaches it to a GitHub Release on every `v*` tag.

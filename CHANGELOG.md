@@ -1,3 +1,11 @@
+## v1.1 — The Wolf
+- Renamed to The Wolf. Welcome screen lists the plans; pick one before onboarding
+- Plans: Hybrid ATHX and Full Body Hybrid (from the macros plan's week structure). Plans are JSON; each keeps its own logs; macros follow the plan's day types
+- Today tab: today's session with per-exercise rest, sets done and estimated time; Start workout; today's calories and macros with eaten progress and next meal; today's run with HR band and pace
+- Workout mode: one exercise at a time, big target, ticks, full-width rest countdown with +30 s and skip
+- Rest per exercise comes from the plan (main lifts 2:00 ATHX / 2:30 full body, accessories 1:00)
+- Run tab folded into Progress; Setup gets a plan switcher and reset of tier overrides
+
 ## v1.0 — Phase 5
 - Excel export (one sheet per day, Sunday, run progression, nutrition intake vs target, targets, check-ins, estimated 1RM)
 - JSON backup: save file, copy to clipboard, restore from file or pasted text; erase all logs

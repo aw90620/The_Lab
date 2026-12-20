@@ -31,13 +31,14 @@ fun TrainScreen(s: Settings) {
     var week by rememberSaveable { mutableStateOf(today.week) }
     var dayIdx by rememberSaveable { mutableStateOf(today.day.ordinal) }
     val day = Weekday.values()[dayIdx]
-    val def = Plan.day(day)
+    val plan = s.plan
+    val def = plan.day(day)
 
-    val sets by dao.sets(s.cycle, week, day.name).collectAsStateWithLifecycle(emptyList())
-    val prevSets by dao.sets(s.cycle, week - 1, day.name).collectAsStateWithLifecycle(emptyList())
-    val sessions by dao.sessions(s.cycle).collectAsStateWithLifecycle(emptyList())
-    val ticks by dao.recovery(s.cycle).collectAsStateWithLifecycle(emptyList())
-    val session = sessions.firstOrNull { it.week == week && it.day == day.name } ?: SessionLog(SessionLog.id(s.cycle, week, day.name), s.cycle, week, day.name)
+    val sets by dao.sets(plan.id, s.cycle, week, day.name).collectAsStateWithLifecycle(emptyList())
+    val prevSets by dao.sets(plan.id, s.cycle, week - 1, day.name).collectAsStateWithLifecycle(emptyList())
+    val sessions by dao.sessions(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
+    val ticks by dao.recovery(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
+    val session = sessions.firstOrNull { it.week == week && it.day == day.name } ?: SessionLog(SessionLog.id(plan.id, s.cycle, week, day.name), s.cycle, week, day.name, plan = plan.id)
     val setMap = sets.associateBy { it.id }
     val liftConfigs = s.liftConfigs
 
@@ -47,7 +48,7 @@ fun TrainScreen(s: Settings) {
         // Sticky top: brand, week chips, day chips
         Column(Modifier.fillMaxWidth().background(P.bg).padding(horizontal = 16.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                Row { H1("Hybrid "); H1("Six", color = P.acc) }
+                Column { Row { H1("The "); H1("Wolf", color = P.acc) }; MonoText(plan.name, size = 11) }
                 MonoText(
                     when {
                         !today.started -> "Starts " + s.start.format(DateTimeFormatter.ofPattern("EEE d MMM"))
@@ -93,10 +94,10 @@ fun TrainScreen(s: Settings) {
                 Card {
                     def.recovery.forEachIndexed { i, item ->
                         if (i > 0) Divider()
-                        val id = RecoveryTick.id(s.cycle, week, i)
+                        val id = RecoveryTick.id(plan.id, s.cycle, week, i)
                         val on = ticks.firstOrNull { it.id == id }?.done == true
                         Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            CheckBtn(on) { app.io { dao.upsert(RecoveryTick(id, s.cycle, week, i, !on)) } }
+                            CheckBtn(on) { app.io { dao.upsert(RecoveryTick(id, s.cycle, week, i, !on, plan.id)) } }
                             Spacer(Modifier.width(12.dp))
                             Column { Note(item[0], color = P.ink, size = 15); Note(item[1]) }
                         }
@@ -109,19 +110,19 @@ fun TrainScreen(s: Settings) {
 
             var total = 0; var done = 0
             def.exercises.forEach { e ->
-                val r = Plan.resolve(e, week, liftConfigs, s.deloadWeek)
+                val r = Plans.resolve(plan, e, week, liftConfigs, s.deloadWeek)
                 val tk: Double? = r.targetKg
                 total += r.sets
                 val isPu = e.lift == "pu"
                 val hint = if (e.isMainLift && e.pct == null && week > 1) {
-                    val tr = Plan.resolve(e, week - 1, liftConfigs, s.deloadWeek).targetReps ?: 0
+                    val tr = Plans.resolve(plan, e, week - 1, liftConfigs, s.deloadWeek).targetReps ?: 0
                     val miss = Lifting.missedLastWeek(prevSets.filter { it.exerciseId == e.id }.map { LoggedSet(it.kg.d(), it.reps.i() ?: 0, it.done) }, tr)
                     miss?.let { "W${week - 1}: missed reps at ${it.kg?.kg() ?: "?"} kg. Repeat that load this week." }
                 } else null
 
                 Card(accent = if (e.isMainLift) P.acc else null) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                        Column(Modifier.weight(1f)) { H3(r.name); MonoText("${r.sets}×${r.reps}", size = 13) }
+                        Column(Modifier.weight(1f)) { H3(r.name); MonoText("${r.sets}×${r.reps} · rest ${Running.formatTime(r.rest)}", size = 13) }
                         if (tk != null) Column(horizontalAlignment = Alignment.End) {
                             androidx.compose.material3.Text((if (isPu) "+" else "") + tk.kg(), fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, color = P.acc, lineHeight = 40.sp)
                             MonoText(r.pctLabel ?: "KG TARGET", size = 11)
@@ -130,8 +131,8 @@ fun TrainScreen(s: Settings) {
                     if (e.note.isNotEmpty()) Note(e.note)
                     if (hint != null) Box(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(6.dp)).background(P.inset).padding(8.dp)) { Note(hint, color = P.warn) }
                     for (i in 0 until r.sets) {
-                        val id = SetLog.id(s.cycle, week, day.name, e.id, i)
-                        val log = setMap[id] ?: SetLog(id, s.cycle, week, day.name, e.id, i)
+                        val id = SetLog.id(plan.id, s.cycle, week, day.name, e.id, i)
+                        val log = setMap[id] ?: SetLog(id, s.cycle, week, day.name, e.id, i, plan = plan.id)
                         if (log.done) done++
                         val repLabel = if (e.isMainLift) "reps" else e.repLabel
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -149,7 +150,7 @@ fun TrainScreen(s: Settings) {
                                     if (n.kg.isBlank() && tk != null && !e.noLoad) n = n.copy(kg = tk.kg())
                                     if (n.reps.isBlank() && r.targetReps != null) n = n.copy(reps = r.targetReps.toString())
                                     if (s.restTimerOn) {
-                                        val secs = if (e.isMainLift) s.restMainSec else s.restAccessorySec
+                                        val secs = r.rest
                                         RestTimer.start(ctx, secs, "${r.name} set ${i + 2}")
                                     }
                                 }

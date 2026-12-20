@@ -84,12 +84,12 @@ fun FuelScreen(s: Settings) {
             val left = target.protein - eaten.protein
             if (left > 0 && java.time.LocalTime.now().hour >= 18 && dateStr == LocalDate.now().toString()) {
                 Spacer(Modifier.height(6.dp))
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(P.inset).padding(8.dp)) { Note("$left g protein to go. ${Plan.foods.tips.proteinRescue}", color = P.ink) }
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(P.inset).padding(8.dp)) { Note("$left g protein to go. ${Plans.foods.tips.proteinRescue}", color = P.ink) }
             }
             val carbsLeft = target.carbs - eaten.carbs
             if (carbsLeft >= 50 && java.time.LocalTime.now().hour >= 18 && dateStr == LocalDate.now().toString()) {
                 Spacer(Modifier.height(6.dp))
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(P.inset).padding(8.dp)) { Note("$carbsLeft g carbs to go. ${Plan.foods.tips.carbAddOns}", color = P.ink) }
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(P.inset).padding(8.dp)) { Note("$carbsLeft g carbs to go. ${Plans.foods.tips.carbAddOns}", color = P.ink) }
             }
         }
 
@@ -178,7 +178,7 @@ fun FuelScreen(s: Settings) {
         H2("Supplements", modifier = Modifier.padding(top = 22.dp))
         Card {
             val month = date.monthValue
-            Plan.foods.supplements.forEachIndexed { i, sp ->
+            Plans.foods.supplements.forEachIndexed { i, sp ->
                 val vitD = sp.name.startsWith("Vitamin D")
                 if (vitD && !Nutrition.showVitaminD(month)) return@forEachIndexed
                 if (i > 0) Divider()

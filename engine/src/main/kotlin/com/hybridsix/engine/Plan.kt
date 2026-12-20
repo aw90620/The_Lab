@@ -5,7 +5,24 @@ import kotlinx.serialization.json.Json
 
 /** Bundled programme, foods and meal split (engine/src/main/resources/plan). */
 @Serializable
-data class Programme(val name: String, val weeks: Int, val lifts: List<LiftDef>, val days: List<DayDef>, val runs: RunDefs)
+data class Programme(
+    val id: String = "athx",
+    val name: String,
+    val tagline: String = "",
+    val description: String = "",
+    val summary: List<String> = emptyList(),
+    val weeks: Int,
+    val lifts: List<LiftDef>,
+    val days: List<DayDef>,
+    val runs: RunDefs,
+) {
+    fun lift(id: String): LiftDef = lifts.first { it.id == id }
+    fun day(d: Weekday): DayDef = days.first { it.day == d }
+    /** Default macro tier for each weekday, from the plan. */
+    val weekTiers: Map<Weekday, Tier> get() = days.associate { it.day to it.tier }
+    val runsPerWeek: Int get() = days.count { it.run != null }
+    val liftDays: Int get() = days.count { it.exercises.any { e -> e.lift != null } }
+}
 
 @Serializable
 data class LiftDef(val id: String, val name: String, val start: Double, val increment: Double, val step: Double, val setsReps: List<List<Int>>) {
@@ -26,6 +43,8 @@ data class ExerciseDef(
     val reps: String? = null,
     val repLabel: String = "reps",
     val noLoad: Boolean = false,
+    /** Rest after each set, seconds. */
+    val rest: Int = 90,
 ) {
     val isMainLift get() = lift != null
 }
@@ -59,27 +78,37 @@ data class FoodDef(val id: String, val name: String, val serving: String, val pr
 @Serializable data class FoodsFile(val foods: List<FoodDef>, val tips: Tips, val supplements: List<SupplementDef>)
 @Serializable data class MealsFile(val trainingTime: String, val meals: List<MealShare>)
 
-object Plan {
+object Plans {
     private val json = Json { ignoreUnknownKeys = true }
-    private fun res(name: String) = Plan::class.java.getResourceAsStream("/plan/$name")!!.bufferedReader().readText()
+    private fun res(name: String) = Plans::class.java.getResourceAsStream(name)!!.bufferedReader().readText()
 
-    val programme: Programme by lazy { json.decodeFromString(Programme.serializer(), res("programme.json")) }
-    val foods: FoodsFile by lazy { json.decodeFromString(FoodsFile.serializer(), res("foods.json")) }
-    val meals: MealsFile by lazy { json.decodeFromString(MealsFile.serializer(), res("meals.json")) }
+    val ids = listOf("athx", "fullbody")
+    val all: List<Programme> by lazy { ids.map { json.decodeFromString(Programme.serializer(), res("/plans/$it.json")) } }
+    fun get(id: String): Programme = all.firstOrNull { it.id == id } ?: all.first()
 
-    fun lift(id: String): LiftDef = programme.lifts.first { it.id == id }
-    fun day(d: Weekday): DayDef = programme.days.first { it.day == d }
+    val foods: FoodsFile by lazy { json.decodeFromString(FoodsFile.serializer(), res("/plan/foods.json")) }
+    val meals: MealsFile by lazy { json.decodeFromString(MealsFile.serializer(), res("/plan/meals.json")) }
 
     /** Resolve an exercise's name, sets, target reps and kg target for a week. */
-    data class Resolved(val name: String, val sets: Int, val reps: String, val targetReps: Int?, val targetKg: Double?, val pctLabel: String?)
+    data class Resolved(val name: String, val sets: Int, val reps: String, val targetReps: Int?, val targetKg: Double?, val pctLabel: String?, val rest: Int)
 
-    fun resolve(e: ExerciseDef, week: Int, configs: Map<String, LiftConfig>, deloadWeek: Int? = null): Resolved {
-        if (e.lift == null) return Resolved(e.name!!, e.sets!!, e.reps!!, null, null, null)
-        val def = lift(e.lift)
+    fun resolve(p: Programme, e: ExerciseDef, week: Int, configs: Map<String, LiftConfig>, deloadWeek: Int? = null): Resolved {
+        if (e.lift == null) return Resolved(e.name!!, e.sets!!, e.reps!!, null, null, null, e.rest)
+        val def = p.lift(e.lift)
         val cfg = configs[e.lift] ?: def.config()
         val sets = e.setsReps?.get(0) ?: def.sets(week)
         val reps = e.setsReps?.get(1) ?: def.reps(week)
         val kg = if (e.pct != null) Lifting.speedLoad(cfg, week, e.pct, deloadWeek) else Lifting.target(cfg, week, deloadWeek)
-        return Resolved(e.name ?: def.name, sets, reps.toString(), reps, kg, if (e.pct != null) "60–65% BENCH" else null)
+        return Resolved(e.name ?: def.name, sets, reps.toString(), reps, kg, if (e.pct != null) "60–65% BENCH" else null, e.rest)
     }
+}
+
+/** The ATHX programme, kept for callers that predate multiple plans. */
+object Plan {
+    val programme: Programme get() = Plans.get("athx")
+    val foods: FoodsFile get() = Plans.foods
+    val meals: MealsFile get() = Plans.meals
+    fun lift(id: String) = programme.lift(id)
+    fun day(d: Weekday) = programme.day(d)
+    fun resolve(e: ExerciseDef, week: Int, configs: Map<String, LiftConfig>, deloadWeek: Int? = null) = Plans.resolve(programme, e, week, configs, deloadWeek)
 }

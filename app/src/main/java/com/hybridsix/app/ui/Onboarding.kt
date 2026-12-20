@@ -10,14 +10,14 @@ import androidx.compose.ui.unit.dp
 import com.hybridsix.app.data.LiftSetting
 import com.hybridsix.app.data.Settings
 import com.hybridsix.engine.GoalMode
-import com.hybridsix.engine.Plan
 
 /** First launch: the essentials. Everything is editable later in Setup. */
 @Composable
 fun Onboarding(initial: Settings, onDone: (Settings) -> Unit) {
     var s by remember { mutableStateOf(initial) }
     Column(Modifier.fillMaxSize().background(P.bg).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Row { H1("Hybrid ", size = 32); H1("Six", color = P.acc, size = 32) }
+        Row { H1("The ", size = 32); H1("Wolf", color = P.acc, size = 32) }
+        MonoText(s.plan.name, color = P.ink, size = 12)
         Spacer(Modifier.height(6.dp))
         Note("Two minutes of setup. Every target in the app comes from these numbers, and you can change any of them later.", size = 14)
 
@@ -50,7 +50,7 @@ fun Onboarding(initial: Settings, onDone: (Settings) -> Unit) {
         H2("Start loads", modifier = Modifier.padding(top = 22.dp))
         Note("Week 1 working weight and the weekly increase, in kg. Targets rise every week.")
         Card {
-            Plan.programme.lifts.forEachIndexed { i, l ->
+            s.plan.lifts.forEachIndexed { i, l ->
                 if (i > 0) { Spacer(Modifier.height(8.dp)); Divider(); Spacer(Modifier.height(8.dp)) }
                 val cur = s.lifts[l.id] ?: LiftSetting(l.start, l.increment)
                 Note(l.name, color = P.ink, size = 14)
