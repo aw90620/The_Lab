@@ -40,6 +40,18 @@ object Running {
     val VO2MAX = listOf("6 × 3 min hard, 2 min jog", "7 × 3 min hard, 90 s jog", "5 × 4 min hard, 2 min jog")
     val INTERVALS = listOf("10 × 400 m, 90 s rest", "12 × 400 m, 75 s rest", "8 × 800 m, 2 min rest")
 
+    /** Pace bands from the latest 5 km time (s/km) and max HR, as in Plan v5's Running sheet. */
+    data class Bands(val easyPace: IntRange, val easyHrMax: Int, val thresholdPace: IntRange, val thresholdHr: IntRange, val racePace: Int, val intervalPace: IntRange, val intervalHr: IntRange)
+    fun bands(fiveKmSeconds: Int, maxHr: Int): Bands {
+        val p = fiveKmSeconds / 5
+        return Bands(
+            easyPace = (p + 80)..(p + 110), easyHrMax = roundHalfUp(maxHr * 0.77),
+            thresholdPace = (p + 15)..(p + 22), thresholdHr = roundHalfUp(maxHr * 0.85)..roundHalfUp(maxHr * 0.91),
+            racePace = p, intervalPace = (p - 10)..(p - 5), intervalHr = roundHalfUp(maxHr * 0.90)..roundHalfUp(maxHr * 0.95),
+        )
+    }
+    fun paceRange(r: IntRange) = formatTime(r.first) + "–" + formatTime(r.last) + "/km"
+
     data class TimeTrial(val savedSeconds: Int, val improvementPct: Double)
     fun timeTrial(week1: Int, week6: Int) = TimeTrial(week1 - week6, (week1 - week6).toDouble() / week1 * 100)
 }

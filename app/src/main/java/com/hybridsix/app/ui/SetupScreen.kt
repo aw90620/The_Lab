@@ -57,11 +57,11 @@ fun SetupScreen(s: Settings) {
                 Labeled("Plan start (Monday)", Modifier.weight(1f)) { Field(s.startDate, { v -> save { it.copy(startDate = v) } }, placeholder = "yyyy-mm-dd") }
                 Labeled("Deload week (blank = none)", Modifier.weight(1f)) { Field(s.deloadWeek?.toString() ?: "", { v -> save { it.copy(deloadWeek = v.i()?.takeIf { w -> w in 1..6 }) } }, numeric = true, placeholder = "1–6") }
             }
-            Note("A deload week drops lift targets to 90% for that week. Calories stay the same.", size = 12)
+            Note(if (s.plan.deloadWeek != null) "This plan has a built-in deload in Week ${s.plan.deloadWeek} (about half the sets, ~90% loads). The field above is ignored." else "A deload week drops lift targets to 90% for that week. Calories stay the same.", size = 12)
         }
 
         H2("Start loads", modifier = Modifier.padding(top = 22.dp))
-        Note("Targets rise by the weekly increment every week. Edit any start load or increment and the targets recalculate.")
+        Note(if (s.plan.deloadWeek != null) "Week 4 deloads to 90% of Week 3 and Week 6 holds the Week 5 load (tested lifts: a single). Edit any start load or increment and the targets recalculate." else "Targets rise by the weekly increment every week. Edit any start load or increment and the targets recalculate.")
         Card {
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 Column {
@@ -74,7 +74,7 @@ fun SetupScreen(s: Settings) {
                             SCell(l.name, 150)
                             Box(Modifier.width(64.dp).padding(2.dp)) { Field(cur.start.kg(), { v -> v.d()?.let { x -> save { it.copy(lifts = it.lifts + (l.id to cur.copy(start = x))) } } }, decimal = true, center = true) }
                             Box(Modifier.width(64.dp).padding(2.dp)) { Field(cur.increment.kg(), { v -> v.d()?.let { x -> save { it.copy(lifts = it.lifts + (l.id to cur.copy(increment = x))) } } }, decimal = true, center = true) }
-                            (1..6).forEach { w -> SCell(Lifting.target(cfg, w, s.deloadWeek).kg(), 56, big = true, accent = s.deloadWeek == w) }
+                            (1..6).forEach { w -> SCell(s.plan.target(cfg, w, s.deloadWeek).kg(), 56, big = true, accent = s.deloadWeek == w || s.plan.deloadWeek == w) }
                             SCell(schemeString(l), 150)
                         }
                     }

@@ -37,9 +37,10 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
     val session = sessions.firstOrNull { it.week == week && it.day == day.name }
     val cfgs = s.liftConfigs
     val resolved = def.exercises.map { Plans.resolve(plan, it, week, cfgs, s.deloadWeek) }
-    val totalSets = resolved.sumOf { it.sets }; val doneSets = sets.count { it.done }
+    val active = resolved.filter { !it.skipped }
+    val totalSets = active.sumOf { it.sets }; val doneSets = sets.count { it.done }
     val restTotal = resolved.sumOf { it.rest * (it.sets - 1).coerceAtLeast(0) }
-    val estMin = (totalSets * 45 + restTotal) / 60 + (if (def.conditioning.isNotBlank() && def.conditioningLog) 12 else 0)
+    val estMin = (totalSets * 45 + restTotal) / 60 + (if (def.conditioningFor(week).isNotBlank() && def.conditioningLog) 12 else 0) + (if (def.finisherFor(week) != null && !def.finisherFor(week)!!.startsWith("skip")) 10 else 0)
     val bw = effectiveBodyweight(s, checkIns); val cfg = s.nutrition
     val tier = s.weekTiers[day] ?: def.tier
     val target = Nutrition.daily(bw, tier, cfg, s.adjust); val eaten = entries.total()
@@ -71,13 +72,15 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
             } else {
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Stat("${resolved.size}", "exercises", Modifier.weight(1f))
+                    Stat("${active.size}", "exercises", Modifier.weight(1f))
                     Stat("$doneSets/$totalSets", "sets", Modifier.weight(1f))
                     Stat("~$estMin", "min", Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(10.dp))
+                if (def.duration.isNotBlank()) { Spacer(Modifier.height(6.dp)); MonoText(def.duration + (if (plan.deloadWeek == week) " · DELOAD WEEK" else if (plan.testWeek == week) " · TEST WEEK" else ""), size = 11) }
                 resolved.forEachIndexed { i, r ->
                     val e = def.exercises[i]
+                    if (r.skipped) return@forEachIndexed
                     val d = sets.count { it.exerciseId == e.id && it.done }
                     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(if (d >= r.sets) P.ok else if (d > 0) P.warn else P.line))
@@ -87,7 +90,9 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
                         MonoText((r.targetKg?.let { (if (e.lift == "pu") "+" else "") + it.kg() + " kg · " } ?: "") + "${r.sets}×${r.reps} · rest ${Running.formatTime(r.rest)}", size = 11)
                     }
                 }
-                if (def.conditioning.isNotBlank() && def.conditioning != "None.") { Spacer(Modifier.height(6.dp)); Note("Then: ${def.conditioning}", size = 13) }
+                val cond = def.conditioningFor(week)
+                if (cond.isNotBlank() && cond != "None.") { Spacer(Modifier.height(6.dp)); Note(if (def.exercises.isEmpty()) cond else "Then: $cond", size = 13) }
+                def.finisherFor(week)?.let { f -> Spacer(Modifier.height(6.dp)); Note("Finisher · ${def.finisher}: $f", color = if (f.startsWith("skip")) P.mute else P.ink, size = 13) }
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (session?.done == true) Btn("Session done ✓", on = true, small = true) { onOpen(Tab.TRAIN) }
@@ -118,16 +123,13 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
         // Run
         Card(accent = P.run) {
             MonoText("TODAY'S RUN", size = 11)
-            if (def.run == null) { H3("No run today", size = 22); Note(if (def.conditioning.isNotBlank() && def.conditioning != "None.") def.conditioning else "Recovery for the legs.", size = 13) }
+            val ri = runInfo(s, def, week)
+            if (ri == null) { H3("No run today", size = 22); val cond = def.conditioningFor(week); Note(if (cond.isNotBlank() && cond != "None." && def.exercises.isNotEmpty()) "Engine instead: $cond" else if (cond.isNotBlank() && cond != "None.") cond else "Recovery for the legs.", size = 13) }
             else {
-                val g = Running.progressionGroup(week); val hr = s.effectiveMaxHr
-                val cur = Running.parseTime(s.current5k) ?: 28 * 60; val goal = Running.parseTime(s.goal5k) ?: 25 * 60
-                val pace = Running.formatTime(Running.weekPace(cur, goal, week))
-                when (def.run) {
-                    "ZONE2" -> { H3("Zone 2 · ${Running.ZONE2[g]}", size = 22); Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { Stat("${Running.zone2(hr).first}–${Running.zone2(hr).last}", "bpm", Modifier.weight(1f), P.run); Stat("easy", "talk pace", Modifier.weight(1f), P.run) } }
-                    "VO2MAX" -> { H3("VO2 max · ${Running.VO2MAX[g]}", size = 22); Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { Stat("${Running.hardReps(hr).first}–${Running.hardReps(hr).last}", "bpm hard reps", Modifier.weight(1f), P.run); Stat(pace, "/km target", Modifier.weight(1f), P.run) } }
-                    else -> { H3("Intervals · ${Running.INTERVALS[g]}", size = 22); Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { Stat("${Running.hardReps(hr).first}–${Running.hardReps(hr).last}", "bpm hard reps", Modifier.weight(1f), P.run); Stat(pace, "/km target", Modifier.weight(1f), P.run) } }
-                }
+                H3(ri.title, size = 22)
+                Note(ri.text, size = 13)
+                ri.stats.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { pair.forEach { (v, l) -> Stat(v, l, Modifier.weight(1f), P.run) } } }
+                if (ri.warmup.isNotBlank()) { Spacer(Modifier.height(6.dp)); Note(ri.warmup, size = 12) }
                 Spacer(Modifier.height(8.dp))
                 if (session != null && (session.runA.isNotBlank() || session.runDistance.isNotBlank())) Note("Logged: ${listOf(session.runA, session.runDistance.takeIf { it.isNotBlank() }?.let { "$it km" } ?: "", session.runHr.takeIf { it.isNotBlank() }?.let { "HR $it" } ?: "").filter { it.isNotBlank() }.joinToString(" · ")}", color = P.ok, size = 13)
                 Spacer(Modifier.height(4.dp)); Btn("Log run", small = true) { onOpen(Tab.TRAIN) }

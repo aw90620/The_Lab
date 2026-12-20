@@ -81,7 +81,9 @@ fun TrainScreen(s: Settings) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f)) {
                     H1(day.full(), size = 38)
-                    Note("${def.title}. ${def.subtitle}", size = 14)
+                    Note("${def.title}. ${def.subtitle}" + (if (def.duration.isNotBlank()) " ${def.duration}." else ""), size = 14)
+                    if (plan.deloadWeek == week) Note("Deload week: fewer sets, ~90% loads, shorter runs and finishers.", color = P.warn)
+                    if (plan.testWeek == week) Note("Test week: Monday 5 km time trial, Thursday heavy singles.", color = P.acc)
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Pill(def.tag, when (def.load) { "HARD" -> P.acc; "MODERATE" -> P.warn; else -> P.ok })
@@ -108,10 +110,12 @@ fun TrainScreen(s: Settings) {
                 return@Column
             }
 
+            if (def.why.isNotBlank()) Note(def.why, size = 13)
             var total = 0; var done = 0
             def.exercises.forEach { e ->
                 val r = Plans.resolve(plan, e, week, liftConfigs, s.deloadWeek)
                 val tk: Double? = r.targetKg
+                if (r.skipped) { Card { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { H3(r.name); MonoText("SKIPPED THIS WEEK", size = 11) } }; return@forEach }
                 total += r.sets
                 val isPu = e.lift == "pu"
                 val hint = if (e.isMainLift && e.pct == null && week > 1) {
@@ -122,7 +126,7 @@ fun TrainScreen(s: Settings) {
 
                 Card(accent = if (e.isMainLift) P.acc else null) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                        Column(Modifier.weight(1f)) { H3(r.name); MonoText("${r.sets}×${r.reps} · rest ${Running.formatTime(r.rest)}", size = 13) }
+                        Column(Modifier.weight(1f)) { H3(r.name); MonoText("${r.sets}×${r.reps}" + (if (r.rest > 0) " · rest ${Running.formatTime(r.rest)}" else "") + (if (r.effort.isNotBlank()) " · ${r.effort}" else ""), size = 13) }
                         if (tk != null) Column(horizontalAlignment = Alignment.End) {
                             androidx.compose.material3.Text((if (isPu) "+" else "") + tk.kg(), fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, color = P.acc, lineHeight = 40.sp)
                             MonoText(r.pctLabel ?: "KG TARGET", size = 11)
@@ -149,7 +153,7 @@ fun TrainScreen(s: Settings) {
                                 if (nowDone) {
                                     if (n.kg.isBlank() && tk != null && !e.noLoad) n = n.copy(kg = tk.kg())
                                     if (n.reps.isBlank() && r.targetReps != null) n = n.copy(reps = r.targetReps.toString())
-                                    if (s.restTimerOn) {
+                                    if (s.restTimerOn && r.rest > 0) {
                                         val secs = r.rest
                                         RestTimer.start(ctx, secs, "${r.name} set ${i + 2}")
                                     }
@@ -161,9 +165,22 @@ fun TrainScreen(s: Settings) {
                 }
             }
 
+            // Finisher
+            def.finisherFor(week)?.let { f ->
+                Card(accent = P.warn) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { H3("Finisher · ${def.finisher}"); MonoText(f.uppercase(), color = if (f.startsWith("skip")) P.mute else P.warn, size = 11) }
+                    Note(def.finisherNote)
+                    if (!f.startsWith("skip")) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
+                            Labeled("Time / rounds", Modifier.weight(1f)) { Field(session.condTime, { v -> saveSession { it.copy(condTime = v) } }, placeholder = f) }
+                            Labeled("Notes", Modifier.weight(2f)) { Field(session.condNotes, { v -> saveSession { it.copy(condNotes = v) } }, mono = false) }
+                        }
+                    }
+                }
+            }
             // Conditioning
             val condText = buildString {
-                append(def.conditioning)
+                append(def.conditioningFor(week))
                 if (def.athx) {
                     val bits = listOfNotNull(
                         s.athxSpeed.takeIf { it.isNotBlank() }?.let { "treadmill $it km/h" },
@@ -173,34 +190,28 @@ fun TrainScreen(s: Settings) {
                     if (bits.isNotEmpty()) append(" Using ${bits.joinToString(", ")}.")
                 }
             }
-            Card(accent = P.run) {
-                H3("Conditioning"); Note(condText)
+            if (condText.isNotBlank()) Card(accent = P.run) {
+                H3(if (def.title == "Engine") "Engine" else "Conditioning"); Note(condText)
                 if (def.athx) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
                         Labeled("Total time", Modifier.weight(1f)) { Field(session.condTime, { v -> saveSession { it.copy(condTime = v) } }, placeholder = "m:ss") }
                         Labeled("Rounds done", Modifier.weight(1f)) { Field(session.condRounds, { v -> saveSession { it.copy(condRounds = v) } }, numeric = true) }
                     }
                     Spacer(Modifier.height(10.dp)); Labeled("Round times and notes") { Field(session.condNotes, { v -> saveSession { it.copy(condNotes = v) } }, mono = false) }
-                } else if (def.conditioningLog) {
+                } else if (def.conditioningLog && def.finisher.isBlank()) {
                     Spacer(Modifier.height(10.dp)); Labeled("Result and notes") { Field(session.condNotes, { v -> saveSession { it.copy(condNotes = v) } }, placeholder = "e.g. rounds or time", mono = false) }
                 }
             }
 
-            // PM run
-            if (def.run != null) {
-                val g = Running.progressionGroup(week); val hr = s.effectiveMaxHr
-                val z2 = Running.zone2(hr); val hard = Running.hardReps(hr)
-                val cur = Running.parseTime(s.current5k) ?: 28 * 60; val goal = Running.parseTime(s.goal5k) ?: 25 * 60
-                val pace = Running.formatTime(Running.weekPace(cur, goal, week)) + "/km"
-                val text = when (def.run) {
-                    "ZONE2" -> "Zone 2, ${Running.ZONE2[g]}. Heart rate ${z2.first}–${z2.last} bpm. Easy enough to talk in full sentences."
-                    "VO2MAX" -> "VO2 max intervals: ${Running.VO2MAX[g]}. Heart rate ${hard.first}–${hard.last} bpm on the hard reps. Suggested pace about $pace, adjust by heart rate."
-                    else -> "Intervals: ${Running.INTERVALS[g]}. Heart rate ${hard.first}–${hard.last} bpm on the hard reps. Suggested pace about $pace, adjust by heart rate."
-                }
+            // Run
+            val ri = runInfo(s, def, week)
+            if (ri != null) {
                 Card(accent = P.run) {
-                    H3("PM run"); Note(text)
+                    H3(if (plan.paces) ri.title else "PM run · ${ri.title}"); Note(ri.text)
+                    ri.stats.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { pair.forEach { (v, l) -> Stat(v, l, Modifier.weight(1f), P.run) } } }
+                    if (ri.warmup.isNotBlank()) Note(ri.warmup, size = 12)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
-                        if (def.run == "ZONE2") Labeled("Duration (min)", Modifier.weight(1f)) { Field(session.runA, { v -> saveSession { it.copy(runA = v) } }, decimal = true) }
+                        if (def.run == "ZONE2" || def.run == "EASY") Labeled("Duration (min)", Modifier.weight(1f)) { Field(session.runA, { v -> saveSession { it.copy(runA = v) } }, decimal = true) }
                         else Labeled("Rep times", Modifier.weight(1f)) { Field(session.runA, { v -> saveSession { it.copy(runA = v) } }, placeholder = "e.g. 3:00 x 6") }
                         Labeled("Distance (km)", Modifier.weight(1f)) { Field(session.runDistance, { v -> saveSession { it.copy(runDistance = v) } }, decimal = true) }
                     }

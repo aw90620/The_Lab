@@ -12,10 +12,27 @@ data class Programme(
     val description: String = "",
     val summary: List<String> = emptyList(),
     val weeks: Int,
+    /** Increment multiplier per week; null = deload at 90% of the previous week's load. Default is linear. */
+    val loadSteps: List<Int?> = listOf(0, 1, 2, 3, 4, 5),
+    val deloadWeek: Int? = null,
+    val testWeek: Int? = null,
+    val rules: List<String> = emptyList(),
+    /** True when run guidance uses pace bands from the 5 km time (easy / threshold / interval) rather than a linear pace. */
+    val paces: Boolean = false,
     val lifts: List<LiftDef>,
     val days: List<DayDef>,
     val runs: RunDefs,
 ) {
+    /** Target load for a lift in a week. A Setup deload week (ATHX) applies only to plans without a built-in deload. */
+    fun target(cfg: LiftConfig, week: Int, settingsDeload: Int? = null): Double {
+        val step = loadSteps.getOrNull(week - 1) ?: (week - 1)
+        if (step == null) {
+            val prev = loadSteps.take(week - 1).filterNotNull().maxOrNull() ?: 0
+            return Lifting.roundToStep((cfg.start + prev * cfg.increment) * 0.9, 1.25)
+        }
+        val t = cfg.start + step * cfg.increment
+        return if (deloadWeek == null && settingsDeload == week) Lifting.roundToStep(t * 0.9, cfg.step) else t
+    }
     fun lift(id: String): LiftDef = lifts.first { it.id == id }
     fun day(d: Weekday): DayDef = days.first { it.day == d }
     /** Default macro tier for each weekday, from the plan. */
@@ -25,7 +42,7 @@ data class Programme(
 }
 
 @Serializable
-data class LiftDef(val id: String, val name: String, val start: Double, val increment: Double, val step: Double, val setsReps: List<List<Int>>) {
+data class LiftDef(val id: String, val name: String, val start: Double, val increment: Double, val step: Double, val setsReps: List<List<Int>>, val test: Boolean = false, val source: String = "") {
     fun config() = LiftConfig(id, start, increment, step)
     fun sets(week: Int) = setsReps[week - 1][0]
     fun reps(week: Int) = setsReps[week - 1][1]
@@ -45,9 +62,15 @@ data class ExerciseDef(
     val noLoad: Boolean = false,
     /** Rest after each set, seconds. */
     val rest: Int = 90,
+    val effort: String = "",
+    /** Per-week sets and reps (6 entries); overrides setsReps / the lift's scheme. sets 0 = skipped that week. */
+    val schedule: List<Scheme>? = null,
 ) {
     val isMainLift get() = lift != null
 }
+
+@Serializable
+data class Scheme(val sets: Int, val reps: String, val note: String = "")
 
 @Serializable
 data class DayDef(
@@ -63,7 +86,18 @@ data class DayDef(
     val run: String? = null,
     val athx: Boolean = false,
     val recovery: List<List<String>> = emptyList(),
-)
+    val duration: String = "",
+    val why: String = "",
+    val runWarmup: String = "",
+    val runByWeek: List<String> = emptyList(),
+    val conditioningByWeek: List<String> = emptyList(),
+    val finisher: String = "",
+    val finisherNote: String = "",
+    val finisherByWeek: List<String> = emptyList(),
+) {
+    fun conditioningFor(week: Int) = conditioningByWeek.getOrNull(week - 1)?.let { if (conditioning.isBlank()) it else "$it. $conditioning" } ?: conditioning
+    fun finisherFor(week: Int) = finisherByWeek.getOrNull(week - 1)
+}
 
 @Serializable
 data class RunDefs(val zone2: List<String>, val vo2max: List<String>, val intervals: List<String>)
@@ -90,16 +124,24 @@ object Plans {
     val meals: MealsFile by lazy { json.decodeFromString(MealsFile.serializer(), res("/plan/meals.json")) }
 
     /** Resolve an exercise's name, sets, target reps and kg target for a week. */
-    data class Resolved(val name: String, val sets: Int, val reps: String, val targetReps: Int?, val targetKg: Double?, val pctLabel: String?, val rest: Int)
+    data class Resolved(val name: String, val sets: Int, val reps: String, val targetReps: Int?, val targetKg: Double?, val pctLabel: String?, val rest: Int, val effort: String = "", val skipped: Boolean = false, val test: Boolean = false)
+
+    private fun firstInt(s: String): Int? = Regex("\\d+").find(s)?.value?.toIntOrNull()
 
     fun resolve(p: Programme, e: ExerciseDef, week: Int, configs: Map<String, LiftConfig>, deloadWeek: Int? = null): Resolved {
-        if (e.lift == null) return Resolved(e.name!!, e.sets!!, e.reps!!, null, null, null, e.rest)
+        val sch = e.schedule?.getOrNull(week - 1)
+        if (e.lift == null) {
+            val sets = sch?.sets ?: e.sets!!; val reps = sch?.reps ?: e.reps!!
+            return Resolved(e.name!!, sets, reps, null, null, null, e.rest, e.effort, skipped = sets == 0)
+        }
         val def = p.lift(e.lift)
         val cfg = configs[e.lift] ?: def.config()
-        val sets = e.setsReps?.get(0) ?: def.sets(week)
-        val reps = e.setsReps?.get(1) ?: def.reps(week)
-        val kg = if (e.pct != null) Lifting.speedLoad(cfg, week, e.pct, deloadWeek) else Lifting.target(cfg, week, deloadWeek)
-        return Resolved(e.name ?: def.name, sets, reps.toString(), reps, kg, if (e.pct != null) "60–65% BENCH" else null, e.rest)
+        val sets = sch?.sets ?: e.setsReps?.get(0) ?: def.sets(week)
+        val repsStr = sch?.reps ?: (e.setsReps?.get(1) ?: def.reps(week)).toString()
+        val test = def.test && p.testWeek == week
+        val kg = if (e.pct != null) Lifting.roundToStep(p.target(cfg, week, deloadWeek) * e.pct, 2.5) else p.target(cfg, week, deloadWeek)
+        val label = when { e.pct != null -> "60–65% BENCH"; test -> "TEST SINGLE · W5 LOAD"; else -> null }
+        return Resolved(e.name ?: def.name, sets, repsStr, firstInt(repsStr), kg, label, e.rest, e.effort, skipped = sets == 0, test = test)
     }
 }
 

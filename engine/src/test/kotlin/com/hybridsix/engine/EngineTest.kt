@@ -202,10 +202,43 @@ class PlanTest {
         assertEquals(7, fb.days.size); assertEquals(2, fb.runsPerWeek); assertEquals(3, fb.liftDays)
         assertEquals(Tier.VERY_HIGH, fb.weekTiers.getValue(Weekday.MON)); assertEquals(Tier.MODERATE, fb.weekTiers.getValue(Weekday.WED))
         assertEquals(NutritionConfig.DEFAULT_WEEK, Plans.get("athx").weekTiers)
-        val sq = Plans.resolve(fb, fb.day(Weekday.TUE).exercises.first { it.id == "sq" }, 1, emptyMap())
-        assertEquals(150, sq.rest); assertEquals(80.0, sq.targetKg)
-        // Every exercise has a positive rest and every lift id resolves
-        Plans.all.forEach { p -> p.days.forEach { d -> d.exercises.forEach { e -> assertTrue(e.rest > 0); if (e.lift != null) p.lift(e.lift!!) } } }
+        Plans.all.forEach { p -> p.days.forEach { d -> d.exercises.forEach { e -> assertTrue(e.rest >= 0); if (e.lift != null) p.lift(e.lift!!); e.schedule?.let { assertEquals(6, it.size) } } } }
+    }
+
+    /** Plan v5 Progression sheet: W4 = ROUND(W3 × 0.9 / 1.25) × 1.25, W5 = start + 3 × inc, W6 = W5 (or TEST). */
+    @Test fun planV5Progression() {
+        val fb = Plans.get("fullbody")
+        val sq = fb.lift("sq").config()
+        assertEquals(listOf(102.5, 105.0, 107.5, 96.25, 110.0, 110.0), (1..6).map { fb.target(sq, it) })
+        val dl = fb.lift("dl").config()
+        assertEquals(listOf(145.0, 150.0, 155.0, 140.0, 160.0, 160.0), (1..6).map { fb.target(dl, it) })
+        val cp = fb.lift("cp").config()
+        assertEquals(73.75, fb.target(cp, 4))  // W3 82.5 × 0.9 = 74.25 → 59.4 steps of 1.25 → 59 → 73.75
+    }
+
+    @Test fun planV5SchedulesAndTest() {
+        val fb = Plans.get("fullbody")
+        val thu = fb.day(Weekday.THU)
+        val cp6 = Plans.resolve(fb, thu.exercises.first { it.id == "cp" }, 6, emptyMap())
+        assertTrue(cp6.test); assertEquals(1, cp6.sets); assertEquals(85.0, cp6.targetKg)
+        val bp4 = Plans.resolve(fb, thu.exercises.first { it.id == "bp" }, 4, emptyMap())
+        assertEquals(2, bp4.sets); assertEquals("4", bp4.reps); assertEquals(95.0, bp4.targetKg)  // W3 105 × 0.9 = 94.5 → 95
+        val chin = Plans.resolve(fb, fb.day(Weekday.TUE).exercises.first { it.id == "chin" }, 1, emptyMap())
+        assertEquals("6–8", chin.reps); assertEquals(6, chin.targetReps); assertEquals(25.0, chin.targetKg)
+        val pb6 = Plans.resolve(fb, fb.day(Weekday.SAT).exercises.first { it.id == "pb" }, 6, emptyMap())
+        assertTrue(pb6.skipped)
+        val lat4 = Plans.resolve(fb, fb.day(Weekday.MON).exercises.first { it.id == "lat" }, 4, emptyMap())
+        assertEquals(2, lat4.sets)
+        assertEquals("12 min", fb.day(Weekday.TUE).finisherFor(3))
+        assertEquals(6, fb.day(Weekday.MON).runByWeek.size)
+    }
+
+    @Test fun paceBandsFromFiveK() {
+        val b = Running.bands(23 * 60, 195)
+        assertEquals("5:56–6:26/km", Running.paceRange(b.easyPace)); assertEquals(150, b.easyHrMax)
+        assertEquals("4:51–4:58/km", Running.paceRange(b.thresholdPace)); assertEquals(166..177, b.thresholdHr)
+        assertEquals("4:26–4:31/km", Running.paceRange(b.intervalPace)); assertEquals(176..185, b.intervalHr)
+        assertEquals("4:36", Running.formatTime(b.racePace))
     }
 
     @Test fun foodsAndMeals() {

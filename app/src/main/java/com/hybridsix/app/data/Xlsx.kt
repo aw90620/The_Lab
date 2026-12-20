@@ -123,7 +123,7 @@ object Xlsx {
         }
         out += Sheet("Nutrition", nut, listOf(12, 10, 10, 12, 12, 14, 14, 12, 12, 10, 10))
         val tg = mutableListOf<List<Any?>>(listOf("Lift", "Start (kg)", "Increment (kg/wk)", "W1", "W2", "W3", "W4", "W5", "W6", "Sets x Reps"))
-        plan.lifts.forEach { l -> val cfg = cfgs.getValue(l.id); val r = mutableListOf<Any?>(l.name, cfg.start, cfg.increment); (1..6).forEach { r += Lifting.target(cfg, it, s.deloadWeek) }; r += schemeStr(l); tg += r }
+        plan.lifts.forEach { l -> val cfg = cfgs.getValue(l.id); val r = mutableListOf<Any?>(l.name, cfg.start, cfg.increment); (1..6).forEach { r += plan.target(cfg, it, s.deloadWeek) }; r += schemeStr(l); tg += r }
         out += Sheet("Targets", tg, listOf(30, 11, 17, 8, 8, 8, 8, 8, 8, 28))
         val ck = mutableListOf<List<Any?>>(listOf("Cycle", "Week", "Avg bodyweight (kg)", "Avg sleep (h)", "Energy 1-5", "Soreness 1-5", "Avg protein (g)", "Sessions done /6", "Best performance", "Applied"))
         checks.sortedWith(compareBy({ it.cycle }, { it.week })).forEach { r -> val n = if (r.cycle == c) Weekday.values().take(6).count { d -> sessions.any { it.week == r.week && it.day == d.name && it.done } } else ""; ck += listOf(r.cycle, r.week, num(r.avgWeight), num(r.avgSleep), num(r.energy), num(r.soreness), num(r.avgProtein), n, r.best, r.applied) }

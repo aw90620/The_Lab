@@ -34,7 +34,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     val session = sessions.firstOrNull { it.week == week && it.day == day.name } ?: SessionLog(SessionLog.id(plan.id, s.cycle, week, day.name), s.cycle, week, day.name, plan = plan.id)
     val setMap = sets.associateBy { it.id }
     // Start on the first exercise with sets still to do.
-    var idx by remember { mutableStateOf(def.exercises.indices.firstOrNull { i -> sets.count { it.exerciseId == def.exercises[i].id && it.done } < resolved[i].sets } ?: 0) }
+    var idx by remember { mutableStateOf(def.exercises.indices.firstOrNull { i -> !resolved[i].skipped && sets.count { it.exerciseId == def.exercises[i].id && it.done } < resolved[i].sets } ?: 0) }
     var finished by remember { mutableStateOf(false) }
     BackHandler { onExit() }
     val endAt by RestTimer.endAt.collectAsStateWithLifecycle()
@@ -56,7 +56,8 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
         if (def.exercises.isEmpty() || finished) {
             Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 H1(if (def.exercises.isEmpty()) "Conditioning day" else "Lifting done", size = 36)
-                Spacer(Modifier.height(8.dp)); Note(def.conditioning, size = 14)
+                Spacer(Modifier.height(8.dp)); Note(def.conditioningFor(week), size = 14)
+                def.finisherFor(week)?.let { f -> Spacer(Modifier.height(8.dp)); Note("Finisher · ${def.finisher}: $f", color = P.ink, size = 14); Note(def.finisherNote, size = 13) }
                 Spacer(Modifier.height(20.dp))
                 Btn(if (session.done) "Session done ✓" else "Mark session done", primary = !session.done, on = session.done) { app.io { dao.upsert(session.copy(done = !session.done)) } }
                 Spacer(Modifier.height(10.dp)); Btn("Back to Today", small = true) { onExit() }
@@ -73,11 +74,13 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (tk != null) Stat((if (e.lift == "pu") "+" else "") + tk.kg(), if (r.pctLabel != null) "kg · 60–65% bench" else "kg target", Modifier.weight(1.2f), P.acc)
                 Stat("${r.sets}×${r.reps}", "sets × ${if (e.isMainLift) "reps" else e.repLabel}", Modifier.weight(1f))
-                Stat(Running.formatTime(r.rest), "rest", Modifier.weight(1f), P.run)
+                Stat(if (r.rest > 0) Running.formatTime(r.rest) else "—", "rest", Modifier.weight(1f), P.run)
             }
+            if (r.effort.isNotBlank()) { Spacer(Modifier.height(6.dp)); MonoText("Effort: ${r.effort}", color = P.ink, size = 12) }
             if (e.note.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Note(e.note, size = 13) }
+            if (r.skipped) { Spacer(Modifier.height(12.dp)); Note("Skipped this week. Move on.", color = P.warn, size = 14) }
             Spacer(Modifier.height(10.dp))
-            for (i in 0 until r.sets) {
+            for (i in 0 until (if (r.skipped) 0 else r.sets)) {
                 val id = SetLog.id(plan.id, s.cycle, week, day.name, e.id, i)
                 val log = setMap[id] ?: SetLog(id, s.cycle, week, day.name, e.id, i, plan = plan.id)
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -92,7 +95,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                             if (n.kg.isBlank() && tk != null && !e.noLoad) n = n.copy(kg = tk.kg())
                             if (n.reps.isBlank() && r.targetReps != null) n = n.copy(reps = r.targetReps.toString())
                             val last = i == r.sets - 1
-                            if (s.restTimerOn) RestTimer.start(ctx, r.rest, if (last) "next exercise" else "${r.name} set ${i + 2}")
+                            if (s.restTimerOn && r.rest > 0) RestTimer.start(ctx, r.rest, if (last) "next exercise" else "${r.name} set ${i + 2}")
                         }
                         app.io { dao.upsert(n) }
                     }

@@ -1,3 +1,8 @@
+## v1.2
+- Full Body · 2 Runs + Engine encoded from Plan_v5_Full_Body_2Runs_Engine.xlsx: all 39 exercises with per-week sets/reps, effort and rest; 13 main lifts with the Progression sheet's loads (W4 deload = 90% of W3, W6 = W5 or TEST single); finishers that progress; hard-run and easy-run sessions per week; engine intervals and rig rounds per week; pace bands (easy, threshold, interval) from your 5 km time and max HR
+- Plan format: loadSteps, deloadWeek, testWeek, per-exercise schedule, run/conditioning/finisher by week, why-this-day notes
+- Train, Today and Workout show skipped exercises, test singles, finishers and the day's rationale
+
 ## v1.1 — The Wolf
 - Renamed to The Wolf. Welcome screen lists the plans; pick one before onboarding
 - Plans: Hybrid ATHX and Full Body Hybrid (from the macros plan's week structure). Plans are JSON; each keeps its own logs; macros follow the plan's day types
