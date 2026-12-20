@@ -2,14 +2,206 @@ package com.hybridsix.engine
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
-class EngineTest {
-    @Test fun roundsHalfUpLikeExcel() {
-        assertEquals(209, Engine.roundHalfUp(95 * 2.2))   // 209.0
-        assertEquals(76, Engine.roundHalfUp(95 * 0.8))    // 76.0
-        assertEquals(3, Engine.roundHalfUp(2.5))
+/** Required tests: the worked examples in docs/BUILD_PLAN.md. */
+class NutritionTest {
+    private val bw = 95.0
+    private val cut = NutritionConfig.CUT
+
+    @Test fun cutTiersAt95kg() {
+        assertEquals(Macros(209, 523, 76), Nutrition.daily(bw, Tier.VERY_HIGH, cut)); assertEquals(3612, Nutrition.daily(bw, Tier.VERY_HIGH, cut).kcal)
+        assertEquals(3040, Nutrition.daily(bw, Tier.HIGH, cut).kcal)
+        assertEquals(2801, Nutrition.daily(bw, Tier.MODERATE, cut).kcal)
+        assertEquals(2562, Nutrition.daily(bw, Tier.REST, cut).kcal)
+        assertEquals(209, Nutrition.protein(bw, cut))
+        assertEquals(171, Nutrition.proteinFloor(bw, cut))
     }
-    @Test fun kcalFormula() {
-        assertEquals(3612, Engine.kcal(209, 523, 76))
+
+    @Test fun weeklyAverageOnDefaultMapping() {
+        val avg = Nutrition.weeklyAverage(Nutrition.week(bw, cut))
+        assertEquals(3019, avg.kcal); assertEquals(209, avg.protein); assertEquals(370, avg.carbs); assertEquals(78, avg.fat)
+        assertEquals(23, Math.round(avg.fatShare * 100).toInt())
+        assertTrue(!Nutrition.fatShareWarning(avg.fatShare))
+    }
+
+    @Test fun veryHighCutDayMeals() {
+        val meals = Meals.plan(Nutrition.daily(bw, Tier.VERY_HIGH, cut), rest = false)
+        val m = meals.associate { it.id to it.macros }
+        assertEquals(Macros(38, 105, 19), m["breakfast"])
+        assertEquals(Macros(42, 115, 19), m["lunch"])
+        assertEquals(Macros(21, 105, 4), m["pre"])
+        assertEquals(Macros(29, 68, 0), m["post"])
+        assertEquals(Macros(41, 104, 23), m["dinner"])
+        assertEquals(Macros(38, 26, 11), m["bed"])
+        assertEquals(Macros(209, 523, 76), meals.map { it.macros }.reduce { a, b -> a + b })
+        assertEquals(1.1, Meals.preCarbsGkg(meals, bw))
+    }
+
+    @Test fun restDayMealsSumToDay() {
+        val day = Nutrition.daily(bw, Tier.REST, cut)
+        val meals = Meals.plan(day, rest = true)
+        assertEquals(day, meals.map { it.macros }.reduce { a, b -> a + b })
+        assertEquals(0, meals.first { it.id == "post" }.macros.carbs)
+    }
+
+    @Test fun maintainAt87kg() {
+        val m = NutritionConfig.MAINTAIN
+        assertEquals(174, Nutrition.protein(87.0, m))
+        val vh = Nutrition.daily(87.0, Tier.VERY_HIGH, m)
+        assertEquals(Macros(174, 566, 78), vh); assertEquals(3662, vh.kcal)
+    }
+
+    @Test fun carbAdjustmentAppliesToChosenTiersOnly() {
+        val adj = CarbAdjust().plus(CheckIn.EASY_DAYS, -50)
+        assertEquals(523, Nutrition.daily(bw, Tier.VERY_HIGH, cut, adj).carbs)
+        assertEquals(259, Nutrition.daily(bw, Tier.MODERATE, cut, adj).carbs)
+        assertEquals(188, Nutrition.daily(bw, Tier.REST, cut, adj).carbs)
+    }
+
+    @Test fun supplements() {
+        assertEquals(285, Nutrition.caffeineMg(bw))
+        assertTrue(Nutrition.showVitaminD(12) && Nutrition.showVitaminD(3) && !Nutrition.showVitaminD(6))
+    }
+}
+
+class LiftingTest {
+    @Test fun weeklyTargetsMatchHtmlLogSetupTable() {
+        val sq = LiftConfig("sq", 80.0, 2.5)
+        assertEquals(listOf(80.0, 82.5, 85.0, 87.5, 90.0, 92.5), (1..6).map { Lifting.target(sq, it) })
+        val pu = LiftConfig("pu", 10.0, 1.25, 1.25)
+        assertEquals(listOf(10.0, 11.25, 12.5, 13.75, 15.0, 16.25), (1..6).map { Lifting.target(pu, it) })
+        val dl = LiftConfig("dl", 100.0, 2.5)
+        assertEquals(112.5, Lifting.target(dl, 6))
+    }
+
+    @Test fun speedBenchRoundsTo2point5() {
+        val bp = LiftConfig("bp", 80.0, 2.5)
+        assertEquals(50.0, Lifting.speedLoad(bp, 1, 0.625))   // 50.0
+        assertEquals(52.5, Lifting.speedLoad(bp, 2, 0.625))   // 51.5625 → 52.5
+        assertEquals(52.5, Lifting.speedLoad(bp, 3, 0.625))   // 53.125 → 52.5
+    }
+
+    @Test fun deloadWeekGives90Percent() {
+        val sq = LiftConfig("sq", 80.0, 2.5)
+        assertEquals(80.0, Lifting.target(sq, 4, deloadWeek = 4))  // 87.5 × 0.9 = 78.75 → 80 on a 2.5 kg step
+        assertEquals(87.5, Lifting.target(sq, 4, deloadWeek = 5))
+    }
+
+    @Test fun epley() {
+        assertEquals(116.7, Math.round(Lifting.epley(100.0, 5) * 10) / 10.0)
+        val pullUp = Lifting.estimated1RM(listOf(LoggedSet(20.0, 5, true)), bodyweightForPullUp = 95.0)!!
+        assertEquals(134.2, Math.round(pullUp * 10) / 10.0)
+        assertNull(Lifting.estimated1RM(listOf(LoggedSet(100.0, 5, false))))
+    }
+
+    @Test fun startLoadHelper() {
+        assertEquals(87.5, Lifting.suggestedStart(100.0, 5, 2.5))  // 116.67 × 0.75 = 87.5
+    }
+
+    @Test fun missedRepHint() {
+        val last = listOf(LoggedSet(80.0, 5, true), LoggedSet(80.0, 4, true))
+        assertEquals(80.0, Lifting.missedLastWeek(last, 5)!!.kg)
+        assertNull(Lifting.missedLastWeek(last, 4))
+    }
+}
+
+class RunningTest {
+    @Test fun pacesFrom28to25() {
+        val c = Running.parseTime("28:00")!!; val g = Running.parseTime("25:00")!!
+        val paces = (1..6).map { Running.formatTime(Running.weekPace(c, g, it)) }
+        assertEquals(listOf("5:36", "5:29", "5:22", "5:14", "5:07", "5:00"), paces)
+    }
+
+    @Test fun heartRateBands() {
+        assertEquals(130..150, Running.zone2(190))
+        assertEquals(171..181, Running.hardReps(190))
+        assertEquals(187, Running.estimateMaxHr(30))
+    }
+
+    @Test fun progressionAndTimeTrial() {
+        assertEquals(listOf(0, 0, 1, 1, 2, 2), (1..6).map { Running.progressionGroup(it) })
+        val tt = Running.timeTrial(28 * 60, 25 * 60)
+        assertEquals(180, tt.savedSeconds); assertEquals(10.7, Math.round(tt.improvementPct * 10) / 10.0)
+        assertNull(Running.parseTime("abc")); assertEquals("1:02:03", Running.formatTime(3723))
+    }
+}
+
+class CheckInTest {
+    private fun entries(vararg w: Pair<Int, Double>) = w.map { CheckInEntry(it.first, it.second) }
+    private fun carbs(s: List<Suggestion>) = s.filterIsInstance<Suggestion.AdjustCarbs>().firstOrNull()
+
+    @Test fun cutBandAt95kg() {
+        val slow = CheckIn.suggest(entries(1 to 95.0, 2 to 94.8, 3 to 94.4), GoalMode.CUT, 87.0, null)
+        assertEquals(-50, carbs(slow)!!.grams); assertEquals(CheckIn.EASY_DAYS, carbs(slow)!!.tiers)
+        val fast = CheckIn.suggest(entries(1 to 95.0, 2 to 93.8, 3 to 92.6), GoalMode.CUT, 87.0, null)
+        assertEquals(50, carbs(fast)!!.grams); assertEquals(CheckIn.HARD_DAYS, carbs(fast)!!.tiers)
+        val ok = CheckIn.suggest(entries(1 to 95.0, 2 to 94.3, 3 to 93.6), GoalMode.CUT, 87.0, null)
+        assertNull(carbs(ok)); assertEquals(listOf(Suggestion.Keep), ok)
+    }
+
+    @Test fun noSuggestionBeforeTwoWeeks() {
+        assertEquals(listOf(Suggestion.NotYet), CheckIn.suggest(entries(1 to 95.0, 2 to 94.0), GoalMode.CUT, 87.0, null))
+    }
+
+    @Test fun switchToMaintainAtTarget() {
+        val s = CheckIn.suggest(entries(9 to 88.0, 10 to 87.4, 11 to 86.9), GoalMode.CUT, 87.0, null)
+        assertEquals(Suggestion.SwitchToMaintain, s.first())
+    }
+
+    @Test fun maintainBand() {
+        val up = CheckIn.suggest(entries(1 to 87.0, 2 to 87.3, 3 to 87.6), GoalMode.MAINTAIN, 87.0, null)
+        assertEquals(-50, carbs(up)!!.grams)
+        val down = CheckIn.suggest(entries(1 to 87.0, 2 to 86.7, 3 to 86.4), GoalMode.MAINTAIN, 87.0, null)
+        assertEquals(50, carbs(down)!!.grams)
+        val hold = CheckIn.suggest(entries(1 to 87.0, 2 to 87.2, 3 to 87.1), GoalMode.MAINTAIN, 87.0, null)
+        assertEquals(listOf(Suggestion.Keep), hold)
+    }
+
+    @Test fun proteinFloorComesFirst() {
+        val e = listOf(CheckInEntry(1, 95.0), CheckInEntry(2, 94.3), CheckInEntry(3, 93.6, avgProtein = 150))
+        assertEquals(Suggestion.FixProtein, CheckIn.suggest(e, GoalMode.CUT, 87.0, 171).first())
+    }
+
+    @Test fun fatigueRuleAndOrdering() {
+        val e = listOf(CheckInEntry(1, 95.0), CheckInEntry(2, 93.8, energy = 2), CheckInEntry(3, 92.6, energy = 2))
+        val s = CheckIn.suggest(e, GoalMode.CUT, 87.0, null)
+        assertTrue(s[0] is Suggestion.AdjustCarbs && (s[0] as Suggestion.AdjustCarbs).grams == 50)
+        assertTrue(s[1] is Suggestion.Fatigue)
+    }
+
+    @Test fun projection() {
+        val w = CheckIn.weeksToTarget(entries(1 to 95.0, 2 to 94.3, 3 to 93.6, 4 to 92.9), 87.0)!!
+        assertEquals(8.4, Math.round(w * 10) / 10.0)
+        assertNull(CheckIn.weeksToTarget(entries(1 to 95.0, 2 to 95.0), 87.0))
+    }
+}
+
+class PlanTest {
+    @Test fun programmeLoads() {
+        val p = Plan.programme
+        assertEquals(6, p.weeks); assertEquals(9, p.lifts.size); assertEquals(7, p.days.size)
+        assertEquals(Tier.VERY_HIGH, Plan.day(Weekday.TUE).tier)
+        assertEquals(5, Plan.day(Weekday.SUN).recovery.size)
+    }
+
+    @Test fun resolvesSpeedBenchAndPullUp() {
+        val thu = Plan.day(Weekday.THU)
+        val sb = Plan.resolve(thu.exercises.first { it.id == "sb" }, 2, emptyMap())
+        assertEquals("Speed bench", sb.name); assertEquals(8, sb.sets); assertEquals(52.5, sb.targetKg)
+        val pu = Plan.resolve(thu.exercises.first { it.id == "pu2" }, 1, emptyMap())
+        assertEquals(4, pu.sets); assertEquals(6, pu.targetReps); assertEquals(10.0, pu.targetKg)
+        val sq = Plan.resolve(Plan.day(Weekday.WED).exercises.first { it.id == "sq" }, 4, mapOf("sq" to LiftConfig("sq", 100.0, 2.5)))
+        assertEquals(5, sq.sets); assertEquals(3, sq.targetReps); assertEquals(107.5, sq.targetKg)
+    }
+
+    @Test fun foodsAndMeals() {
+        val f = Plan.foods
+        assertEquals(18, f.foods.size)
+        val skyr = f.foods.first { it.name.startsWith("Skyr") }
+        assertEquals(22.0, skyr.protein); assertEquals(125, skyr.kcal)
+        assertEquals(4, f.supplements.size)
+        assertEquals("18:00", Plan.meals.trainingTime); assertEquals(Meals.DEFAULT, Plan.meals.meals)
     }
 }

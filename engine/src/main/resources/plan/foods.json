@@ -1,0 +1,196 @@
+{
+ "foods": [
+  {
+   "id": "f01",
+   "name": "Skyr (plain)",
+   "serving": "200 g",
+   "protein": 22,
+   "carbs": 8,
+   "fat": 0.5,
+   "note": "Pre-bed, breakfast, snacks — your cheapest protein hit"
+  },
+  {
+   "id": "f02",
+   "name": "Whey protein",
+   "serving": "1 scoop (30 g)",
+   "protein": 23,
+   "carbs": 2,
+   "fat": 1.5,
+   "note": "Straight after training"
+  },
+  {
+   "id": "f03",
+   "name": "Chicken breast (raw weight)",
+   "serving": "200 g",
+   "protein": 46,
+   "carbs": 0,
+   "fat": 3,
+   "note": "Lunch / dinner"
+  },
+  {
+   "id": "f04",
+   "name": "Lean beef mince 5% (raw)",
+   "serving": "200 g",
+   "protein": 42,
+   "carbs": 0,
+   "fat": 10,
+   "note": "Bolognese, burrito bowls"
+  },
+  {
+   "id": "f05",
+   "name": "Eggs",
+   "serving": "3 large",
+   "protein": 19,
+   "carbs": 1,
+   "fat": 15,
+   "note": "Breakfast"
+  },
+  {
+   "id": "f06",
+   "name": "Tinned tuna (drained)",
+   "serving": "1 tin (~110 g)",
+   "protein": 27,
+   "carbs": 0,
+   "fat": 1,
+   "note": "Wraps, quick lunch"
+  },
+  {
+   "id": "f07",
+   "name": "Cottage cheese",
+   "serving": "200 g",
+   "protein": 22,
+   "carbs": 6,
+   "fat": 4,
+   "note": "Pre-bed"
+  },
+  {
+   "id": "f08",
+   "name": "Semi-skimmed milk",
+   "serving": "500 ml",
+   "protein": 18,
+   "carbs": 24,
+   "fat": 9,
+   "note": "Shakes — easy liquid calories"
+  },
+  {
+   "id": "f09",
+   "name": "Oats",
+   "serving": "80 g",
+   "protein": 9,
+   "carbs": 48,
+   "fat": 6,
+   "note": "Breakfast"
+  },
+  {
+   "id": "f10",
+   "name": "White rice (cooked)",
+   "serving": "250 g",
+   "protein": 6,
+   "carbs": 70,
+   "fat": 1,
+   "note": "Lunch / dinner"
+  },
+  {
+   "id": "f11",
+   "name": "Bagel",
+   "serving": "1",
+   "protein": 9,
+   "carbs": 47,
+   "fat": 1.5,
+   "note": "Pre-training"
+  },
+  {
+   "id": "f12",
+   "name": "Jam or honey",
+   "serving": "1 tbsp",
+   "protein": 0,
+   "carbs": 15,
+   "fat": 0,
+   "note": "Pre-training, add-on carbs"
+  },
+  {
+   "id": "f13",
+   "name": "Banana",
+   "serving": "1 medium",
+   "protein": 1,
+   "carbs": 25,
+   "fat": 0.3,
+   "note": "Pre/post training"
+  },
+  {
+   "id": "f14",
+   "name": "Potatoes (boiled)",
+   "serving": "400 g",
+   "protein": 8,
+   "carbs": 68,
+   "fat": 0.4,
+   "note": "Dinner"
+  },
+  {
+   "id": "f15",
+   "name": "Pasta (dry weight)",
+   "serving": "125 g",
+   "protein": 15,
+   "carbs": 90,
+   "fat": 2,
+   "note": "Dinner"
+  },
+  {
+   "id": "f16",
+   "name": "Orange juice",
+   "serving": "250 ml",
+   "protein": 2,
+   "carbs": 25,
+   "fat": 0,
+   "note": "Easy carbs on big days"
+  },
+  {
+   "id": "f17",
+   "name": "Tortilla wrap (large)",
+   "serving": "1",
+   "protein": 5,
+   "carbs": 35,
+   "fat": 4,
+   "note": "Lunch"
+  },
+  {
+   "id": "f18",
+   "name": "Peanut butter",
+   "serving": "1 tbsp (15 g)",
+   "protein": 4,
+   "carbs": 2,
+   "fat": 8,
+   "note": "Breakfast — easy fat calories"
+  }
+ ],
+ "tips": {
+  "proteinRescue": "Behind on protein by the evening? 200 g Skyr + 1 scoop whey stirred in = ~45 g protein, no cooking.",
+  "carbAddOns": "Carb add-ons (+50 g): 2 tbsp honey in oats · 1 bagel · 500 ml orange juice · an extra 180 g cooked rice."
+ },
+ "supplements": [
+  {
+   "name": "Creatine monohydrate",
+   "dose": "3–5 g a day",
+   "when": "Any time, every day",
+   "evidence": "More strength and lean mass; very safe."
+  },
+  {
+   "name": "Whey protein",
+   "dose": "1–2 scoops",
+   "when": "After training / to hit the target",
+   "evidence": "Convenient protein, same benefit as food protein."
+  },
+  {
+   "name": "Caffeine (optional)",
+   "dose": "~3 mg/kg",
+   "when": "~60 min before hard-run days (Tue, Thu)",
+   "evidence": "Improves endurance and power. Skip if it hurts your sleep."
+  },
+  {
+   "name": "Vitamin D",
+   "dose": "10 µg (400 IU) a day",
+   "when": "October–March",
+   "evidence": "UK advice for everyone in autumn and winter."
+  }
+ ]
+}

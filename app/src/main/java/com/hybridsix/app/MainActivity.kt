@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hybridsix.engine.Engine
+import com.hybridsix.engine.Macros
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,8 +36,8 @@ fun Placeholder() {
             Text("SIX", color = acc, fontSize = 40.sp, fontWeight = FontWeight.ExtraBold)
         }
         Spacer(Modifier.height(12.dp))
-        Text("Phase 0 build · v${BuildConfig.VERSION_NAME}", color = ink.copy(alpha = 0.6f), fontSize = 14.sp)
+        Text("Phase 1 build · v${BuildConfig.VERSION_NAME}", color = ink.copy(alpha = 0.6f), fontSize = 14.sp)
         Spacer(Modifier.height(24.dp))
-        Text("Engine check: ${Engine.kcal(209, 523, 76)} kcal", color = ink, fontSize = 16.sp)
+        Text("Engine check: ${Macros(209, 523, 76).kcal} kcal", color = ink, fontSize = 16.sp)
     }
 }
