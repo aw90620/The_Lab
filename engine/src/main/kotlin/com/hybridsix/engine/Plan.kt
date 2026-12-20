@@ -25,7 +25,7 @@ data class Programme(
 ) {
     /** Target load for a lift in a week. A Setup deload week (ATHX) applies only to plans without a built-in deload. */
     fun target(cfg: LiftConfig, week: Int, settingsDeload: Int? = null): Double {
-        val step = loadSteps.getOrNull(week - 1) ?: (week - 1)
+        val step: Int? = if (week - 1 in loadSteps.indices) loadSteps[week - 1] else week - 1
         if (step == null) {
             val prev = loadSteps.take(week - 1).filterNotNull().maxOrNull() ?: 0
             return Lifting.roundToStep((cfg.start + prev * cfg.increment) * 0.9, 1.25)
