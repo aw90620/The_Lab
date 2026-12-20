@@ -1,43 +1,88 @@
 package com.hybridsix.app
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hybridsix.engine.Macros
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hybridsix.app.data.Settings
+import com.hybridsix.app.ui.*
+
+enum class Tab(val label: String) { TRAIN("Train"), RUN("Run"), FUEL("Fuel"), PROG("Progress"), SETUP("Setup") }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { Placeholder() }
+        setContent { HybridTheme { Root() } }
     }
 }
 
-/** Phase 0 placeholder in the template's palette: concrete grey page, plate-red accent. */
 @Composable
-fun Placeholder() {
-    val bg = Color(0xFFE6E8E5); val ink = Color(0xFF14181B); val acc = Color(0xFFC3301D)
-    Column(
-        Modifier.fillMaxSize().background(bg).padding(24.dp),
-        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Row {
-            Text("HYBRID ", color = ink, fontSize = 40.sp, fontWeight = FontWeight.ExtraBold)
-            Text("SIX", color = acc, fontSize = 40.sp, fontWeight = FontWeight.ExtraBold)
+fun Root() {
+    val app = App.instance
+    val settings by app.settings.flow.collectAsStateWithLifecycle(initialValue = null)
+    val s = settings ?: return
+    if (!s.onboarded) { Onboarding(s) { done -> app.save { done.copy(onboarded = true) } }; return }
+    Shell(s)
+}
+
+@Composable
+fun Shell(s: Settings) {
+    var tab by rememberSaveable { mutableStateOf(Tab.TRAIN) }
+    val ctx = LocalContext.current
+    // Ask for notification permission once, for the rest timer.
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+    Column(Modifier.fillMaxSize().background(P.bg).statusBarsPadding()) {
+        Box(Modifier.weight(1f)) {
+            when (tab) {
+                Tab.TRAIN -> TrainScreen(s)
+                Tab.RUN -> Placeholder("Run", "Phase 4")
+                Tab.FUEL -> Placeholder("Fuel", "Phase 3")
+                Tab.PROG -> Placeholder("Progress", "Phase 4")
+                Tab.SETUP -> SetupScreen(s)
+            }
         }
-        Spacer(Modifier.height(12.dp))
-        Text("Phase 1 build · v${BuildConfig.VERSION_NAME}", color = ink.copy(alpha = 0.6f), fontSize = 14.sp)
-        Spacer(Modifier.height(24.dp))
-        Text("Engine check: ${Macros(209, 523, 76).kcal} kcal", color = ink, fontSize = 16.sp)
+        RestBar()
+        Row(Modifier.fillMaxWidth().background(P.card).navigationBarsPadding()) {
+            Tab.values().forEach { t ->
+                val on = t == tab
+                Column(
+                    Modifier.weight(1f).clickable { tab = t }.padding(top = 0.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(Modifier.fillMaxWidth().height(3.dp).background(if (on) P.acc else androidx.compose.ui.graphics.Color.Transparent))
+                    Text(
+                        t.label.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = 1.sp,
+                        color = if (on) P.ink else P.mute, modifier = Modifier.padding(top = 12.dp, bottom = 12.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun Placeholder(title: String, phase: String) {
+    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        H1(title, size = 38)
+        Spacer(Modifier.height(8.dp))
+        Note("Coming in $phase · v${BuildConfig.VERSION_NAME}")
     }
 }

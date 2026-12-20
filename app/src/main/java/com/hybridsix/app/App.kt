@@ -1,0 +1,50 @@
+package com.hybridsix.app
+
+import android.app.Application
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import com.hybridsix.app.data.AppDb
+import com.hybridsix.app.data.Food
+import com.hybridsix.app.data.SettingsStore
+import com.hybridsix.engine.Plan
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+class App : Application() {
+    lateinit var db: AppDb
+    lateinit var settings: SettingsStore
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onCreate() {
+        super.onCreate()
+        instance = this
+        db = AppDb.build(this)
+        settings = SettingsStore(this)
+        scope.launch { seedFoods() }
+        val nm = getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel(CH_TIMER, "Rest timer", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "Rest between sets is over"; enableVibration(true)
+        })
+        nm.createNotificationChannel(NotificationChannel(CH_REMIND, "Reminders", NotificationManager.IMPORTANCE_DEFAULT))
+    }
+
+    /** Built-in foods from the plan, inserted once. */
+    private suspend fun seedFoods() {
+        val dao = db.dao()
+        if (dao.foodCount() == 0) {
+            dao.upsertFoods(Plan.foods.foods.map { Food(it.id, it.name, it.serving, it.protein, it.carbs, it.fat, it.note, builtIn = true) })
+        }
+    }
+
+    /** Fire-and-forget settings update from the UI. */
+    fun save(f: (com.hybridsix.app.data.Settings) -> com.hybridsix.app.data.Settings) { scope.launch { settings.update(f) } }
+    fun io(block: suspend () -> Unit) { scope.launch { block() } }
+
+    companion object {
+        lateinit var instance: App
+        const val CH_TIMER = "rest_timer"
+        const val CH_REMIND = "reminders"
+    }
+}

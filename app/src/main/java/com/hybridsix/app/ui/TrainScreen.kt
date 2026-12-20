@@ -1,0 +1,254 @@
+package com.hybridsix.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hybridsix.app.App
+import com.hybridsix.app.RestTimer
+import com.hybridsix.app.data.*
+import com.hybridsix.engine.*
+import kotlinx.coroutines.delay
+import java.time.format.DateTimeFormatter
+
+@Composable
+fun TrainScreen(s: Settings) {
+    val app = App.instance; val dao = app.db.dao(); val ctx = LocalContext.current
+    val today = remember(s.startDate) { s.today() }
+    var week by rememberSaveable { mutableStateOf(today.week) }
+    var dayIdx by rememberSaveable { mutableStateOf(today.day.ordinal) }
+    val day = Weekday.values()[dayIdx]
+    val def = Plan.day(day)
+
+    val sets by dao.sets(s.cycle, week, day.name).collectAsStateWithLifecycle(emptyList())
+    val prevSets by dao.sets(s.cycle, week - 1, day.name).collectAsStateWithLifecycle(emptyList())
+    val sessions by dao.sessions(s.cycle).collectAsStateWithLifecycle(emptyList())
+    val ticks by dao.recovery(s.cycle).collectAsStateWithLifecycle(emptyList())
+    val session = sessions.firstOrNull { it.week == week && it.day == day.name } ?: SessionLog(SessionLog.id(s.cycle, week, day.name), s.cycle, week, day.name)
+    val setMap = sets.associateBy { it.id }
+    val liftConfigs = s.liftConfigs
+
+    fun saveSession(f: (SessionLog) -> SessionLog) = app.io { dao.upsert(f(session)) }
+
+    Column(Modifier.fillMaxSize()) {
+        // Sticky top: brand, week chips, day chips
+        Column(Modifier.fillMaxWidth().background(P.bg).padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                Row { H1("Hybrid "); H1("Six", color = P.acc) }
+                MonoText(
+                    when {
+                        !today.started -> "Starts " + s.start.format(DateTimeFormatter.ofPattern("EEE d MMM"))
+                        today.complete -> "Cycle complete"
+                        else -> "Week ${today.week} of 6"
+                    }
+                )
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                (1..6).forEach { w -> Chip("W$w", week == w, current = w == today.week && today.started && !today.complete, modifier = Modifier.weight(1f)) { week = w } }
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Weekday.values().forEach { d ->
+                    val done = sessions.any { it.week == week && it.day == d.name && it.done }
+                    Chip(d.name.lowercase().replaceFirstChar { it.uppercase() }, dayIdx == d.ordinal, dot = done, modifier = Modifier.weight(1f)) { dayIdx = d.ordinal }
+                }
+            }
+        }
+        Divider()
+
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 14.dp)) {
+            if (!today.started) {
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(P.card).padding(10.dp)) {
+                    Row { Box(Modifier.width(4.dp).height(36.dp).background(P.run)); Spacer(Modifier.width(10.dp)); Note("Your plan starts on ${s.start.format(DateTimeFormatter.ofPattern("EEEE d MMMM"))}. Showing Week 1.", color = P.ink, size = 14) }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+            // Day header
+            val tier = s.weekTiers[day] ?: def.tier
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.weight(1f)) {
+                    H1(day.full(), size = 38)
+                    Note("${def.title}. ${def.subtitle}", size = 14)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Pill(def.tag, when (def.load) { "HARD" -> P.acc; "MODERATE" -> P.warn; else -> P.ok })
+                    Spacer(Modifier.height(4.dp))
+                    MonoText("Fuel: ${tier.label()}", size = 11)
+                }
+            }
+
+            if (day == Weekday.SUN) {
+                Card {
+                    def.recovery.forEachIndexed { i, item ->
+                        if (i > 0) Divider()
+                        val id = RecoveryTick.id(s.cycle, week, i)
+                        val on = ticks.firstOrNull { it.id == id }?.done == true
+                        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            CheckBtn(on) { app.io { dao.upsert(RecoveryTick(id, s.cycle, week, i, !on)) } }
+                            Spacer(Modifier.width(12.dp))
+                            Column { Note(item[0], color = P.ink, size = 15); Note(item[1]) }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                SessionBar(null, session) { saveSession { it.copy(done = !it.done) } }
+                return@Column
+            }
+
+            var total = 0; var done = 0
+            def.exercises.forEach { e ->
+                val r = Plan.resolve(e, week, liftConfigs, s.deloadWeek)
+                total += r.sets
+                val isPu = e.lift == "pu"
+                val hint = if (e.isMainLift && e.pct == null && week > 1) {
+                    val tr = Plan.resolve(e, week - 1, liftConfigs, s.deloadWeek).targetReps ?: 0
+                    val miss = Lifting.missedLastWeek(prevSets.filter { it.exerciseId == e.id }.map { LoggedSet(it.kg.d(), it.reps.i() ?: 0, it.done) }, tr)
+                    miss?.let { "W${week - 1}: missed reps at ${it.kg?.kg() ?: "?"} kg. Repeat that load this week." }
+                } else null
+
+                Card(accent = if (e.isMainLift) P.acc else null) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+                        Column(Modifier.weight(1f)) { H3(r.name); MonoText("${r.sets}×${r.reps}", size = 13) }
+                        if (r.targetKg != null) Column(horizontalAlignment = Alignment.End) {
+                            androidx.compose.material3.Text((if (isPu) "+" else "") + r.targetKg.kg(), fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, color = P.acc, lineHeight = 40.sp)
+                            MonoText(r.pctLabel ?: "KG TARGET", size = 11)
+                        }
+                    }
+                    if (e.note.isNotEmpty()) Note(e.note)
+                    if (hint != null) Box(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(6.dp)).background(P.inset).padding(8.dp)) { Note(hint, color = P.warn) }
+                    for (i in 0 until r.sets) {
+                        val id = SetLog.id(s.cycle, week, day.name, e.id, i)
+                        val log = setMap[id] ?: SetLog(id, s.cycle, week, day.name, e.id, i)
+                        if (log.done) done++
+                        val repLabel = if (e.isMainLift) "reps" else e.repLabel
+                        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            MonoText("${i + 1}", size = 12, weight = FontWeight.Medium)
+                            if (!e.noLoad) {
+                                Field(log.kg, { v -> app.io { dao.upsert(log.copy(kg = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), placeholder = r.targetKg?.kg() ?: "kg", decimal = true, center = true, okBorder = log.done)
+                                MonoText("kg", size = 12, weight = FontWeight.Normal)
+                            }
+                            Field(log.reps, { v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), placeholder = r.targetReps?.toString() ?: "", numeric = true, center = true, okBorder = log.done)
+                            MonoText(repLabel, size = 12, weight = FontWeight.Normal)
+                            CheckBtn(log.done) {
+                                val nowDone = !log.done
+                                var n = log.copy(done = nowDone, ts = System.currentTimeMillis())
+                                if (nowDone) {
+                                    if (n.kg.isBlank() && r.targetKg != null && !e.noLoad) n = n.copy(kg = r.targetKg.kg())
+                                    if (n.reps.isBlank() && r.targetReps != null) n = n.copy(reps = r.targetReps.toString())
+                                    if (s.restTimerOn) {
+                                        val secs = if (e.isMainLift) s.restMainSec else s.restAccessorySec
+                                        RestTimer.start(ctx, secs, "${r.name} set ${i + 2}")
+                                    }
+                                }
+                                app.io { dao.upsert(n) }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Conditioning
+            val condText = buildString {
+                append(def.conditioning)
+                if (def.athx) {
+                    val bits = listOfNotNull(
+                        s.athxSpeed.takeIf { it.isNotBlank() }?.let { "treadmill $it km/h" },
+                        s.athxSnatch.takeIf { it.isNotBlank() }?.let { "snatch $it kg" },
+                        s.athxKb.takeIf { it.isNotBlank() }?.let { "swing $it kg" },
+                    )
+                    if (bits.isNotEmpty()) append(" Using ${bits.joinToString(", ")}.")
+                }
+            }
+            Card(accent = P.run) {
+                H3("Conditioning"); Note(condText)
+                if (def.athx) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
+                        Labeled("Total time", Modifier.weight(1f)) { Field(session.condTime, { v -> saveSession { it.copy(condTime = v) } }, placeholder = "m:ss") }
+                        Labeled("Rounds done", Modifier.weight(1f)) { Field(session.condRounds, { v -> saveSession { it.copy(condRounds = v) } }, numeric = true) }
+                    }
+                    Spacer(Modifier.height(10.dp)); Labeled("Round times and notes") { Field(session.condNotes, { v -> saveSession { it.copy(condNotes = v) } }, mono = false) }
+                } else if (def.conditioningLog) {
+                    Spacer(Modifier.height(10.dp)); Labeled("Result and notes") { Field(session.condNotes, { v -> saveSession { it.copy(condNotes = v) } }, placeholder = "e.g. rounds or time", mono = false) }
+                }
+            }
+
+            // PM run
+            if (def.run != null) {
+                val g = Running.progressionGroup(week); val hr = s.effectiveMaxHr
+                val z2 = Running.zone2(hr); val hard = Running.hardReps(hr)
+                val cur = Running.parseTime(s.current5k) ?: 28 * 60; val goal = Running.parseTime(s.goal5k) ?: 25 * 60
+                val pace = Running.formatTime(Running.weekPace(cur, goal, week)) + "/km"
+                val text = when (def.run) {
+                    "ZONE2" -> "Zone 2, ${Running.ZONE2[g]}. Heart rate ${z2.first}–${z2.last} bpm. Easy enough to talk in full sentences."
+                    "VO2MAX" -> "VO2 max intervals: ${Running.VO2MAX[g]}. Heart rate ${hard.first}–${hard.last} bpm on the hard reps. Suggested pace about $pace, adjust by heart rate."
+                    else -> "Intervals: ${Running.INTERVALS[g]}. Heart rate ${hard.first}–${hard.last} bpm on the hard reps. Suggested pace about $pace, adjust by heart rate."
+                }
+                Card(accent = P.run) {
+                    H3("PM run"); Note(text)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
+                        if (def.run == "ZONE2") Labeled("Duration (min)", Modifier.weight(1f)) { Field(session.runA, { v -> saveSession { it.copy(runA = v) } }, decimal = true) }
+                        else Labeled("Rep times", Modifier.weight(1f)) { Field(session.runA, { v -> saveSession { it.copy(runA = v) } }, placeholder = "e.g. 3:00 x 6") }
+                        Labeled("Distance (km)", Modifier.weight(1f)) { Field(session.runDistance, { v -> saveSession { it.copy(runDistance = v) } }, decimal = true) }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
+                        Labeled("Avg HR", Modifier.weight(1f)) { Field(session.runHr, { v -> saveSession { it.copy(runHr = v) } }, placeholder = "bpm", numeric = true) }
+                        Labeled("Notes", Modifier.weight(2f)) { Field(session.runNotes, { v -> saveSession { it.copy(runNotes = v) } }, mono = false) }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+            SessionBar("$done / $total sets", session) { saveSession { it.copy(done = !it.done) } }
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun SessionBar(count: String?, session: SessionLog, onToggle: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        MonoText(count ?: "", size = 13)
+        Btn(if (session.done) "Session done" else "Mark session done", primary = !session.done, on = session.done, onClick = onToggle)
+    }
+}
+
+fun Weekday.full() = when (this) {
+    Weekday.MON -> "Monday"; Weekday.TUE -> "Tuesday"; Weekday.WED -> "Wednesday"; Weekday.THU -> "Thursday"
+    Weekday.FRI -> "Friday"; Weekday.SAT -> "Saturday"; Weekday.SUN -> "Sunday"
+}
+
+/** Countdown strip above the tab bar while a rest timer runs. */
+@Composable
+fun RestBar() {
+    val endAt by RestTimer.endAt.collectAsStateWithLifecycle()
+    val label by RestTimer.label.collectAsStateWithLifecycle()
+    val end = endAt ?: return
+    val ctx = LocalContext.current
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(end) { while (true) { now = System.currentTimeMillis(); delay(250) } }
+    val left = ((end - now) / 1000).coerceAtLeast(0)
+    Row(
+        Modifier.fillMaxWidth().background(P.ink).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column {
+            androidx.compose.material3.Text(Running.formatTime(left.toInt()), fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, color = if (left == 0L) P.acc else P.bg, lineHeight = 28.sp)
+            MonoText(if (left == 0L) "Rest over · $label" else "Rest · $label", color = P.bg.copy(alpha = 0.7f), size = 11)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Btn("+30 s", small = true, inverse = true) { RestTimer.start(ctx, (left + 30).toInt(), label) }
+            Btn("Skip", small = true, inverse = true) { RestTimer.cancel(ctx) }
+        }
+    }
+}

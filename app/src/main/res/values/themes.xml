@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.HybridSix" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#E6E8E5</item>
+        <item name="android:statusBarColor">#E6E8E5</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#F4F5F2</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

@@ -1,0 +1,125 @@
+package com.hybridsix.app.data
+
+import android.content.Context
+import androidx.room.*
+import kotlinx.coroutines.flow.Flow
+
+/** One logged set. id = "cycle|week|day|exerciseId|setIndex". kg and reps are kept as typed. */
+@Entity(tableName = "set_log")
+data class SetLog(
+    @PrimaryKey val id: String,
+    val cycle: Int, val week: Int, val day: String, val exerciseId: String, val setIndex: Int,
+    val kg: String = "", val reps: String = "", val done: Boolean = false, val ts: Long = 0,
+) {
+    companion object {
+        fun id(cycle: Int, week: Int, day: String, ex: String, i: Int) = "$cycle|$week|$day|$ex|$i"
+    }
+}
+
+/** Per-day session: done flag plus the conditioning and run result fields. id = "cycle|week|day". */
+@Entity(tableName = "session_log")
+data class SessionLog(
+    @PrimaryKey val id: String,
+    val cycle: Int, val week: Int, val day: String,
+    val done: Boolean = false,
+    val condTime: String = "", val condRounds: String = "", val condNotes: String = "",
+    val runA: String = "", val runDistance: String = "", val runHr: String = "", val runNotes: String = "",
+) {
+    companion object { fun id(cycle: Int, week: Int, day: String) = "$cycle|$week|$day" }
+}
+
+@Entity(tableName = "recovery_tick")
+data class RecoveryTick(@PrimaryKey val id: String, val cycle: Int, val week: Int, val item: Int, val done: Boolean) {
+    companion object { fun id(cycle: Int, week: Int, item: Int) = "$cycle|$week|$item" }
+}
+
+@Entity(tableName = "food")
+data class Food(
+    @PrimaryKey val id: String, val name: String, val serving: String,
+    val protein: Double, val carbs: Double, val fat: Double, val note: String = "", val builtIn: Boolean = false,
+)
+
+@Entity(tableName = "food_entry")
+data class FoodEntry(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val date: String, val foodId: String, val name: String, val servings: Double,
+    val protein: Double, val carbs: Double, val fat: Double, val ts: Long,
+)
+
+@Entity(tableName = "check_in")
+data class CheckInRow(
+    @PrimaryKey val id: String, val cycle: Int, val week: Int,
+    val avgWeight: String = "", val avgSleep: String = "", val energy: String = "", val soreness: String = "",
+    val avgProtein: String = "", val best: String = "", val applied: String = "",
+) {
+    companion object { fun id(cycle: Int, week: Int) = "$cycle|$week" }
+}
+
+@Entity(tableName = "time_trial")
+data class TimeTrial(@PrimaryKey val id: String, val cycle: Int, val week1: String = "", val week6: String = "")
+
+@Dao
+interface LogDao {
+    @Query("SELECT * FROM set_log WHERE cycle = :cycle AND week = :week AND day = :day")
+    fun sets(cycle: Int, week: Int, day: String): Flow<List<SetLog>>
+    @Query("SELECT * FROM set_log WHERE cycle = :cycle")
+    fun allSets(cycle: Int): Flow<List<SetLog>>
+    @Query("SELECT * FROM set_log")
+    suspend fun allSetsOnce(): List<SetLog>
+    @Upsert suspend fun upsert(s: SetLog)
+    @Upsert suspend fun upsertSets(s: List<SetLog>)
+
+    @Query("SELECT * FROM session_log WHERE cycle = :cycle")
+    fun sessions(cycle: Int): Flow<List<SessionLog>>
+    @Query("SELECT * FROM session_log") suspend fun allSessionsOnce(): List<SessionLog>
+    @Upsert suspend fun upsert(s: SessionLog)
+    @Upsert suspend fun upsertSessions(s: List<SessionLog>)
+
+    @Query("SELECT * FROM recovery_tick WHERE cycle = :cycle")
+    fun recovery(cycle: Int): Flow<List<RecoveryTick>>
+    @Query("SELECT * FROM recovery_tick") suspend fun allRecoveryOnce(): List<RecoveryTick>
+    @Upsert suspend fun upsert(t: RecoveryTick)
+    @Upsert suspend fun upsertTicks(t: List<RecoveryTick>)
+
+    @Query("SELECT * FROM food ORDER BY builtIn DESC, name") fun foods(): Flow<List<Food>>
+    @Query("SELECT COUNT(*) FROM food") suspend fun foodCount(): Int
+    @Upsert suspend fun upsertFoods(f: List<Food>)
+    @Delete suspend fun delete(f: Food)
+
+    @Query("SELECT * FROM food_entry WHERE date = :date ORDER BY ts") fun entries(date: String): Flow<List<FoodEntry>>
+    @Query("SELECT * FROM food_entry WHERE date BETWEEN :from AND :to") fun entriesBetween(from: String, to: String): Flow<List<FoodEntry>>
+    @Query("SELECT * FROM food_entry") suspend fun allEntriesOnce(): List<FoodEntry>
+    @Insert suspend fun insert(e: FoodEntry)
+    @Insert suspend fun insertEntries(e: List<FoodEntry>)
+    @Delete suspend fun delete(e: FoodEntry)
+
+    @Query("SELECT * FROM check_in WHERE cycle = :cycle") fun checkIns(cycle: Int): Flow<List<CheckInRow>>
+    @Query("SELECT * FROM check_in") fun allCheckIns(): Flow<List<CheckInRow>>
+    @Query("SELECT * FROM check_in") suspend fun allCheckInsOnce(): List<CheckInRow>
+    @Upsert suspend fun upsert(c: CheckInRow)
+    @Upsert suspend fun upsertCheckIns(c: List<CheckInRow>)
+
+    @Query("SELECT * FROM time_trial WHERE cycle = :cycle") fun timeTrial(cycle: Int): Flow<TimeTrial?>
+    @Query("SELECT * FROM time_trial") suspend fun allTimeTrialsOnce(): List<TimeTrial>
+    @Upsert suspend fun upsert(t: TimeTrial)
+    @Upsert suspend fun upsertTimeTrials(t: List<TimeTrial>)
+
+    @Query("DELETE FROM set_log") suspend fun clearSets()
+    @Query("DELETE FROM session_log") suspend fun clearSessions()
+    @Query("DELETE FROM recovery_tick") suspend fun clearRecovery()
+    @Query("DELETE FROM food_entry") suspend fun clearEntries()
+    @Query("DELETE FROM check_in") suspend fun clearCheckIns()
+    @Query("DELETE FROM time_trial") suspend fun clearTimeTrials()
+}
+
+@Database(
+    entities = [SetLog::class, SessionLog::class, RecoveryTick::class, Food::class, FoodEntry::class, CheckInRow::class, TimeTrial::class],
+    version = 1, exportSchema = false,
+)
+abstract class AppDb : RoomDatabase() {
+    abstract fun dao(): LogDao
+    companion object {
+        fun build(context: Context): AppDb =
+            Room.databaseBuilder(context, AppDb::class.java, "hybridsix.db").fallbackToDestructiveMigration().build()
+    }
+}
