@@ -57,17 +57,17 @@ fun SetupScreen(s: Settings) {
         Card {
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 Column {
-                    Row { Cell("Lift", 150, head = true); Cell("Start", 64, head = true); Cell("+/wk", 64, head = true); (1..6).forEach { Cell("W$it", 56, head = true) }; Cell("Sets × reps", 150, head = true) }
+                    Row { SCell("Lift", 150, head = true); SCell("Start", 64, head = true); SCell("+/wk", 64, head = true); (1..6).forEach { SCell("W$it", 56, head = true) }; SCell("Sets × reps", 150, head = true) }
                     Plan.programme.lifts.forEach { l ->
                         val cur = s.lifts[l.id] ?: LiftSetting(l.start, l.increment)
                         val cfg = s.liftConfig(l.id)
                         Divider()
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Cell(l.name, 150)
+                            SCell(l.name, 150)
                             Box(Modifier.width(64.dp).padding(2.dp)) { Field(cur.start.kg(), { v -> v.d()?.let { x -> save { it.copy(lifts = it.lifts + (l.id to cur.copy(start = x))) } } }, decimal = true, center = true) }
                             Box(Modifier.width(64.dp).padding(2.dp)) { Field(cur.increment.kg(), { v -> v.d()?.let { x -> save { it.copy(lifts = it.lifts + (l.id to cur.copy(increment = x))) } } }, decimal = true, center = true) }
-                            (1..6).forEach { w -> Cell(Lifting.target(cfg, w, s.deloadWeek).kg(), 56, big = true, accent = s.deloadWeek == w) }
-                            Cell(schemeString(l), 150)
+                            (1..6).forEach { w -> SCell(Lifting.target(cfg, w, s.deloadWeek).kg(), 56, big = true, accent = s.deloadWeek == w) }
+                            SCell(schemeString(l), 150)
                         }
                     }
                 }
@@ -130,7 +130,7 @@ fun SetupScreen(s: Settings) {
 }
 
 @Composable
-private fun Cell(text: String, w: Int, head: Boolean = false, big: Boolean = false, accent: Boolean = false) {
+private fun SCell(text: String, w: Int, head: Boolean = false, big: Boolean = false, accent: Boolean = false) {
     Box(Modifier.width(w.dp).padding(horizontal = 4.dp, vertical = 7.dp)) {
         if (head) MonoText(text, size = 11)
         else if (big) MonoText(text, color = if (accent) P.warn else P.ink, size = 15, weight = FontWeight.Medium)

@@ -1,0 +1,205 @@
+package com.hybridsix.app.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hybridsix.app.App
+import com.hybridsix.app.data.*
+import com.hybridsix.engine.*
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
+private val RM_LIFTS = listOf("sq" to listOf("sq"), "bp" to listOf("bp"), "dl" to listOf("dl", "dl2"), "pu" to listOf("pu"), "ohp" to listOf("ohp"))
+
+/** Absolute week number across cycles, for the check-in comparison. */
+fun absWeek(cycle: Int, week: Int) = (cycle - 1) * 6 + week
+
+fun CheckInRow.toEntry() = CheckInEntry(absWeek(cycle, week), avgWeight.d(), avgSleep.d(), energy.i(), soreness.i(), avgProtein.d()?.let { roundHalfUp(it) }, best)
+
+@Composable
+fun ProgressScreen(s: Settings) {
+    val app = App.instance; val dao = app.db.dao()
+    val sessions by dao.sessions(s.cycle).collectAsStateWithLifecycle(emptyList())
+    val allSets by dao.allSets(s.cycle).collectAsStateWithLifecycle(emptyList())
+    val allCheckIns by dao.allCheckIns().collectAsStateWithLifecycle(emptyList())
+    val weekStart0 = s.start
+    val weekEntries by dao.entriesBetween(weekStart0.toString(), weekStart0.plusDays(41).toString()).collectAsStateWithLifecycle(emptyList())
+    val checkIns = allCheckIns.filter { it.cycle == s.cycle }
+    val bw = effectiveBodyweight(s, allCheckIns)
+    val cfg = s.nutrition
+    val floor = Nutrition.proteinFloor(bw, cfg)
+    val entries = allCheckIns.map { it.toEntry() }.sortedBy { it.week }
+    val suggestions = CheckIn.suggest(entries, s.goalMode, s.targetWeight, floor)
+    val latestRow = checkIns.filter { it.avgWeight.d() != null }.maxByOrNull { it.week }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
+        H2("Sessions done")
+        Card {
+            (1..6).forEach { w ->
+                val done = Weekday.values().take(6).map { d -> sessions.any { it.week == w && it.day == d.name && it.done } }
+                Row(Modifier.fillMaxWidth().padding(top = if (w > 1) 10.dp else 0.dp), horizontalArrangement = Arrangement.SpaceBetween) { MonoText("W$w", size = 12); MonoText("${done.count { it }}/6", size = 12) }
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    done.forEach { on -> Box(Modifier.weight(1f).height(26.dp).clip(RoundedCornerShape(5.dp)).background(if (on) P.ok else P.inset)) }
+                }
+            }
+        }
+
+        H2("Estimated 1RM (kg)", modifier = Modifier.padding(top = 22.dp))
+        Card {
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                Column {
+                    Row { Cell("Lift", 150, head = true); (1..6).forEach { Cell("W$it", 58, head = true) }; Cell("Change", 70, head = true) }
+                    RM_LIFTS.forEach { (k, ids) ->
+                        val vals = (1..6).map { w ->
+                            val logged = allSets.filter { it.week == w && it.exerciseId in ids }.map { LoggedSet(it.kg.d(), it.reps.i() ?: 0, it.done) }
+                            Lifting.estimated1RM(logged, if (k == "pu") bw else null)
+                        }
+                        val present = vals.filterNotNull()
+                        val ch = if (present.size >= 2 && present.first() != present.last()) Lifting.percentChange(present.first(), present.last()) else null
+                        Divider()
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Cell(if (k == "pu") "Pull-up (bw + added)" else Plan.lift(k).name, 150)
+                            vals.forEach { v -> Box(Modifier.width(58.dp).padding(4.dp)) { MonoText(v?.let { "%.1f".format(it) } ?: "", color = P.ink, size = 13) } }
+                            Box(Modifier.width(70.dp).padding(4.dp)) { MonoText(ch?.let { (if (it > 0) "+" else "") + "%.1f%%".format(it) } ?: "", color = if (ch == null) P.mute else if (ch > 0) P.ok else P.acc, size = 14, weight = FontWeight.Medium) }
+                        }
+                    }
+                }
+            }
+            Note("Best completed set each week, Epley: load × (1 + reps ÷ 30). Fills in from your logged sets.", size = 12)
+        }
+
+        H2("Bodyweight", modifier = Modifier.padding(top = 22.dp))
+        Card {
+            val pts = allCheckIns.mapNotNull { r -> r.avgWeight.d()?.let { absWeek(r.cycle, r.week) to it } }.sortedBy { it.first }
+            if (pts.size < 1) Note("Enter a Sunday check-in to start the chart.")
+            else {
+                val weeks = CheckIn.weeksToTarget(entries, s.targetWeight)
+                val projected = weeks?.let { w -> latestRow?.let { s.start.plusDays(((it.week - 1) * 7 + 6).toLong() + Math.round(w * 7)) } }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    KV("${pts.last().second.kg()}", "Latest avg (kg)", P.ink, Modifier.weight(1f))
+                    KV("${s.targetWeight.kg()}", "Target (kg)", P.acc, Modifier.weight(1f))
+                    KV(projected?.format(DateTimeFormatter.ofPattern("d MMM")) ?: "–", "Projected", P.run, Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(10.dp))
+                BodyweightChart(pts, s.targetWeight, s.cycle)
+                Note(if (weeks != null) "Trend over the last ${minOf(4, pts.size)} check-ins reaches ${s.targetWeight.kg()} kg in about ${"%.0f".format(weeks)} weeks." else if (pts.size < 2) "Two check-ins are needed for a projection." else "Weight is not trending down yet.", size = 12)
+            }
+        }
+
+        H2("Weekly check-in", modifier = Modifier.padding(top = 22.dp))
+        Note("Fill in every Sunday: the week's average morning weight (3–4 weigh-ins), sleep, energy and soreness. Average protein fills in from the food log.")
+        (1..6).forEach { w ->
+            val row = checkIns.firstOrNull { it.week == w } ?: CheckInRow(CheckInRow.id(s.cycle, w), s.cycle, w)
+            val n = Weekday.values().take(6).count { d -> sessions.any { it.week == w && it.day == d.name && it.done } }
+            val ws = s.start.plusDays(((w - 1) * 7).toLong()); val we = ws.plusDays(6)
+            val days = weekEntries.filter { it.date >= ws.toString() && it.date <= we.toString() }.groupBy { it.date }
+            val avgP = if (days.isEmpty()) null else days.values.map { it.total().protein }.average()
+            fun save(f: (CheckInRow) -> CheckInRow) = app.io { dao.upsert(f(row)) }
+            Card {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+                    H3("W$w"); MonoText("$n/6 sessions · ${ws.format(DateTimeFormatter.ofPattern("d MMM"))}–${we.format(DateTimeFormatter.ofPattern("d MMM"))}", size = 12)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
+                    Labeled("Avg bodyweight (kg)", Modifier.weight(1f)) { Field(row.avgWeight, { v -> save { it.copy(avgWeight = v) } }, decimal = true) }
+                    Labeled("Avg sleep (h)", Modifier.weight(1f)) { Field(row.avgSleep, { v -> save { it.copy(avgSleep = v) } }, decimal = true) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
+                    Labeled("Energy 1–5", Modifier.weight(1f)) { Field(row.energy, { v -> save { it.copy(energy = v) } }, numeric = true) }
+                    Labeled("Soreness 1–5", Modifier.weight(1f)) { Field(row.soreness, { v -> save { it.copy(soreness = v) } }, numeric = true) }
+                    Labeled("Avg protein (g)", Modifier.weight(1f)) { Field(row.avgProtein, { v -> save { it.copy(avgProtein = v) } }, numeric = true, placeholder = avgP?.let { "%.0f".format(it) } ?: "") }
+                }
+                if (avgP != null && row.avgProtein.isBlank()) Note("From the food log: ${"%.0f".format(avgP)} g a day over ${days.size} logged day${if (days.size == 1) "" else "s"}. Tap Use to fill it in.", size = 12)
+                if (avgP != null && row.avgProtein.isBlank()) { Spacer(Modifier.height(4.dp)); Btn("Use ${"%.0f".format(avgP)} g", small = true) { save { it.copy(avgProtein = "%.0f".format(avgP)) } } }
+                Spacer(Modifier.height(8.dp)); Labeled("Best performance") { Field(row.best, { v -> save { it.copy(best = v) } }, mono = false) }
+                if (row.applied.isNotBlank()) { Spacer(Modifier.height(6.dp)); MonoText("Applied: ${row.applied}", color = P.ok, size = 11) }
+            }
+        }
+
+        // Suggestion
+        Card {
+            H3("Suggestion", size = 18)
+            if (latestRow != null) MonoText("Based on W${latestRow.week}" + (entries.firstOrNull { it.week == absWeek(s.cycle, latestRow.week) - 2 }?.let { " vs two weeks earlier" } ?: ""), size = 11)
+            suggestions.forEach { sg ->
+                Spacer(Modifier.height(8.dp))
+                Note(sg.text, color = P.ink, size = 14)
+                when (sg) {
+                    is Suggestion.AdjustCarbs -> if (latestRow != null && !latestRow.applied.contains("carbs")) {
+                        Spacer(Modifier.height(6.dp))
+                        Btn("Apply ${if (sg.grams > 0) "+" else ""}${sg.grams} g carbs", primary = true, small = true) {
+                            app.save { it.copy(carbAdjust = CarbAdjust(it.carbAdjust).plus(sg.tiers, sg.grams).byTier) }
+                            app.io { dao.upsert(latestRow.copy(applied = (latestRow.applied + " ${if (sg.grams > 0) "+" else ""}${sg.grams} g carbs on ${sg.tiers.joinToString("/") { it.short() }}").trim())) }
+                        }
+                    }
+                    is Suggestion.SwitchToMaintain -> if (s.goalMode == GoalMode.CUT) {
+                        Spacer(Modifier.height(6.dp))
+                        Btn("Switch to maintain", primary = true, small = true) {
+                            app.save { it.copy(goalMode = GoalMode.MAINTAIN, carbAdjust = emptyMap()) }
+                            if (latestRow != null) app.io { dao.upsert(latestRow.copy(applied = (latestRow.applied + " switched to maintain").trim())) }
+                        }
+                    }
+                    else -> {}
+                }
+            }
+            if (s.carbAdjust.values.any { it != 0 }) {
+                Spacer(Modifier.height(8.dp))
+                Note("In force: " + s.carbAdjust.filter { it.value != 0 }.entries.joinToString(", ") { "${it.key.label()} ${if (it.value > 0) "+" else ""}${it.value} g" }, size = 12)
+                Spacer(Modifier.height(4.dp)); Btn("Clear adjustments", small = true) { app.save { it.copy(carbAdjust = emptyMap()) } }
+            }
+        }
+
+        H2("Next cycle", modifier = Modifier.padding(top = 22.dp))
+        Card {
+            Note("Cycle ${s.cycle} started ${s.start.format(DateTimeFormatter.ofPattern("d MMM yyyy"))}. Start next cycle sets each lift's start load to its last completed Week 6 load (or keeps the current start if none was logged), moves the start date on 6 weeks and keeps every log.")
+            var arm by remember { mutableStateOf(false) }
+            Spacer(Modifier.height(8.dp))
+            Btn(if (arm) "Tap again to start cycle ${s.cycle + 1}" else "Start next cycle", primary = arm, small = true) {
+                if (!arm) { arm = true; return@Btn }
+                val newLifts = s.lifts.toMutableMap()
+                Plan.programme.lifts.forEach { l ->
+                    val ids = if (l.id == "dl") listOf("dl", "dl2") else listOf(l.id)
+                    val best = allSets.filter { it.week == 6 && it.exerciseId in ids && it.done }.mapNotNull { it.kg.d() }.maxOrNull()
+                    val cur = s.lifts[l.id] ?: LiftSetting(l.start, l.increment)
+                    if (best != null) newLifts[l.id] = cur.copy(start = best)
+                }
+                app.save { it.copy(cycle = it.cycle + 1, startDate = it.start.plusDays(42).toString(), lifts = newLifts, deloadWeek = null) }
+                arm = false
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun BodyweightChart(pts: List<Pair<Int, Double>>, target: Double, cycle: Int) {
+    val ink = P.ink; val acc = P.acc; val line = P.line; val run = P.run
+    val minW = pts.first().first; val maxW = maxOf(pts.last().first, minW + 5)
+    val lo = minOf(target, pts.minOf { it.second }) - 1; val hi = maxOf(target, pts.maxOf { it.second }) + 1
+    Canvas(Modifier.fillMaxWidth().height(140.dp)) {
+        val w = size.width; val h = size.height; val padL = 36f; val padB = 18f
+        fun x(wk: Int) = padL + (wk - minW).toFloat() / (maxW - minW) * (w - padL - 8f)
+        fun y(kg: Double) = ((hi - kg) / (hi - lo)).toFloat() * (h - padB)
+        drawLine(line, Offset(padL, 0f), Offset(padL, h - padB), 2f)
+        drawLine(line, Offset(padL, h - padB), Offset(w, h - padB), 2f)
+        drawLine(acc, Offset(padL, y(target)), Offset(w, y(target)), 3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)))
+        for (i in 1 until pts.size) drawLine(run, Offset(x(pts[i - 1].first), y(pts[i - 1].second)), Offset(x(pts[i].first), y(pts[i].second)), 5f, cap = StrokeCap.Round)
+        pts.forEach { drawCircle(ink, 7f, Offset(x(it.first), y(it.second))) }
+        for (wk in minW..maxW) drawCircle(line, 3f, Offset(x(wk), h - padB))
+    }
+    Row(Modifier.fillMaxWidth().padding(start = 36.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        MonoText("W${pts.first().first}", size = 10); MonoText("target ${target.kg()} kg (dashed)", size = 10); MonoText("W${maxOf(pts.last().first, pts.first().first + 5)}", size = 10)
+    }
+}

@@ -1,0 +1,84 @@
+package com.hybridsix.app.ui
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hybridsix.app.App
+import com.hybridsix.app.data.Settings
+import com.hybridsix.app.data.TimeTrial
+import com.hybridsix.engine.Running
+
+@Composable
+fun RunScreen(s: Settings) {
+    val app = App.instance; val dao = app.db.dao()
+    val tt by dao.timeTrial(s.cycle).collectAsStateWithLifecycle(null)
+    val trial = tt ?: TimeTrial("tt|${s.cycle}", s.cycle)
+    val hr = s.effectiveMaxHr; val z2 = Running.zone2(hr); val hard = Running.hardReps(hr)
+    val cur = Running.parseTime(s.current5k) ?: 28 * 60; val goal = Running.parseTime(s.goal5k) ?: 25 * 60
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
+        H2("Running")
+        Note("Three runs a week: Zone 2 on Monday, VO2 max intervals on Tuesday, intervals on Thursday. Goal ${s.goal5k} for 5 km from ${s.current5k}.")
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            KV("${z2.first}–${z2.last}", "Zone 2 HR (bpm)", P.run, Modifier.weight(1f))
+            KV("${hard.first}–${hard.last}", "Hard rep HR (bpm)", P.run, Modifier.weight(1f))
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            KV("$hr", "Max HR (bpm)" + if (s.maxHr == null && s.age != null) " · from age" else "", P.run, Modifier.weight(1f))
+            KV(Running.formatTime(Running.pacePerKm(cur)), "Current 5 km pace /km", P.run, Modifier.weight(1f))
+        }
+
+        H2("Progression", modifier = Modifier.padding(top = 22.dp))
+        Card {
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                Column {
+                    Row { Cell("Weeks", 60, head = true); Cell("Mon Zone 2", 100, head = true); Cell("Tue VO2 max", 200, head = true); Cell("Thu intervals", 180, head = true) }
+                    (0..2).forEach { g ->
+                        Divider()
+                        Row { Cell("${g * 2 + 1}–${g * 2 + 2}", 60); Cell(Running.ZONE2[g], 100); Cell(Running.VO2MAX[g], 200); Cell(Running.INTERVALS[g], 180) }
+                    }
+                }
+            }
+        }
+        Card {
+            H3("Suggested hard-rep pace", size = 18)
+            Note("Equal steps from your current 5 km pace in Week 1 to goal pace in Week 6. Adjust by heart rate on the day.")
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                (1..6).forEach { w ->
+                    Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                        MonoText("W$w", size = 11)
+                        MonoText(Running.formatTime(Running.weekPace(cur, goal, w)), color = P.ink, size = 14)
+                    }
+                }
+            }
+        }
+
+        H2("5 km test", modifier = Modifier.padding(top = 22.dp))
+        Card {
+            Note("Optional. Run one in Week 1 and again in Week 6 to see the change.")
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
+                Labeled("Week 1 (m:ss)", Modifier.weight(1f)) { Field(trial.week1, { v -> app.io { dao.upsert(trial.copy(week1 = v)) } }, placeholder = s.current5k) }
+                Labeled("Week 6 (m:ss)", Modifier.weight(1f)) { Field(trial.week6, { v -> app.io { dao.upsert(trial.copy(week6 = v)) } }, placeholder = s.goal5k) }
+            }
+            val a = Running.parseTime(trial.week1); val b = Running.parseTime(trial.week6)
+            if (a != null && b != null && a > 0) {
+                val r = Running.timeTrial(a, b)
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    KV((if (r.savedSeconds >= 0) "−" else "+") + Running.formatTime(kotlin.math.abs(r.savedSeconds)), "Time saved", if (r.savedSeconds > 0) P.ok else P.acc, Modifier.weight(1f))
+                    KV("%.1f%%".format(r.improvementPct), "Improvement", P.run, Modifier.weight(1f))
+                }
+            } else { Spacer(Modifier.height(6.dp)); Note("Enter both times to see the change.", size = 12) }
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+fun Cell(text: String, w: Int, head: Boolean = false) {
+    Box(Modifier.width(w.dp).padding(horizontal = 4.dp, vertical = 7.dp)) { if (head) MonoText(text, size = 11) else Note(text, color = P.ink) }
+}

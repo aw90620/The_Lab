@@ -54,9 +54,9 @@ fun Shell(s: Settings) {
         Box(Modifier.weight(1f)) {
             when (tab) {
                 Tab.TRAIN -> TrainScreen(s)
-                Tab.RUN -> Placeholder("Run", "Phase 4")
+                Tab.RUN -> RunScreen(s)
                 Tab.FUEL -> FuelScreen(s)
-                Tab.PROG -> Placeholder("Progress", "Phase 4")
+                Tab.PROG -> ProgressScreen(s)
                 Tab.SETUP -> SetupScreen(s)
             }
         }
