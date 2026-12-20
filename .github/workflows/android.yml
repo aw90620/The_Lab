@@ -41,6 +41,16 @@ jobs:
           echo "VERSION_CODE=$GITHUB_RUN_NUMBER" >> $GITHUB_ENV
       - name: Unit tests
         run: gradle :engine:test --no-daemon
+      - name: Test summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          t=f=s=0
+          for x in glob.glob('engine/build/test-results/test/*.xml'):
+              r=ET.parse(x).getroot(); t+=int(r.get('tests')); f+=int(r.get('failures'))+int(r.get('errors')); s+=int(r.get('skipped'))
+          print(f"TESTS: {t} run, {f} failed, {s} skipped")
+          PY
       - name: Build release APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
