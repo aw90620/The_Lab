@@ -55,7 +55,7 @@ fun Shell(s: Settings) {
             when (tab) {
                 Tab.TRAIN -> TrainScreen(s)
                 Tab.RUN -> Placeholder("Run", "Phase 4")
-                Tab.FUEL -> Placeholder("Fuel", "Phase 3")
+                Tab.FUEL -> FuelScreen(s)
                 Tab.PROG -> Placeholder("Progress", "Phase 4")
                 Tab.SETUP -> SetupScreen(s)
             }
