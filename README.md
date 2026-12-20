@@ -21,6 +21,15 @@ Android is phasing in developer verification. If the phone refuses the APK:
 - **Advanced flow:** Settings → Security → the one-time "install from unverified developers" flow (name varies by phone), then install as normal.
 - **Limited-distribution account:** register a free hobbyist developer account and add the phone's device ID.
 
+## Using the app
+- **Train**: today's session. Tick a set to fill in the target and start the rest timer.
+- **Fuel**: today's macros by day type, the meal split and a food log.
+- **Run**: heart-rate bands, the run progression and the 5 km test.
+- **Progress**: sessions, estimated 1RM, bodyweight against the target, and the Sunday check-in with its suggestions.
+- **Setup**: every number the app uses, plus Excel export, backup and restore (including a backup from the Six Week Hybrid Log web app).
+
+Back up weekly from Setup → Save backup file. Uninstalling the app wipes its data.
+
 ## Layout
 - `engine/` pure Kotlin calculations + unit tests (every rule in the plan lives here)
 - `app/` Jetpack Compose UI, Room, DataStore

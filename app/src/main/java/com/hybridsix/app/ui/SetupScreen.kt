@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import com.hybridsix.app.App
 import com.hybridsix.app.BuildConfig
 import com.hybridsix.app.data.LiftSetting
@@ -116,15 +117,11 @@ fun SetupScreen(s: Settings) {
             Toggle("Rest timer after each ticked set", s.restTimerOn) { save { it.copy(restTimerOn = !it.restTimerOn) } }
             Toggle("Sunday check-in reminder", s.remindCheckIn) { save { it.copy(remindCheckIn = !it.remindCheckIn) } }
             Toggle("Supplement reminders (creatine daily, caffeine Tue/Thu)", s.remindSupplements) { save { it.copy(remindSupplements = !it.remindSupplements) } }
-            Note("Reminders are scheduled from Phase 5.", size = 12)
+            Note("Check-in reminder: Sunday 18:00, plus a backup nudge at 20:00. Supplements: creatine 09:00 daily, caffeine 17:00 Tue/Thu.", size = 12)
         }
 
         H2("Data", modifier = Modifier.padding(top = 22.dp))
-        Card {
-            Note("Export, backup and restore arrive in Phase 5. Logs save to this phone.", size = 13)
-            Spacer(Modifier.height(6.dp))
-            MonoText("Hybrid Six v${BuildConfig.VERSION_NAME} · cycle ${s.cycle}", size = 12)
-        }
+        Card { DataSection(s) }
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -204,4 +201,68 @@ fun Toggle(text: String, on: Boolean, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         CheckBtn(on, onClick); Spacer(Modifier.width(12.dp)); Note(text, color = P.ink, size = 14)
     }
+}
+
+@Composable
+private fun DataSection(s: Settings) {
+    val app = App.instance; val dao = app.db.dao(); val ctx = androidx.compose.ui.platform.LocalContext.current
+    var msg by remember { mutableStateOf("") }
+    var pasted by remember { mutableStateOf("") }
+    var arm by remember { mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val saveXlsx = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) { uri ->
+        if (uri == null) { msg = "Export cancelled."; return@rememberLauncherForActivityResult }
+        scope.launch {
+            runCatching { val b = com.hybridsix.app.data.Xlsx.bytes(dao, s); ctx.contentResolver.openOutputStream(uri)!!.use { it.write(b) } }
+                .onSuccess { msg = "Spreadsheet saved." }.onFailure { msg = "Export failed: ${it.message}" }
+        }
+    }
+    val saveJson = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri == null) { msg = "Save cancelled."; return@rememberLauncherForActivityResult }
+        scope.launch {
+            runCatching { val b = com.hybridsix.app.data.Backup.export(dao, s); ctx.contentResolver.openOutputStream(uri)!!.use { it.write(b.toByteArray()) } }
+                .onSuccess { msg = "Backup file saved." }.onFailure { msg = "Save failed: ${it.message}" }
+        }
+    }
+    val openJson = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val text = runCatching { ctx.contentResolver.openInputStream(uri)!!.bufferedReader().readText() }.getOrNull()
+            msg = if (text == null) "Could not read that file." else when (val r = com.hybridsix.app.data.Backup.import(text, dao, app.settings)) {
+                is com.hybridsix.app.data.Backup.Result.Ok -> r.message; is com.hybridsix.app.data.Backup.Result.Err -> r.message
+            }
+        }
+    }
+    Note("Your logs save to this phone. Export gives you an Excel file with one sheet per day plus nutrition, targets, check-ins and estimated 1RM.", size = 13)
+    Spacer(Modifier.height(10.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Btn("Export spreadsheet", primary = true, small = true) { saveXlsx.launch("Hybrid Six Log.xlsx") }
+        Btn("Save backup file", small = true) { saveJson.launch("Hybrid Six backup.json") }
+    }
+    Spacer(Modifier.height(8.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Btn("Copy backup", small = true) {
+            scope.launch {
+                val b = com.hybridsix.app.data.Backup.export(dao, s)
+                val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("Hybrid Six backup", b)); msg = "Backup copied to the clipboard."
+            }
+        }
+        Btn(if (arm) "Tap again to erase" else "Erase all logs", small = true) {
+            if (!arm) { arm = true; scope.launch { kotlinx.coroutines.delay(4000); arm = false }; return@Btn }
+            scope.launch { dao.clearSets(); dao.clearSessions(); dao.clearRecovery(); dao.clearEntries(); dao.clearCheckIns(); dao.clearTimeTrials(); msg = "All logs erased. Settings kept."; arm = false }
+        }
+    }
+    Spacer(Modifier.height(16.dp)); H3("Restore from a backup", size = 18)
+    Note("A Hybrid Six backup, or a backup from the Six Week Hybrid Log web app. This replaces everything currently in the app.", size = 12)
+    Spacer(Modifier.height(8.dp))
+    Btn("Open backup file", small = true) { openJson.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "*/*")) }
+    Spacer(Modifier.height(10.dp)); Labeled("Or paste a copied backup") { Field(pasted, { pasted = it }, mono = false, singleLine = false) }
+    Spacer(Modifier.height(8.dp))
+    Btn("Import pasted backup", small = true, enabled = pasted.isNotBlank()) {
+        scope.launch { msg = when (val r = com.hybridsix.app.data.Backup.import(pasted, dao, app.settings)) { is com.hybridsix.app.data.Backup.Result.Ok -> { pasted = ""; r.message }; is com.hybridsix.app.data.Backup.Result.Err -> r.message } }
+    }
+    if (msg.isNotBlank()) { Spacer(Modifier.height(8.dp)); Note(msg, color = P.ink) }
+    Spacer(Modifier.height(10.dp))
+    MonoText("Hybrid Six v${BuildConfig.VERSION_NAME} · cycle ${s.cycle}", size = 12)
 }

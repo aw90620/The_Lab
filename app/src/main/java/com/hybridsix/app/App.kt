@@ -23,6 +23,7 @@ class App : Application() {
         db = AppDb.build(this)
         settings = SettingsStore(this)
         scope.launch { seedFoods() }
+        scope.launch { settings.flow.collect { Reminders.schedule(this@App, it) } }
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CH_TIMER, "Rest timer", NotificationManager.IMPORTANCE_HIGH).apply {
             description = "Rest between sets is over"; enableVibration(true)

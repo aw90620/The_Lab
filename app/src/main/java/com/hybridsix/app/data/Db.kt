@@ -3,8 +3,10 @@ package com.hybridsix.app.data
 import android.content.Context
 import androidx.room.*
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.Serializable
 
 /** One logged set. id = "cycle|week|day|exerciseId|setIndex". kg and reps are kept as typed. */
+@Serializable
 @Entity(tableName = "set_log")
 data class SetLog(
     @PrimaryKey val id: String,
@@ -17,6 +19,7 @@ data class SetLog(
 }
 
 /** Per-day session: done flag plus the conditioning and run result fields. id = "cycle|week|day". */
+@Serializable
 @Entity(tableName = "session_log")
 data class SessionLog(
     @PrimaryKey val id: String,
@@ -28,17 +31,20 @@ data class SessionLog(
     companion object { fun id(cycle: Int, week: Int, day: String) = "$cycle|$week|$day" }
 }
 
+@Serializable
 @Entity(tableName = "recovery_tick")
 data class RecoveryTick(@PrimaryKey val id: String, val cycle: Int, val week: Int, val item: Int, val done: Boolean) {
     companion object { fun id(cycle: Int, week: Int, item: Int) = "$cycle|$week|$item" }
 }
 
+@Serializable
 @Entity(tableName = "food")
 data class Food(
     @PrimaryKey val id: String, val name: String, val serving: String,
     val protein: Double, val carbs: Double, val fat: Double, val note: String = "", val builtIn: Boolean = false,
 )
 
+@Serializable
 @Entity(tableName = "food_entry")
 data class FoodEntry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -46,6 +52,7 @@ data class FoodEntry(
     val protein: Double, val carbs: Double, val fat: Double, val ts: Long,
 )
 
+@Serializable
 @Entity(tableName = "check_in")
 data class CheckInRow(
     @PrimaryKey val id: String, val cycle: Int, val week: Int,
@@ -55,6 +62,7 @@ data class CheckInRow(
     companion object { fun id(cycle: Int, week: Int) = "$cycle|$week" }
 }
 
+@Serializable
 @Entity(tableName = "time_trial")
 data class TimeTrial(@PrimaryKey val id: String, val cycle: Int, val week1: String = "", val week6: String = "")
 
@@ -83,6 +91,7 @@ interface LogDao {
 
     @Query("SELECT * FROM food ORDER BY builtIn DESC, name") fun foods(): Flow<List<Food>>
     @Query("SELECT COUNT(*) FROM food") suspend fun foodCount(): Int
+    @Query("SELECT * FROM food") suspend fun foodsOnce(): List<Food>
     @Upsert suspend fun upsertFoods(f: List<Food>)
     @Delete suspend fun delete(f: Food)
 

@@ -102,4 +102,5 @@ class SettingsStore(private val context: Context) {
         }
     }
     suspend fun replace(s: Settings) = update { s }
+    suspend fun current(): Settings = kotlinx.coroutines.flow.first(flow)
 }
