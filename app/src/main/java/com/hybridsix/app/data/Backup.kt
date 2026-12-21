@@ -39,6 +39,7 @@ object Backup {
         return when {
             root["app"]?.jsonPrimitive?.contentOrNull in setOf("The Wolf", "Hybrid Six") -> restore(root, dao, store)
             root["cfg"] != null && root["logs"] != null -> importHtml(root, dao, store)
+            root["cfg"] != null && root["sets"] != null -> Sync.importWeb(root, dao, store, store.current())
             else -> Result.Err("That text is not a Wolf or Six Week Hybrid Log backup.")
         }
     }

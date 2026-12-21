@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">The Wolf</string>
+    <string name="widget_desc">Today's session in order, and the calories.</string>
 </resources>

@@ -1,0 +1,129 @@
+package com.hybridsix.app.ui
+
+import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.PermissionController
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.records.RestingHeartRateRecord
+import androidx.health.connect.client.records.SleepSessionRecord
+import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.time.TimeRangeFilter
+import com.hybridsix.app.App
+import com.hybridsix.app.data.Backup
+import com.hybridsix.app.data.Settings
+import com.hybridsix.app.data.Sync
+import com.hybridsix.engine.Readiness
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+
+/* ---------- Cloud sync ---------- */
+
+/** Uploads this phone's backup if sync is configured. Safe to call from the background; swallows errors. */
+suspend fun autoSync(ctx: Context) {
+    val app = App.instance; val s = app.settings.current()
+    if (s.syncUrl.isBlank() || s.syncPass.isBlank()) return
+    runCatching { val json = Backup.export(app.db.dao(), s); val at = withContext(Dispatchers.IO) { Sync.push(s.syncUrl, s.syncPass, json) }; app.settings.update { it.copy(syncAt = at) } }
+}
+
+@Composable
+fun SyncCard(s: Settings) {
+    val app = App.instance; val ctx = LocalContext.current
+    var msg by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }
+    H2("Cloud sync", modifier = Modifier.padding(top = 22.dp))
+    Card(accent = P.run) {
+        Note("Your own relay (a free Cloudflare Worker — sync-worker/README.md in the repo has the five steps). Everything is encrypted on the phone with the passphrase; the relay only stores ciphertext. Use the same URL and passphrase on every phone, Android or iPhone.", size = 12)
+        Spacer(Modifier.height(8.dp))
+        Labeled("Relay URL") { Field(s.syncUrl, { v -> app.save { it.copy(syncUrl = v.trim()) } }, placeholder = "https://wolf-sync.you.workers.dev", mono = false) }
+        Spacer(Modifier.height(8.dp))
+        Labeled("Passphrase") { Field(s.syncPass, { v -> app.save { it.copy(syncPass = v) } }, placeholder = "long and memorable", mono = false) }
+        Spacer(Modifier.height(8.dp))
+        val ready = s.syncUrl.startsWith("http") && s.syncPass.length >= 6
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Btn("Sync now ↑", primary = true, small = true, enabled = ready && !busy) {
+                busy = true; msg = "Uploading…"
+                app.io { runCatching { val json = Backup.export(app.db.dao(), app.settings.current()); val at = Sync.push(s.syncUrl, s.syncPass, json); app.settings.update { it.copy(syncAt = at) }; msg = "Uploaded ${json.length / 1024} KB." }.onFailure { msg = "Upload failed: ${it.message}" }; busy = false }
+            }
+            Btn("Restore from cloud ↓", small = true, enabled = ready && !busy) {
+                busy = true; msg = "Downloading…"
+                app.io { runCatching { val p = Sync.pull(s.syncUrl, s.syncPass); if (p == null) msg = "Nothing stored under that passphrase yet." else { val r = Backup.import(p.text, app.db.dao(), app.settings); msg = when (r) { is Backup.Result.Ok -> r.message + " (cloud copy from ${java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(p.updatedAt))})"; is Backup.Result.Err -> r.message }; app.settings.update { it.copy(syncUrl = s.syncUrl, syncPass = s.syncPass, syncAt = p.updatedAt) } } }.onFailure { msg = "Download failed: ${it.message}" }; busy = false }
+            }
+        }
+        if (msg.isNotBlank()) { Spacer(Modifier.height(6.dp)); Note(msg, color = P.ink, size = 12) }
+        if (s.syncAt > 0) Note("Last sync: " + java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(s.syncAt)) + ". Uploads automatically when the app goes to the background.", size = 11)
+        Note("Restore replaces everything on this phone with the cloud copy. Progress photos stay on the phone they were taken on.", size = 11)
+    }
+}
+
+/* ---------- Health Connect ---------- */
+
+private val HC_PERMS = setOf(
+    HealthPermission.getReadPermission(SleepSessionRecord::class), HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class),
+    HealthPermission.getReadPermission(RestingHeartRateRecord::class), HealthPermission.getReadPermission(WeightRecord::class),
+)
+
+data class HealthSnap(val sleepH: Double?, val hrv: Double?, val hrvBase: Double?, val rhr: Int?, val rhrBase: Int?, val weightKg: Double?)
+
+/** Reads last night's sleep, the latest HRV and resting HR with 28-day baselines, and the latest weight. */
+suspend fun readHealth(ctx: Context): HealthSnap {
+    val c = HealthConnectClient.getOrCreate(ctx); val now = Instant.now()
+    val sleep = c.readRecords(ReadRecordsRequest(SleepSessionRecord::class, TimeRangeFilter.between(now.minus(36, ChronoUnit.HOURS), now))).records.maxByOrNull { it.endTime }
+    val sleepH = sleep?.let { ChronoUnit.MINUTES.between(it.startTime, it.endTime) / 60.0 }?.takeIf { it in 1.0..16.0 }
+    val hrvs = c.readRecords(ReadRecordsRequest(HeartRateVariabilityRmssdRecord::class, TimeRangeFilter.between(now.minus(28, ChronoUnit.DAYS), now))).records.sortedBy { it.time }
+    val rhrs = c.readRecords(ReadRecordsRequest(RestingHeartRateRecord::class, TimeRangeFilter.between(now.minus(28, ChronoUnit.DAYS), now))).records.sortedBy { it.time }
+    val weight = c.readRecords(ReadRecordsRequest(WeightRecord::class, TimeRangeFilter.between(now.minus(7, ChronoUnit.DAYS), now))).records.maxByOrNull { it.time }?.weight?.inKilograms
+    return HealthSnap(sleepH, hrvs.lastOrNull()?.heartRateVariabilityMillis, hrvs.takeIf { it.size >= 3 }?.map { it.heartRateVariabilityMillis }?.average(), rhrs.lastOrNull()?.beatsPerMinute?.toInt(), rhrs.takeIf { it.size >= 3 }?.map { it.beatsPerMinute.toDouble() }?.average()?.toInt(), weight)
+}
+
+/** Refreshes the Health Connect snapshot into Settings if connected. Quiet on any failure. */
+suspend fun refreshHealth(ctx: Context) {
+    val app = App.instance; val s = app.settings.current()
+    if (!s.healthOn || HealthConnectClient.getSdkStatus(ctx) != HealthConnectClient.SDK_AVAILABLE) return
+    runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthAt = System.currentTimeMillis()) } }
+}
+
+fun readiness(s: Settings, soreness: Int?): Readiness.Score = Readiness.score(s.healthSleepH, s.healthHrv, s.healthHrvBase, s.healthRhr, s.healthRhrBase, soreness)
+
+@Composable
+fun HealthCard(s: Settings, soreness: Int?) {
+    val app = App.instance; val ctx = LocalContext.current
+    val status = remember { HealthConnectClient.getSdkStatus(ctx) }
+    var msg by remember { mutableStateOf("") }
+    val ask = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
+        if (granted.containsAll(HC_PERMS)) { app.save { it.copy(healthOn = true) }; app.io { runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthOn = true, healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthAt = System.currentTimeMillis()) }; msg = "Connected." }.onFailure { msg = "Couldn't read: ${it.message}" } } }
+        else msg = "Permissions not granted — nothing read."
+    }
+    H2("Readiness", modifier = Modifier.padding(top = 22.dp))
+    Card(accent = P.ok) {
+        val r = readiness(s, soreness)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            KV("${r.score}", r.label, if (r.score >= 75) P.ok else if (r.score >= 55) P.warn else P.acc, Modifier.weight(1f))
+            KV(s.healthSleepH?.let { "%.1f h".format(it) } ?: "–", "sleep", P.ink, Modifier.weight(1f))
+            KV(s.healthHrv?.let { "%.0f".format(it) } ?: "–", "HRV ms" + (s.healthHrvBase?.let { " (base %.0f)".format(it) } ?: ""), P.ink, Modifier.weight(1f))
+            KV(s.healthRhr?.toString() ?: "–", "rest HR" + (s.healthRhrBase?.let { " (base $it)" } ?: ""), P.ink, Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(6.dp)); Note(r.advice, color = P.ink, size = 13)
+        if (r.parts.isNotEmpty()) MonoText(r.parts.joinToString(" · ") { "${it.first} ${it.second}" }, size = 11)
+        Spacer(Modifier.height(8.dp))
+        when {
+            status == HealthConnectClient.SDK_UNAVAILABLE -> Note("Health Connect isn't available on this phone. Soreness from the check-in still counts.", size = 12)
+            status == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> Note("Health Connect needs updating in the Play Store.", size = 12)
+            !s.healthOn -> { Btn("Connect Health Connect", primary = true, small = true) { ask.launch(HC_PERMS) }; Note("Garmin Connect → Settings → Health Connect syncs sleep, HRV and resting HR into the phone; this reads them from there every time the app opens.", size = 12) }
+            else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Btn("Refresh", small = true) { app.io { runCatching { refreshHealth(ctx); msg = "Updated." }.onFailure { msg = "Couldn't read: ${it.message}" } } }
+                Btn("Disconnect", small = true) { app.save { it.copy(healthOn = false, healthSleepH = null, healthHrv = null, healthHrvBase = null, healthRhr = null, healthRhrBase = null) } }
+            }
+        }
+        if (msg.isNotBlank()) { Spacer(Modifier.height(4.dp)); Note(msg, size = 12) }
+        if (s.healthAt > 0) Note("Read " + java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(s.healthAt)) + ".", size = 11)
+    }
+}

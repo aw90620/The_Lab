@@ -30,3 +30,4 @@ console.log(`${n} checks, ${process.exitCode ? 'FAILED' : 'all passed'}`);
   eq([t.kcal, t.weeksUsed, A.intakeFor(3350, 94, 0.75), A.carbDelta(2800, 2575)], [3350, 2, 2575, -56], 'tdee');
   eq([A.runLoad(30, 'INTERVALS'), A.runLoad(40, 'ZONE2'), A.acwr([100, 100, 125]), A.acwrLabel(1.6)], [60, 40, 1.25, 'spike'], 'load');
   eq(A.smooth([95, 94, 93.666666]).map(x => Math.round(x * 100) / 100), [95, 94.4, 93.96], 'smooth'); console.log('adapt checks pass'); }
+{ const R = require('./engine.js').Readiness; const g = R.score(8, 60, 55, 50, 52, 1), b = R.score(5, 40, 55, 60, 52, 4); if (!(g.score >= 85 && g.label === 'ready' && b.score < 55 && b.label === 'ease off' && R.score(null, null, null, null, null, null).score === 70)) { console.error('FAIL readiness', g, b); process.exit(1); } console.log('readiness checks pass'); }

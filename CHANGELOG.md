@@ -1,3 +1,8 @@
+## v1.17
+- Cloud sync (both platforms): encrypted backup to your own relay (sync-worker/, a free Cloudflare Worker); Sync now / Restore from cloud; auto-upload when the app goes to the background; Android and web backups interchangeable
+- Health Connect (Android): sleep, HRV and resting HR from the watch → readiness score with advice on Today and in Progress; check-in soreness counts too
+- Home-screen widget (Android): today's blocks with ticks and the day's calories
+
 ## v1.16
 - In-session adaptation: a missed set drops the next set 5% (1–2 reps short) or 10% (3+), shown under the exercise and pre-filled
 - Expenditure (Progress): burn/day estimated from Sunday weigh-ins against logged food; target intake for the cut rate; one-tap carb change across all tiers

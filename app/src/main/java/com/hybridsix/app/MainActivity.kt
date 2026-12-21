@@ -35,6 +35,8 @@ import com.hybridsix.engine.Weekday
 enum class Tab(val label: String) { TODAY("Today"), TRAIN("Train"), FUEL("Fuel"), PROG("Progress"), SETUP("Setup") }
 
 class MainActivity : ComponentActivity() {
+    override fun onStart() { super.onStart(); App.instance.io { com.hybridsix.app.ui.refreshHealth(this@MainActivity); com.hybridsix.app.widget.WolfWidget.refresh(this@MainActivity) } }
+    override fun onStop() { super.onStop(); App.instance.io { com.hybridsix.app.ui.autoSync(this@MainActivity); com.hybridsix.app.widget.WolfWidget.refresh(this@MainActivity) } }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {

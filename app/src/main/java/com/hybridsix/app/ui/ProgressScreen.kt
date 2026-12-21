@@ -134,6 +134,8 @@ fun ProgressScreen(s: Settings) {
             }
         }
 
+        HealthCard(s, checkIns.maxByOrNull { it.week }?.soreness?.i())
+
         // Expenditure from the scale and the food log (MacroFactor-style), and a target intake for the chosen rate.
         run {
             val logs = (1..6).mapNotNull { w ->

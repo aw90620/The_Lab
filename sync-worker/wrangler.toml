@@ -1,0 +1,7 @@
+name = "wolf-sync"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[kv_namespaces]]
+binding = "WOLF"
+id = "PASTE_THE_ID_FROM_wrangler_kv_namespace_create"

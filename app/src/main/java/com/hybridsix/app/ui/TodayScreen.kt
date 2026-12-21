@@ -56,6 +56,15 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
             }
         }
 
+        // Readiness, when the watch feeds Health Connect.
+        if (s.healthOn && s.healthAt > 0) {
+            val r = readiness(s, null)
+            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { onOpen(Tab.PROG) }, verticalAlignment = Alignment.CenterVertically) {
+                Pill("READINESS ${r.score} · ${r.label.uppercase()}", if (r.score >= 75) P.ok else if (r.score >= 55) P.warn else P.acc)
+                Spacer(Modifier.width(8.dp)); Note(r.advice, size = 12)
+            }
+        }
+
         // The day in order
         val condLogged = session?.condLogged() == true
         val runLogged = session?.runLogged() == true

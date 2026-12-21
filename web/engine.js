@@ -105,3 +105,19 @@ const Adapt = (() => {
   return { nextSetLoad, tdee, intakeFor, carbDelta, runLoad, liftLoad, acwr, acwrLabel, smooth };
 })();
 if (typeof module !== 'undefined') module.exports.Adapt = Adapt;
+
+/* Readiness: mirrors engine Readiness.kt */
+const Readiness = (() => {
+  function score(sleepH, hrv, hrvBase, rhr, rhrBase, soreness) {
+    const parts = []; let total = 0, weight = 0; const add = (name, v, w) => { const c = Math.max(0, Math.min(100, v)); parts.push([name, Math.round(c)]); total += c * w; weight += w; };
+    if (sleepH != null) add('Sleep', 100 * Math.min(1, sleepH / 7.5) - (sleepH < 6 ? 10 : 0), 0.4);
+    if (hrv != null && hrvBase > 0) add('HRV', 70 + (hrv / hrvBase - 1) * 150, 0.3);
+    if (rhr != null && rhrBase > 0) add('Resting HR', 85 - (rhr - rhrBase) * 5, 0.2);
+    if (soreness != null) add('Soreness', 110 - soreness * 20, 0.2);
+    const s = weight === 0 ? 70 : Math.round(total / weight); const label = s >= 75 ? 'ready' : s >= 55 ? 'steady' : 'ease off';
+    const advice = s >= 75 ? 'Go as planned.' : s >= 55 ? 'Train as planned, stop a rep short of failure, skip the finisher if it drags.' : 'Keep the main lifts, drop one set per accessory, run easy instead of hard.';
+    return { score: s, label, advice, parts };
+  }
+  return { score };
+})();
+if (typeof module !== 'undefined') module.exports.Readiness = Readiness;

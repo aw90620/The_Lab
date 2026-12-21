@@ -298,3 +298,11 @@ class AdaptTest {
         org.junit.jupiter.api.Assertions.assertEquals(listOf(95.0, 94.4, 93.96), Adapt.smooth(listOf(95.0, 94.0, 93.666666)).map { Math.round(it * 100) / 100.0 })
     }
 }
+
+class ReadinessTest {
+    @org.junit.jupiter.api.Test fun scores() {
+        val good = Readiness.score(8.0, 60.0, 55.0, 50, 52, 1); org.junit.jupiter.api.Assertions.assertTrue(good.score >= 85, "${good.score}"); org.junit.jupiter.api.Assertions.assertEquals("ready", good.label)
+        val bad = Readiness.score(5.0, 40.0, 55.0, 60, 52, 4); org.junit.jupiter.api.Assertions.assertTrue(bad.score < 55, "${bad.score}"); org.junit.jupiter.api.Assertions.assertEquals("ease off", bad.label)
+        org.junit.jupiter.api.Assertions.assertEquals(70, Readiness.score(null, null, null, null, null, null).score)
+    }
+}

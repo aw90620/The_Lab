@@ -75,6 +75,18 @@ data class Settings(
     val swaps: Map<String, String> = emptyMap(),
     /** Exercise id → the user's own note (seat height, grip, what worked), shown every time. */
     val exNotes: Map<String, String> = emptyMap(),
+    /** Cloud sync: the relay URL and the passphrase that encrypts everything (never sent). */
+    val syncUrl: String = "",
+    val syncPass: String = "",
+    val syncAt: Long = 0,
+    /** Health Connect snapshot: last night's sleep, latest HRV / resting HR and their 28-day baselines. */
+    val healthOn: Boolean = false,
+    val healthSleepH: Double? = null,
+    val healthHrv: Double? = null,
+    val healthHrvBase: Double? = null,
+    val healthRhr: Int? = null,
+    val healthRhrBase: Int? = null,
+    val healthAt: Long = 0,
 ) {
     val plan: Programme get() = Plans.get(planId)
     val weekTiers: Map<Weekday, Tier> get() = tierOverride ?: plan.weekTiers

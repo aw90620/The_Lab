@@ -145,6 +145,8 @@ fun SetupScreen(s: Settings) {
             Note("Check-in reminder: Sunday 18:00, plus a backup nudge at 20:00. Supplements: creatine 09:00 daily, caffeine 17:00 Tue/Thu.", size = 12)
         }
 
+        SyncCard(s)
+
         H2("Data", modifier = Modifier.padding(top = 22.dp))
         Card { DataSection(s) }
         Spacer(Modifier.height(24.dp))
