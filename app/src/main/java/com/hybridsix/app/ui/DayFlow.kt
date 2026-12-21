@@ -7,6 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -77,7 +78,7 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                     }
                     Card {
                         MonoText("LOG (OPTIONAL)", size = 11)
-                        val timed = def.run == "ZONE2" || def.run == "EASY"
+                        val timed: Boolean = def.run == "ZONE2" || def.run == "EASY"
                         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Labeled(if (timed) "Min" else "Reps / times", Modifier.weight(1.2f)) { Field(session.runA, { v -> save { it.copy(runA = v) } }, placeholder = if (timed) "min" else "e.g. 4:10 ×5", decimal = timed) }
                             Labeled("km", Modifier.weight(0.8f)) { Field(session.runDistance, { v -> save { it.copy(runDistance = v) } }, decimal = true, center = true) }
@@ -109,7 +110,7 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                     Btn(if (text.startsWith("skip")) "Skipped · next" else "Done ✓", primary = true, modifier = Modifier.fillMaxWidth()) { if (!session.condLogged()) save { it.copy(condNotes = "done") }; step++ }
                 }
                 "recovery" -> {
-                    Card(accent = P.ok) { def.recovery.forEach { r -> Row(Modifier.padding(vertical = 4.dp)) { Note("•  ", color = P.ink, size = 15); Column { Note(r[0], color = P.ink, size = 15); if (r.size > 1) Note(r[1], size = 12) } } } }
+                    Card(accent = P.ok) { def.recovery.forEach { r -> Row(Modifier.padding(vertical = 4.dp)) { Note("•  ", color = P.ink, size = 15); Column { Note(r[0], color = P.ink, size = 15); if (r.size > 1) Note(r[1], size = 12) else Unit } } } }
                     Note("Tick the checklist and do the Sunday check-in in Progress.", size = 12)
                     Spacer(Modifier.height(8.dp))
                     Btn("Recovery done ✓", primary = true, modifier = Modifier.fillMaxWidth()) { if (!session.done) save { it.copy(done = true) }; step++ }
