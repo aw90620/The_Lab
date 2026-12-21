@@ -34,3 +34,6 @@ Back up weekly from Setup → Save backup file. Uninstalling the app wipes its d
 - `engine/` pure Kotlin calculations + unit tests (every rule in the plan lives here)
 - `app/` Jetpack Compose UI, Room, DataStore
 - `docs/` the plan and source files
+
+## iPhone (web app)
+The same programme as a web app, in `web/`, deployed to GitHub Pages: open the site in Safari, tap Share → **Add to Home Screen**. It runs full screen and offline, stores logs in the browser, and exports the same Excel file and backups (Android backups restore into it and vice versa). Enable Pages once: repo Settings → Pages → Source: **GitHub Actions**.

@@ -1,3 +1,6 @@
+## web 1.0
+- The Wolf as an installable web app for iPhone (web/): same plans, engine (JS port with the same 37 worked-example checks), Today/Train/workout mode/Fuel/Progress/Setup, rest timer with beeps and auto-advance, plate calculator, Excel export, backup/restore compatible with the Android app and the HTML log; dark/light; deployed by GitHub Pages
+
 ## v1.10
 - Set logging redone as one table per exercise in Train and workout mode: SET · PREVIOUS · KG · REPS · ✓, fixed-width boxes, no steppers; 17 sp / 46 dp inputs throughout
 

@@ -1,0 +1,757 @@
+{
+ "id": "athx",
+ "name": "6 Week Hybrid ATHX",
+ "tagline": "Lift heavy five days, run three, finish the week with an ATHX circuit.",
+ "description": "Pull, Push, Legs, Upper, Lower and an Athletic Saturday. Deadlift and squat progress every week; Zone 2, VO2 max and interval runs on Monday, Tuesday and Thursday.",
+ "summary": [
+  "6 lifting sessions",
+  "3 runs",
+  "ATHX Saturday",
+  "Sunday rest"
+ ],
+ "weeks": 6,
+ "lifts": [
+  {
+   "id": "sq",
+   "name": "Back squat",
+   "start": 80,
+   "increment": 2.5,
+   "step": 2.5,
+   "setsReps": [
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     5,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "bp",
+   "name": "Bench press",
+   "start": 80,
+   "increment": 2.5,
+   "step": 2.5,
+   "setsReps": [
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     5,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "dl",
+   "name": "Deadlift",
+   "start": 100,
+   "increment": 2.5,
+   "step": 2.5,
+   "setsReps": [
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     5,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "pu",
+   "name": "Weighted pull-up (added kg)",
+   "start": 10,
+   "increment": 1.25,
+   "step": 1.25,
+   "setsReps": [
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "ohp",
+   "name": "Standing overhead press",
+   "start": 40,
+   "increment": 1.25,
+   "step": 1.25,
+   "setsReps": [
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "fs",
+   "name": "Front squat",
+   "start": 40,
+   "increment": 2.5,
+   "step": 2.5,
+   "setsReps": [
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "rdl",
+   "name": "Romanian deadlift",
+   "start": 70,
+   "increment": 2.5,
+   "step": 2.5,
+   "setsReps": [
+    [
+     4,
+     8
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     4,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "pc",
+   "name": "Power clean",
+   "start": 40,
+   "increment": 2.5,
+   "step": 2.5,
+   "setsReps": [
+    [
+     6,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     6,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "pp",
+   "name": "Push press",
+   "start": 40,
+   "increment": 2.5,
+   "step": 2.5,
+   "setsReps": [
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     6
+    ]
+   ]
+  }
+ ],
+ "days": [
+  {
+   "day": "MON",
+   "title": "Pull",
+   "subtitle": "Deadlift, pulls and arms.",
+   "load": "HARD",
+   "tag": "LIFT + RUN",
+   "tier": "HIGH",
+   "exercises": [
+    {
+     "id": "dl",
+     "lift": "dl",
+     "note": "Heavy compound.",
+     "rest": 120
+    },
+    {
+     "id": "pu",
+     "lift": "pu",
+     "note": "Strict reps.",
+     "rest": 120
+    },
+    {
+     "id": "chin",
+     "name": "Weighted chin-up",
+     "sets": 4,
+     "reps": "6–8",
+     "note": "Upper back and biceps.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "row",
+     "name": "Chest-supported row",
+     "sets": 4,
+     "reps": "10",
+     "note": "Controlled.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "rdf",
+     "name": "Rear delt fly",
+     "sets": 3,
+     "reps": "15",
+     "note": "Shoulder health.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "ham",
+     "name": "Hammer curl",
+     "sets": 3,
+     "reps": "10",
+     "note": "Controlled.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "curl",
+     "name": "EZ-bar curl",
+     "sets": 3,
+     "reps": "12",
+     "note": "Pump work.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    }
+   ],
+   "conditioning": "10 min EMOM: 12 Cal row / 10 burpees, alternating.",
+   "run": "ZONE2"
+  },
+  {
+   "day": "TUE",
+   "title": "Push",
+   "subtitle": "Bench, press and triceps.",
+   "load": "HARD",
+   "tag": "LIFT + RUN",
+   "tier": "VERY_HIGH",
+   "exercises": [
+    {
+     "id": "bp",
+     "lift": "bp",
+     "note": "Add 2.5 kg weekly.",
+     "rest": 120
+    },
+    {
+     "id": "incb",
+     "name": "Incline barbell bench",
+     "sets": 4,
+     "reps": "6",
+     "note": "",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "ohp",
+     "lift": "ohp",
+     "note": "",
+     "rest": 120
+    },
+    {
+     "id": "dip",
+     "name": "Weighted dips",
+     "sets": 4,
+     "reps": "6–8",
+     "note": "",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "cfly",
+     "name": "Cable fly",
+     "sets": 3,
+     "reps": "15",
+     "note": "",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "skull",
+     "name": "Skull crushers",
+     "sets": 3,
+     "reps": "12",
+     "note": "",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "lat",
+     "name": "Lateral raise",
+     "sets": 4,
+     "reps": "15",
+     "note": "",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    }
+   ],
+   "conditioning": "5 rounds: 12 wall balls / 10 push-ups / 8 burpees.",
+   "run": "VO2MAX"
+  },
+  {
+   "day": "WED",
+   "title": "Legs",
+   "subtitle": "Squat and jumps.",
+   "load": "HARD",
+   "tag": "LIFT",
+   "tier": "MODERATE",
+   "exercises": [
+    {
+     "id": "sq",
+     "lift": "sq",
+     "note": "",
+     "rest": 120
+    },
+    {
+     "id": "rdl",
+     "lift": "rdl",
+     "note": "",
+     "rest": 120
+    },
+    {
+     "id": "bss",
+     "name": "Bulgarian split squat",
+     "sets": 3,
+     "reps": "10",
+     "note": "",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "wl",
+     "name": "Walking lunges",
+     "sets": 3,
+     "reps": "20 steps",
+     "note": "",
+     "repLabel": "steps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "box",
+     "name": "Box jump",
+     "sets": 5,
+     "reps": "3",
+     "note": "Explosive.",
+     "repLabel": "reps",
+     "noLoad": true,
+     "rest": 60
+    },
+    {
+     "id": "broad",
+     "name": "Broad jump",
+     "sets": 5,
+     "reps": "3",
+     "note": "Explosive.",
+     "repLabel": "reps",
+     "noLoad": true,
+     "rest": 60
+    }
+   ],
+   "conditioning": "8 min easy bike. Recovery flush.",
+   "conditioningLog": false
+  },
+  {
+   "day": "THU",
+   "title": "Upper A",
+   "subtitle": "Speed bench, pulls and shoulders.",
+   "load": "MODERATE",
+   "tag": "LIFT + RUN",
+   "tier": "HIGH",
+   "exercises": [
+    {
+     "id": "sb",
+     "lift": "bp",
+     "note": "Explosive. Aim for 60–65% of your bench target.",
+     "name": "Speed bench",
+     "setsReps": [
+      8,
+      3
+     ],
+     "pct": 0.625,
+     "rest": 120
+    },
+    {
+     "id": "pu2",
+     "lift": "pu",
+     "note": "Load shown is your Monday pull-up target.",
+     "name": "Weighted pull-up",
+     "setsReps": [
+      4,
+      6
+     ],
+     "rest": 120
+    },
+    {
+     "id": "pend",
+     "name": "Pendlay row",
+     "sets": 4,
+     "reps": "8",
+     "note": "",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "inc",
+     "name": "Incline DB press",
+     "sets": 4,
+     "reps": "10",
+     "note": "",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "sdp",
+     "name": "Seated DB shoulder press",
+     "sets": 4,
+     "reps": "10",
+     "note": "",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "face",
+     "name": "Face pull",
+     "sets": 3,
+     "reps": "15",
+     "note": "",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "ham2",
+     "name": "Hammer curl",
+     "sets": 3,
+     "reps": "10",
+     "note": "",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "rope",
+     "name": "Rope pushdown",
+     "sets": 3,
+     "reps": "12",
+     "note": "",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    }
+   ],
+   "conditioning": "Every 90 sec for 10 rounds: 10 Cal ski / 5 burpees.",
+   "run": "INTERVALS"
+  },
+  {
+   "day": "FRI",
+   "title": "Lower",
+   "subtitle": "Deadlift, front squat and hamstrings.",
+   "load": "HARD",
+   "tag": "LIFT",
+   "tier": "HIGH",
+   "exercises": [
+    {
+     "id": "dl2",
+     "lift": "dl",
+     "note": "",
+     "rest": 120
+    },
+    {
+     "id": "fs",
+     "lift": "fs",
+     "note": "",
+     "rest": 120
+    },
+    {
+     "id": "hcurl",
+     "name": "Hamstring curl",
+     "sets": 3,
+     "reps": "12",
+     "note": "",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "rlunge",
+     "name": "Reverse lunge",
+     "sets": 3,
+     "reps": "10",
+     "note": "",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    },
+    {
+     "id": "calf",
+     "name": "Standing calf raise",
+     "sets": 5,
+     "reps": "15",
+     "note": "",
+     "repLabel": "reps",
+     "noLoad": false,
+     "rest": 60
+    }
+   ],
+   "conditioning": "12 min AMRAP: 10 KB swings / 10 box step-overs / 250 m row."
+  },
+  {
+   "day": "SAT",
+   "title": "Athletic",
+   "subtitle": "Power, grip and ATHX.",
+   "load": "HARD",
+   "tag": "ATHX",
+   "tier": "HIGH",
+   "exercises": [
+    {
+     "id": "pc",
+     "lift": "pc",
+     "note": "",
+     "rest": 120
+    },
+    {
+     "id": "pp",
+     "lift": "pp",
+     "note": "",
+     "rest": 120
+    },
+    {
+     "id": "farm",
+     "name": "Farmer’s carry",
+     "sets": 4,
+     "reps": "40 m",
+     "note": "Heavy. Enter kg per hand.",
+     "repLabel": "m",
+     "noLoad": false,
+     "rest": 60
+    }
+   ],
+   "conditioning": "ATHX, 5 rounds: 250 m run / 10 DB snatches / 10 burpee box jump-overs / 12 KB swings.",
+   "athx": true
+  },
+  {
+   "day": "SUN",
+   "title": "Rest",
+   "subtitle": "Recovery.",
+   "load": "REST",
+   "tag": "REST",
+   "tier": "REST",
+   "exercises": [],
+   "conditioning": "",
+   "recovery": [
+    [
+     "Stretching",
+     "20–30 min."
+    ],
+    [
+     "Walking",
+     "20–40 min, easy."
+    ],
+    [
+     "Mobility",
+     "Hips, thoracic spine, ankles."
+    ],
+    [
+     "Sauna",
+     "Optional."
+    ],
+    [
+     "Sleep",
+     "8–9 hours tonight."
+    ]
+   ]
+  }
+ ],
+ "runs": {
+  "zone2": [
+   "45–60 min",
+   "50–60 min",
+   "60 min"
+  ],
+  "vo2max": [
+   "6 × 3 min hard, 2 min jog",
+   "7 × 3 min hard, 90 s jog",
+   "5 × 4 min hard, 2 min jog"
+  ],
+  "intervals": [
+   "10 × 400 m, 90 s rest",
+   "12 × 400 m, 75 s rest",
+   "8 × 800 m, 2 min rest"
+  ]
+ }
+}

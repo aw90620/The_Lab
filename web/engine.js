@@ -1,0 +1,91 @@
+// The Wolf — calculation engine (JavaScript port of engine/ in the Android app). Pure functions, no DOM.
+'use strict';
+const Engine = (() => {
+  const roundHalfUp = x => Math.floor(x + 0.5);
+  const TIERS = ['VERY_HIGH', 'HIGH', 'MODERATE', 'REST'];
+  const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+  const CUT = { proteinGkg: 2.2, floorGkg: 1.8, tiers: { VERY_HIGH: [5.5, 0.8], HIGH: [4.0, 0.8], MODERATE: [3.25, 0.85], REST: [2.5, 0.9] } };
+  const MAINTAIN = { proteinGkg: 2.0, floorGkg: 1.6, tiers: { VERY_HIGH: [6.5, 0.9], HIGH: [5.5, 0.9], MODERATE: [4.5, 0.95], REST: [3.5, 1.0] } };
+  const kcal = m => 4 * (m.p + m.c) + 9 * m.f;
+  const daily = (bw, tier, cfg, adjust = {}) => { const t = cfg.tiers[tier]; return { p: roundHalfUp(bw * cfg.proteinGkg), c: roundHalfUp(bw * t[0]) + (adjust[tier] || 0), f: roundHalfUp(bw * t[1]) }; };
+  const proteinFloor = (bw, cfg) => roundHalfUp(bw * cfg.floorGkg);
+  const week = (bw, cfg, map, adjust) => DAYS.map(d => daily(bw, map[d], cfg, adjust));
+  const weeklyAverage = days => { const n = days.length; const k = days.reduce((a, m) => a + kcal(m), 0) / n; const f = days.reduce((a, m) => a + m.f, 0) / n; return { kcal: roundHalfUp(k), p: roundHalfUp(days.reduce((a, m) => a + m.p, 0) / n), c: roundHalfUp(days.reduce((a, m) => a + m.c, 0) / n), f: roundHalfUp(f), fatShare: 9 * f / k }; };
+  const fatShareWarning = s => s < 0.20 || s > 0.35;
+  const caffeineMg = bw => roundHalfUp(bw * 3);
+  const showVitaminD = month => month >= 10 || month <= 3;
+  const MEALS = [
+    ['breakfast', 'Breakfast', '07:00', .18, .20, .20, .25], ['lunch', 'Lunch', '12:30', .20, .22, .25, .25], ['pre', 'Pre-training', '15:30', .10, .20, .10, .05],
+    ['post', 'Straight after: shake + banana', '19:15', .14, .13, 0, 0], ['dinner', 'Dinner', '20:00', .20, .20, .40, .30], ['bed', 'Pre-bed', '22:00', .18, .05, .05, .15]];
+  const mealPlan = (day, rest) => {
+    const raw = MEALS.map(m => ({ id: m[0], name: m[1], time: m[2], p: roundHalfUp(day.p * m[3]), c: roundHalfUp(day.c * (rest ? m[5] : m[4])), f: roundHalfUp(day.f * m[6]) }));
+    const sum = raw.reduce((a, m) => ({ p: a.p + m.p, c: a.c + m.c, f: a.f + m.f }), { p: 0, c: 0, f: 0 });
+    return raw.map(m => m.id === 'dinner' ? { ...m, p: m.p + day.p - sum.p, c: m.c + day.c - sum.c, f: m.f + day.f - sum.f } : m);
+  };
+  const preCarbsGkg = (meals, bw) => Math.round(meals.find(m => m.id === 'pre').c / bw * 10) / 10;
+  // Lifting
+  const roundToStep = (x, step) => Math.floor(x / step + 0.5) * step;
+  const epley = (load, reps) => load * (1 + reps / 30);
+  const estimated1RM = (sets, bwForPullUp) => { let best = null; for (const s of sets) { if (!s.done || s.reps < 1 || s.kg == null || isNaN(s.kg)) continue; const e = epley(s.kg + (bwForPullUp || 0), s.reps); if (best == null || e > best) best = e; } return best; };
+  const suggestedStart = (load, reps, step) => roundToStep(epley(load, reps) * 0.75, step);
+  const missedLastWeek = (last, targetReps) => last.find(s => s.done && s.reps < targetReps) || null;
+  // Plan target: loadSteps with built-in deload; Setup deload applies only to plans without one.
+  const target = (plan, cfg, w, settingsDeload) => {
+    const steps = plan.loadSteps || [0, 1, 2, 3, 4, 5];
+    const step = (w - 1) < steps.length ? steps[w - 1] : w - 1;
+    if (step == null) { const prev = Math.max(0, ...steps.slice(0, w - 1).filter(x => x != null)); return roundToStep((cfg.start + prev * cfg.increment) * 0.9, 1.25); }
+    const t = cfg.start + step * cfg.increment;
+    return (plan.deloadWeek == null && settingsDeload === w) ? roundToStep(t * 0.9, cfg.step) : t;
+  };
+  const firstInt = s => { const m = String(s).match(/\d+/); return m ? parseInt(m[0]) : null; };
+  const resolve = (plan, e, w, configs, settingsDeload) => {
+    const sch = e.schedule ? e.schedule[w - 1] : null;
+    if (!e.lift) { const sets = sch ? sch.sets : e.sets, reps = sch ? sch.reps : e.reps; return { name: e.name, sets, reps: String(reps), targetReps: null, targetKg: null, pctLabel: null, rest: e.rest ?? 90, effort: e.effort || '', skipped: sets === 0, test: false }; }
+    const def = plan.lifts.find(l => l.id === e.lift); const cfg = configs[e.lift] || { start: def.start, increment: def.increment, step: def.step };
+    const sets = sch ? sch.sets : (e.setsReps ? e.setsReps[0] : def.setsReps[w - 1][0]);
+    const repsStr = sch ? sch.reps : String(e.setsReps ? e.setsReps[1] : def.setsReps[w - 1][1]);
+    const test = !!def.test && plan.testWeek === w;
+    const kg = e.pct != null ? roundToStep(target(plan, cfg, w, settingsDeload) * e.pct, 2.5) : target(plan, cfg, w, settingsDeload);
+    return { name: e.name || def.name, sets, reps: repsStr, targetReps: firstInt(repsStr), targetKg: kg, pctLabel: e.pct != null ? '60–65% BENCH' : test ? 'TEST SINGLE · W5 LOAD' : null, rest: e.rest ?? 90, effort: e.effort || '', skipped: sets === 0, test };
+  };
+  // Running
+  const parseTime = s => { const p = String(s || '').trim().split(':'); if (!p.length || p.some(x => x === '' || isNaN(+x))) return null; return p.reduce((t, x) => t * 60 + (+x), 0); };
+  const pad = n => String(n).padStart(2, '0');
+  const formatTime = sec => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`; };
+  const weekPace = (cur, goal, w) => { const b = cur / 5, g = goal / 5; return roundHalfUp(b - (b - g) * (w - 1) / 5); };
+  const zone2 = hr => [roundHalfUp(hr * 0.685), roundHalfUp(hr * 0.79)];
+  const hardReps = hr => [roundHalfUp(hr * 0.90), roundHalfUp(hr * 0.95)];
+  const estimateMaxHr = age => roundHalfUp(208 - 0.7 * age);
+  const progressionGroup = w => Math.floor((w - 1) / 2);
+  const ZONE2 = ['45–60 min', '50–60 min', '60 min'], VO2MAX = ['6 × 3 min hard, 2 min jog', '7 × 3 min hard, 90 s jog', '5 × 4 min hard, 2 min jog'], INTERVALS = ['10 × 400 m, 90 s rest', '12 × 400 m, 75 s rest', '8 × 800 m, 2 min rest'];
+  const bands = (fiveK, maxHr) => { const p = Math.floor(fiveK / 5); return { easyPace: [p + 80, p + 110], easyHrMax: roundHalfUp(maxHr * 0.77), thresholdPace: [p + 15, p + 22], thresholdHr: [roundHalfUp(maxHr * 0.85), roundHalfUp(maxHr * 0.91)], racePace: p, intervalPace: [p - 10, p - 5], intervalHr: [roundHalfUp(maxHr * 0.90), roundHalfUp(maxHr * 0.95)] }; };
+  const paceRange = r => `${formatTime(r[0])}–${formatTime(r[1])}/km`;
+  // Check-in. entries: [{week, avgWeight, energy, soreness, avgProtein}] with absolute week numbers.
+  const HARD = ['VERY_HIGH', 'HIGH'], EASY = ['MODERATE', 'REST'];
+  const fatigue = (entries, latest) => { const a = entries.find(e => e.week === latest), b = entries.find(e => e.week === latest - 1); if (!a || !b) return false; const lowE = e => (e.energy ?? 5) <= 2, sore = e => (e.soreness ?? 1) >= 4; return (lowE(a) && lowE(b)) || (sore(a) && sore(b)); };
+  const suggest = (entries, mode, targetWeight, floor) => {
+    const byWeek = {}; entries.filter(e => e.avgWeight != null).forEach(e => byWeek[e.week] = e);
+    const weeks = Object.keys(byWeek).map(Number); if (!weeks.length) return [{ type: 'notyet', text: 'Two weeks of check-ins are needed before a suggestion.' }];
+    const latest = Math.max(...weeks), now = byWeek[latest]; const out = [];
+    if (mode === 'CUT' && now.avgWeight <= targetWeight) out.push({ type: 'maintain', text: 'Target weight reached. Switch to maintenance?' });
+    if (floor != null && now.avgProtein != null && now.avgProtein < floor) out.push({ type: 'protein', text: 'Average protein is below the floor. Fix protein first.' });
+    const before = byWeek[latest - 2]; const fat = fatigue(entries, latest);
+    if (!before) { out.push({ type: 'notyet', text: 'Two weeks of check-ins are needed before a suggestion.' }); if (fat) out.push(FAT); return out; }
+    const change = now.avgWeight - before.avgWeight, bw = now.avgWeight; let carb = null;
+    if (mode === 'CUT') { const loss = -change; if (loss < bw * 0.01) carb = adj(-50, EASY, 'Losing slower than 0.5–1% a week.'); else if (loss > bw * 0.02) carb = adj(50, HARD, 'Losing faster than 0.5–1% a week.'); }
+    else { const tol = bw * 0.005; if (change > tol) carb = adj(-50, EASY, 'Weight up more than 0.5% over two weeks.'); else if (change < -tol) carb = adj(50, HARD, 'Weight down more than 0.5% over two weeks.'); }
+    if (carb) out.push(carb); if (fat) out.push(FAT); if (!carb && !fat && !out.length) out.push({ type: 'keep', text: 'On track. Keep it.' });
+    return out;
+  };
+  const FAT = { type: 'fatigue', text: 'Energy 2 or lower, or soreness 4 or higher, two weeks running: drop one conditioning session and check sleep and calories.' };
+  const label = t => ({ VERY_HIGH: 'Very high', HIGH: 'High', MODERATE: 'Moderate', REST: 'Rest' })[t];
+  const adj = (g, tiers, reason) => ({ type: 'carbs', grams: g, tiers, text: `${reason} Suggest ${g > 0 ? '+' : ''}${g} g carbs on ${tiers.map(label).join(' and ')} days (${g > 0 ? '+' : '−'}200 kcal).` });
+  const weeksToTarget = (entries, target) => { const pts = entries.filter(e => e.avgWeight != null).sort((a, b) => a.week - b.week).slice(-4); if (pts.length < 2) return null; const n = pts.length, mx = pts.reduce((a, p) => a + p.week, 0) / n, my = pts.reduce((a, p) => a + p.avgWeight, 0) / n; const sxx = pts.reduce((a, p) => a + (p.week - mx) ** 2, 0); if (!sxx) return null; const slope = pts.reduce((a, p) => a + (p.week - mx) * (p.avgWeight - my), 0) / sxx; if (slope >= 0) return null; return (pts[n - 1].avgWeight - target) / -slope; };
+  // Workout helpers
+  const warmup = (target, bwLift, bar = 20) => { if (bwLift) return { kg: null, reps: 5, label: 'bodyweight' }; const k = roundToStep(target * 0.6, 2.5); return k <= bar ? { kg: bar, reps: 8, label: 'bar' } : { kg: k, reps: 5, label: '60%' }; };
+  const plates = (total, bar = 20) => { let side = (total - bar) / 2; const out = []; if (side <= 0) return out; for (const p of [25, 20, 15, 10, 5, 2.5, 1.25]) while (side >= p - 1e-9) { out.push(p); side -= p; } return out; };
+  const supersetKey = name => { const m = /^([A-D])[1-3] /.exec(name); return m ? m[1] : null; };
+  const groups = names => { const out = []; names.forEach((n, i) => { const k = supersetKey(n), last = out[out.length - 1]; if (k && last && supersetKey(names[last[last.length - 1]]) === k) last.push(i); else out.push([i]); }); return out; };
+  return { roundHalfUp, TIERS, DAYS, CUT, MAINTAIN, kcal, daily, proteinFloor, week, weeklyAverage, fatShareWarning, caffeineMg, showVitaminD, MEALS, mealPlan, preCarbsGkg, roundToStep, epley, estimated1RM, suggestedStart, missedLastWeek, target, resolve, parseTime, formatTime, weekPace, zone2, hardReps, estimateMaxHr, progressionGroup, ZONE2, VO2MAX, INTERVALS, bands, paceRange, suggest, weeksToTarget, label, warmup, plates, supersetKey, groups };
+})();
+if (typeof module !== 'undefined') module.exports = Engine;

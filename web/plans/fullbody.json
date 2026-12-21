@@ -1,0 +1,1948 @@
+{
+ "id": "fullbody",
+ "name": "Full Body · 2 Runs + Engine",
+ "tagline": "Three full-body days (volume, heavy, power), a hard run, an easy run and an engine day.",
+ "description": "Plan v5. Hard run on fresh legs Monday, volume Tuesday, easy run Wednesday, heavy Thursday, machine engine Friday, power Saturday. Week 4 is a built-in deload; Week 6 tests clean & press and bench singles and runs a 5 km time trial. Every main lift has a 6-week load progression.",
+ "summary": [
+  "3 full-body sessions",
+  "2 runs",
+  "Engine Friday",
+  "Deload W4 · Test W6"
+ ],
+ "weeks": 6,
+ "loadSteps": [
+  0,
+  1,
+  2,
+  null,
+  3,
+  3
+ ],
+ "deloadWeek": 4,
+ "testWeek": 6,
+ "rules": [
+  "Main lifts 2 reps in reserve; accessories 0–2 RIR. Never grind a rep.",
+  "All reps hit at the target RIR → next week’s load. Missed reps → repeat the load.",
+  "Slept under 6 h or the warm-up feels flat → cut 1–2 reps from the run, lift at 3 RIR, skip the finisher.",
+  "Short on time → finisher first, then the last accessory pair."
+ ],
+ "paces": true,
+ "lifts": [
+  {
+   "id": "cp",
+   "name": "Clean & press",
+   "start": 77.5,
+   "increment": 2.5,
+   "step": 1.25,
+   "setsReps": [
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "test": true,
+   "source": "PB 85. 3×2 @ RPE 8 ≈ 90% of best."
+  },
+  {
+   "id": "sq",
+   "name": "Back squat",
+   "start": 102.5,
+   "increment": 2.5,
+   "step": 1.25,
+   "setsReps": [
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "source": "You did 100 × 5,5,5 at 2 RIR."
+  },
+  {
+   "id": "bp",
+   "name": "Bench press (heavy)",
+   "start": 100,
+   "increment": 2.5,
+   "step": 1.25,
+   "setsReps": [
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "test": true,
+   "source": "102.5 × 4,4,5,3 → est. 1RM ~117."
+  },
+  {
+   "id": "pu",
+   "name": "Weighted pull-up (added kg)",
+   "start": 32.5,
+   "increment": 1.25,
+   "step": 1.25,
+   "setsReps": [
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "source": "+32.5 × 4,4,4,4."
+  },
+  {
+   "id": "fs",
+   "name": "Front squat",
+   "start": 75,
+   "increment": 2.5,
+   "step": 1.25,
+   "setsReps": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     2,
+     6
+    ]
+   ],
+   "source": "No log yet — set in W1 at 2 RIR."
+  },
+  {
+   "id": "cgb",
+   "name": "Close-grip bench",
+   "start": 85,
+   "increment": 2.5,
+   "step": 1.25,
+   "setsReps": [
+    [
+     3,
+     8
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     2,
+     8
+    ]
+   ],
+   "source": "~83% of heavy bench."
+  },
+  {
+   "id": "ohp",
+   "name": "Strict overhead press",
+   "start": 55,
+   "increment": 1.25,
+   "step": 1.25,
+   "setsReps": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     2,
+     6
+    ]
+   ],
+   "source": "55 × 6,6,6 logged."
+  },
+  {
+   "id": "rdl",
+   "name": "Romanian deadlift",
+   "start": 100,
+   "increment": 2.5,
+   "step": 1.25,
+   "setsReps": [
+    [
+     3,
+     8
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     2,
+     8
+    ]
+   ],
+   "source": "100 × 8,8 logged."
+  },
+  {
+   "id": "chin",
+   "name": "Weighted chin-up (added kg)",
+   "start": 25,
+   "increment": 1.25,
+   "step": 1.25,
+   "setsReps": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     2,
+     6
+    ]
+   ],
+   "source": "+25 × 6,6,5 logged."
+  },
+  {
+   "id": "pc",
+   "name": "Power clean",
+   "start": 75,
+   "increment": 2.5,
+   "step": 1.25,
+   "setsReps": [
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "source": "80 × 3 logged; doubles for speed."
+  },
+  {
+   "id": "pp",
+   "name": "Push press",
+   "start": 70,
+   "increment": 2.5,
+   "step": 1.25,
+   "setsReps": [
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "source": "Strict 55 × 6 → push press ~70 × 3. Set in W1 at RPE 7."
+  },
+  {
+   "id": "dl",
+   "name": "Deadlift",
+   "start": 145,
+   "increment": 5,
+   "step": 1.25,
+   "setsReps": [
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "source": "150 × 5 (Sept). Set in W1 at 2 RIR."
+  },
+  {
+   "id": "pb",
+   "name": "Paused bench (1 s on chest)",
+   "start": 90,
+   "increment": 2.5,
+   "step": 1.25,
+   "setsReps": [
+    [
+     3,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "source": "~88% of heavy bench."
+  }
+ ],
+ "days": [
+  {
+   "day": "MON",
+   "title": "Run + Pump",
+   "subtitle": "Hard run on fresh legs, then an upper-body pump.",
+   "load": "HARD",
+   "tag": "HARD RUN + PUMP",
+   "tier": "VERY_HIGH",
+   "duration": "~85 min",
+   "why": "Freshest legs of the week: 48 h after Saturday's low-soreness leg work, with Sunday off. The pump is upper body only, so it can't touch your legs, and it keeps your triceps fresh for Thursday's heavy bench. If the run flattened you, do 2 sets of everything and go home.",
+   "run": "HARD",
+   "runWarmup": "12–15 min easy + 4 × 20 s strides. Cool-down 10 min easy jog / walk.",
+   "runByWeek": [
+    "5 × 1000 m @ interval pace · 2:30 jog",
+    "4 × 4 min @ 90–95% HRmax · 3 min jog (Helgerud 4×4)",
+    "2 × 10 min @ threshold · 2 min jog, then 4 × 400 m @ interval pace · 90 s jog",
+    "Deload: 6 × 400 m crisp (not hard) · 90 s jog",
+    "5 × 1000 m @ interval pace − 5 s/km · 2:30 jog (checkpoint)",
+    "5 KM TIME TRIAL — start at goal pace, finish fastest"
+   ],
+   "exercises": [
+    {
+     "id": "lat",
+     "name": "A1 Cable lateral raise",
+     "rest": 60,
+     "effort": "0–1 RIR",
+     "note": "Side delts 1 of 3. 60 s then A2.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 4,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "12–15",
+       "note": ""
+      }
+     ],
+     "sets": 4,
+     "reps": "12–15"
+    },
+    {
+     "id": "face",
+     "name": "A2 Face pull",
+     "rest": 60,
+     "effort": "1 RIR",
+     "note": "Rear delts + shoulder health with all the pressing. 60 s then A1.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "15"
+    },
+    {
+     "id": "idbc",
+     "name": "B1 Incline DB curl",
+     "rest": 60,
+     "effort": "0–1 RIR",
+     "note": "Biceps in a stretched position. 60 s then B2.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10–12"
+    },
+    {
+     "id": "ohte",
+     "name": "B2 Overhead cable triceps extension",
+     "rest": 60,
+     "effort": "0–1 RIR",
+     "note": "Overhead grows the triceps more than pushdowns. 60 s then B1.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10–12"
+    },
+    {
+     "id": "curl",
+     "name": "C1 EZ-bar curl",
+     "rest": 60,
+     "effort": "0–1 RIR",
+     "note": "60 s then C2.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 2,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 1,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "10–12",
+       "note": ""
+      }
+     ],
+     "sets": 2,
+     "reps": "10–12"
+    },
+    {
+     "id": "rope",
+     "name": "C2 Rope pushdown",
+     "rest": 60,
+     "effort": "0–1 RIR",
+     "note": "60 s then C1.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 2,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 1,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "12–15",
+       "note": ""
+      }
+     ],
+     "sets": 2,
+     "reps": "12–15"
+    }
+   ],
+   "conditioning": "",
+   "conditioningLog": false
+  },
+  {
+   "day": "TUE",
+   "title": "Full Body 1 · Volume",
+   "subtitle": "Size work and the sore-making leg exercises.",
+   "load": "HARD",
+   "tag": "LIFT · VOLUME",
+   "tier": "HIGH",
+   "duration": "~85–90 min",
+   "why": "24 h after the hard run and 6 days before the next one, so the leg work that makes you sore lives here. Warm-up: 8 min bike + hips / T-spine / ankles.",
+   "exercises": [
+    {
+     "id": "fs",
+     "lift": "fs",
+     "rest": 150,
+     "effort": "2 RIR",
+     "note": "Builds the front rack and the stand-up out of a clean."
+    },
+    {
+     "id": "cgb",
+     "lift": "cgb",
+     "rest": 90,
+     "effort": "1–2 RIR",
+     "note": "A1 · Bench practice 1 of 3. Triceps and lockout for 120 kg. 90 s then A2.",
+     "name": "A1 Close-grip bench"
+    },
+    {
+     "id": "chin",
+     "lift": "chin",
+     "rest": 90,
+     "effort": "1–2 RIR",
+     "note": "A2 · All sets at 8 → +1.25 kg. 90 s then A1.",
+     "name": "A2 Weighted chin-up",
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "6–8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "6–8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "6–8",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "6",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "6",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "6",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "rdl",
+     "lift": "rdl",
+     "rest": 120,
+     "effort": "2 RIR",
+     "note": "B1 · Hips back, slow lowering. 2 min then B2.",
+     "name": "B1 Romanian deadlift"
+    },
+    {
+     "id": "ohp",
+     "lift": "ohp",
+     "rest": 120,
+     "effort": "1–2 RIR",
+     "note": "B2 · All sets at 8 → +1.25 kg. 2 min then B1.",
+     "name": "B2 Strict overhead press",
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "6–8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "6–8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "6–8",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "6",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "5",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "6",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "bss",
+     "name": "C1 Bulgarian split squat",
+     "rest": 90,
+     "effort": "1–2 RIR",
+     "note": "Lean slightly forward for more glute. 90 s then C2.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "8/leg",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "8/leg",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "8/leg",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "8/leg",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "8/leg",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "8/leg",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "8/leg"
+    },
+    {
+     "id": "scr",
+     "name": "C2 Seated cable row",
+     "rest": 90,
+     "effort": "1 RIR",
+     "note": "90 s then C1.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10–12"
+    },
+    {
+     "id": "lext",
+     "name": "D1 Leg extension",
+     "rest": 60,
+     "effort": "0–1 RIR",
+     "note": "Tri-set, 60 s. Squats barely grow the rectus femoris; extensions do.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12–15",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "12–15"
+    },
+    {
+     "id": "shc",
+     "name": "D2 Seated hamstring curl",
+     "rest": 60,
+     "effort": "0–1 RIR",
+     "note": "Tri-set. Seated grows hamstrings more than lying.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10–12"
+    },
+    {
+     "id": "lat2",
+     "name": "D3 Cable lateral raise",
+     "rest": 60,
+     "effort": "0–1 RIR",
+     "note": "Tri-set. Side delts 2 of 3.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12–15",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "12–15"
+    },
+    {
+     "id": "nordic",
+     "name": "Nordic hamstring curl",
+     "rest": 90,
+     "effort": "Controlled",
+     "note": "+1 rep a week. Halves hamstring injury rates in athletes. Use a band or partial range at first.",
+     "repLabel": "reps",
+     "noLoad": true,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "3",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "4",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "5",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "3",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "6",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "6",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "3"
+    }
+   ],
+   "conditioning": "",
+   "conditioningLog": true,
+   "finisher": "DB snatch EMOM",
+   "finisherNote": "1 × 22.5 kg DB. Odd minutes: 10 alternating DB snatches (5 per arm). Even minutes: 8 burpees. Effort 7–8/10: every set unbroken, at least 15 s spare each minute.",
+   "finisherByWeek": [
+    "8 min",
+    "10 min",
+    "12 min",
+    "6 min easy",
+    "12 min",
+    "8 min"
+   ]
+  },
+  {
+   "day": "WED",
+   "title": "Easy Run",
+   "subtitle": "Recovery and aerobic base. No lifting.",
+   "load": "EASY",
+   "tag": "EASY RUN",
+   "tier": "MODERATE",
+   "duration": "~60 min",
+   "why": "Easy running builds the aerobic base with very little interference with lifting. It sits the day before your heavy day, so keep it genuinely easy: full sentences; if HR drifts over the easy band, slow down or walk.",
+   "run": "EASY",
+   "runByWeek": [
+    "40 min",
+    "45 min + strides",
+    "50 min + strides",
+    "Deload: 35 min",
+    "55 min + strides",
+    "30 min easy"
+   ],
+   "exercises": [
+    {
+     "id": "strides",
+     "name": "Strides (from W2)",
+     "rest": 60,
+     "effort": "Fast but relaxed",
+     "note": "6 × 20 s fast / 60 s walk. Keeps leg speed without fatigue.",
+     "repLabel": "s",
+     "noLoad": true,
+     "schedule": [
+      {
+       "sets": 0,
+       "reps": "—",
+       "note": ""
+      },
+      {
+       "sets": 6,
+       "reps": "20 s",
+       "note": ""
+      },
+      {
+       "sets": 6,
+       "reps": "20 s",
+       "note": ""
+      },
+      {
+       "sets": 6,
+       "reps": "20 s",
+       "note": ""
+      },
+      {
+       "sets": 6,
+       "reps": "20 s",
+       "note": ""
+      },
+      {
+       "sets": 0,
+       "reps": "—",
+       "note": ""
+      }
+     ],
+     "sets": 0,
+     "reps": "—"
+    },
+    {
+     "id": "mob",
+     "name": "Mobility",
+     "rest": 0,
+     "effort": "Easy",
+     "note": "Hips, ankles, T-spine, wrists (front rack).",
+     "repLabel": "min",
+     "noLoad": true,
+     "schedule": [
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": ""
+      },
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": ""
+      },
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": ""
+      },
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": ""
+      },
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": ""
+      },
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": ""
+      }
+     ],
+     "sets": 1,
+     "reps": "10 min"
+    }
+   ],
+   "conditioning": "",
+   "conditioningLog": false
+  },
+  {
+   "day": "THU",
+   "title": "Full Body 2 · Heavy",
+   "subtitle": "Your heaviest, most technical lifts.",
+   "load": "HARD",
+   "tag": "LIFT · HEAVY",
+   "tier": "HIGH",
+   "duration": "~90 min",
+   "why": "48 h after FB1, the day after an easy run, 4 days before the hard run. Warm-up: 8 min + empty-bar clean drills. Week 6 is test day: heavy singles on clean & press and bench.",
+   "exercises": [
+    {
+     "id": "cp",
+     "lift": "cp",
+     "rest": 150,
+     "effort": "RPE 8, fast",
+     "note": "Use the same press style every week so progress is real. W6: warm-up singles 5 @ 60% · 3 @ 75% · 1 @ 85% · 1 @ 92% · 1 @ target (92.5). One more attempt only if it moved fast."
+    },
+    {
+     "id": "sq",
+     "lift": "sq",
+     "rest": 180,
+     "effort": "2 RIR",
+     "note": ""
+    },
+    {
+     "id": "bp",
+     "lift": "bp",
+     "rest": 120,
+     "effort": "2 RIR",
+     "note": "A1 · Bench practice 2 of 3. Brief pause on the chest. 2 min then A2. W6: warm-up singles to a target single of 120.",
+     "name": "A1 Bench press (heavy)"
+    },
+    {
+     "id": "pu",
+     "lift": "pu",
+     "rest": 120,
+     "effort": "2 RIR",
+     "note": "A2 · Pairing with bench saves ~10 min with no loss. 2 min then A1.",
+     "name": "A2 Weighted pull-up"
+    },
+    {
+     "id": "lext2",
+     "name": "B1 Leg extension",
+     "rest": 75,
+     "effort": "1–2 RIR",
+     "note": "60–90 s then B2.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10–15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–15",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "10–15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–15",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10–15"
+    },
+    {
+     "id": "dblat",
+     "name": "B2 DB lateral raise",
+     "rest": 60,
+     "effort": "0–1 RIR",
+     "note": "Side delts 3 of 3. 60 s then B1.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 4,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "12–15",
+       "note": ""
+      }
+     ],
+     "sets": 4,
+     "reps": "12–15"
+    },
+    {
+     "id": "shc2",
+     "name": "C1 Seated hamstring curl",
+     "rest": 60,
+     "effort": "1–2 RIR",
+     "note": "Tri-set, 60 s.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10–12"
+    },
+    {
+     "id": "ham",
+     "name": "C2 Hammer curl",
+     "rest": 60,
+     "effort": "0–1 RIR",
+     "note": "Tri-set.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10–12",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10–12"
+    },
+    {
+     "id": "cfly",
+     "name": "C3 Cable fly",
+     "rest": 60,
+     "effort": "0–1 RIR",
+     "note": "Tri-set.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12–15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12–15",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "12–15"
+    }
+   ],
+   "conditioning": "",
+   "conditioningLog": true,
+   "finisher": "DB thruster + row",
+   "finisherNote": "1 × 22.5 kg DB. Rounds of: 10 single-arm DB thrusters (5 per arm) + 250 m row, 60 s rest. Effort 7–8/10. Leg soreness is fine today: the next hard run is 4 days away.",
+   "finisherByWeek": [
+    "3 rounds",
+    "4 rounds",
+    "4 rounds, faster",
+    "2 rounds easy",
+    "5 rounds",
+    "skip (test week)"
+   ]
+  },
+  {
+   "day": "FRI",
+   "title": "Engine",
+   "subtitle": "Machine intervals and a rig circuit. No running.",
+   "load": "MODERATE",
+   "tag": "ENGINE",
+   "tier": "HIGH",
+   "duration": "~55 min",
+   "why": "Builds your aerobic engine and work capacity on machines, so your legs take little impact. 72 h before the hard run, 24 h before power day. Smooth and repeatable: the last interval should match the first. No jumping, lunging or eccentric-heavy work today.",
+   "exercises": [
+    {
+     "id": "dbug",
+     "name": "Dead bug",
+     "rest": 45,
+     "effort": "Controlled",
+     "note": "",
+     "repLabel": "reps",
+     "noLoad": true,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10/side",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10/side"
+    },
+    {
+     "id": "splank",
+     "name": "Side plank",
+     "rest": 45,
+     "effort": "Controlled",
+     "note": "",
+     "repLabel": "s",
+     "noLoad": true,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "30–45 s/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "30–45 s/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "30–45 s/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "30–45 s/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "30–45 s/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "30–45 s/side",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "30–45 s/side"
+    }
+   ],
+   "conditioning": "Warm-up 10 min easy row / bike / ski. Part A — engine intervals in the threshold HR band, rotating ski → row → bike each interval, 2 min easy between. Part B — rig rounds, 90 s between: 12 cal ski · 15 cal bike · 40 m farmer’s carry (heaviest DBs) · 8 burpees.",
+   "conditioningLog": true,
+   "conditioningByWeek": [
+    "Part A 4 × 6 min · Part B 3 rounds",
+    "Part A 5 × 6 min · Part B 3 rounds",
+    "Part A 4 × 8 min · Part B 4 rounds",
+    "Deload: Part A 3 × 6 min · Part B 2 rounds easy",
+    "Part A 4 × 8 min, a bit more output than W3 · Part B 4 rounds",
+    "Part A 3 × 6 min easy · Part B skip"
+   ]
+  },
+  {
+   "day": "SAT",
+   "title": "Full Body 3 · Power",
+   "subtitle": "Fast and heavy, with low-soreness leg work.",
+   "load": "HARD",
+   "tag": "LIFT · POWER",
+   "tier": "HIGH",
+   "duration": "~85–90 min",
+   "why": "It's 48 h before Monday's hard run, so the leg work causes little soreness on purpose: cleans, deadlift, hip thrust, sled. Warm-up: 8 min + 3×3 box jumps with max intent, stepping down from the box.",
+   "exercises": [
+    {
+     "id": "box",
+     "name": "Box jump",
+     "rest": 60,
+     "effort": "Max intent",
+     "note": "Step down from the box — no landing stress.",
+     "repLabel": "reps",
+     "noLoad": true,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "3",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "3",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "3",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "3",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "3",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "3",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "3"
+    },
+    {
+     "id": "pc",
+     "lift": "pc",
+     "rest": 120,
+     "effort": "RPE 7–8, fast",
+     "note": "Bar speed matters more than load."
+    },
+    {
+     "id": "pp",
+     "lift": "pp",
+     "rest": 120,
+     "effort": "RPE 7–8",
+     "note": "Builds overhead strength beyond your strict press."
+    },
+    {
+     "id": "dl",
+     "lift": "dl",
+     "rest": 180,
+     "effort": "2 RIR",
+     "note": "Control the bar down, but no slow lowering."
+    },
+    {
+     "id": "pb",
+     "lift": "pb",
+     "rest": 90,
+     "effort": "2 RIR",
+     "note": "A1 · Bench practice 3 of 3. 90 s then A2. Skipped in W6.",
+     "name": "A1 Paused bench (1 s)"
+    },
+    {
+     "id": "csr",
+     "name": "A2 Chest-supported row",
+     "rest": 90,
+     "effort": "1–2 RIR",
+     "note": "You're at 100 × 8,8,8. All sets at 10 → +2.5 kg. 90 s then A1.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 4,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "8",
+       "note": ""
+      }
+     ],
+     "sets": 4,
+     "reps": "8"
+    },
+    {
+     "id": "hip",
+     "name": "B1 Barbell hip thrust",
+     "rest": 90,
+     "effort": "1–2 RIR",
+     "note": "Glutes with very little next-day soreness. 90 s then B2.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "8",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "8"
+    },
+    {
+     "id": "dip",
+     "name": "B2 Weighted dips",
+     "rest": 90,
+     "effort": "1–2 RIR",
+     "note": "90 s then B1.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "6–8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "6–8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "6–8",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "6–8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "6–8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "6–8",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "6–8"
+    },
+    {
+     "id": "sled",
+     "name": "Sled push",
+     "rest": 90,
+     "effort": "Hard",
+     "note": "Concentric only: grows quads with almost no soreness.",
+     "repLabel": "m",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 4,
+       "reps": "20 m",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "20 m",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "20 m",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "20 m",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "20 m",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "20 m",
+       "note": ""
+      }
+     ],
+     "sets": 4,
+     "reps": "20 m"
+    }
+   ],
+   "conditioning": "",
+   "conditioningLog": true,
+   "finisher": "DB clean & press EMOM",
+   "finisherNote": "1 × 22.5 kg DB. Every minute: 3 single-arm DB clean & press each arm + 4 burpees. It drills your clean & press pattern, and has no jumping or lunging, so Monday’s legs stay fresh.",
+   "finisherByWeek": [
+    "6 min",
+    "8 min",
+    "8 min, cleaner and faster",
+    "4 min easy",
+    "10 min",
+    "skip"
+   ]
+  },
+  {
+   "day": "SUN",
+   "title": "Rest",
+   "subtitle": "Full rest. You get stronger while you recover.",
+   "load": "REST",
+   "tag": "REST",
+   "tier": "REST",
+   "exercises": [],
+   "conditioning": "",
+   "recovery": [
+    [
+     "Walk",
+     "20–40 min, easy."
+    ],
+    [
+     "Mobility",
+     "15–20 min: hips, T-spine, ankles, wrists."
+    ],
+    [
+     "Sleep",
+     "8–9 h."
+    ],
+    [
+     "Carbs at dinner",
+     "Most of today's carbs in the evening meal, to fuel Monday's run."
+    ],
+    [
+     "Check-in",
+     "Fill in the weekly check-in in Progress."
+    ]
+   ]
+  }
+ ],
+ "runs": {
+  "zone2": [
+   "40 min",
+   "50 min",
+   "55 min"
+  ],
+  "vo2max": [
+   "5 × 1000 m",
+   "4 × 4 min",
+   "5 × 1000 m"
+  ],
+  "intervals": [
+   "—",
+   "—",
+   "—"
+  ]
+ }
+}

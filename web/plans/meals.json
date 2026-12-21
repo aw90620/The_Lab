@@ -1,0 +1,59 @@
+{
+ "trainingTime": "18:00",
+ "meals": [
+  {
+   "id": "breakfast",
+   "name": "Breakfast",
+   "time": "07:00",
+   "protein": 0.18,
+   "carbsTraining": 0.2,
+   "carbsRest": 0.2,
+   "fat": 0.25
+  },
+  {
+   "id": "lunch",
+   "name": "Lunch",
+   "time": "12:30",
+   "protein": 0.2,
+   "carbsTraining": 0.22,
+   "carbsRest": 0.25,
+   "fat": 0.25
+  },
+  {
+   "id": "pre",
+   "name": "Pre-training",
+   "time": "15:30",
+   "protein": 0.1,
+   "carbsTraining": 0.2,
+   "carbsRest": 0.1,
+   "fat": 0.05
+  },
+  {
+   "id": "post",
+   "name": "Straight after: shake + banana",
+   "time": "19:15",
+   "protein": 0.14,
+   "carbsTraining": 0.13,
+   "carbsRest": 0,
+   "fat": 0
+  },
+  {
+   "id": "dinner",
+   "name": "Dinner",
+   "time": "20:00",
+   "protein": 0.2,
+   "carbsTraining": 0.2,
+   "carbsRest": 0.4,
+   "fat": 0.3
+  },
+  {
+   "id": "bed",
+   "name": "Pre-bed",
+   "time": "22:00",
+   "protein": 0.18,
+   "carbsTraining": 0.05,
+   "carbsRest": 0.05,
+   "fat": 0.15
+  }
+ ]
+}
