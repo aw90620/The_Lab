@@ -69,6 +69,9 @@ data class CheckInRow(
 }
 
 @Serializable
+@Entity(tableName = "photo")
+data class Photo(@PrimaryKey(autoGenerate = true) val id: Long = 0, val date: String, val file: String, val note: String = "", val weightKg: String = "")
+
 @Entity(tableName = "time_trial")
 data class TimeTrial(@PrimaryKey val id: String, val cycle: Int, val week1: String = "", val week6: String = "", @ColumnInfo(defaultValue = "athx") val plan: String = "athx")
 
@@ -92,6 +95,11 @@ interface LogDao {
     @Query("SELECT * FROM recovery_tick WHERE plan = :plan AND cycle = :cycle")
     fun recovery(plan: String, cycle: Int): Flow<List<RecoveryTick>>
     @Query("SELECT * FROM recovery_tick") suspend fun allRecoveryOnce(): List<RecoveryTick>
+    @Query("SELECT * FROM photo ORDER BY date, id") fun photos(): Flow<List<Photo>>
+    @Insert suspend fun insert(p: Photo)
+    @Update suspend fun update(p: Photo)
+    @Delete suspend fun delete(p: Photo)
+
     @Upsert suspend fun upsert(t: RecoveryTick)
     @Upsert suspend fun upsertTicks(t: List<RecoveryTick>)
 
@@ -128,8 +136,8 @@ interface LogDao {
 }
 
 @Database(
-    entities = [SetLog::class, SessionLog::class, RecoveryTick::class, Food::class, FoodEntry::class, CheckInRow::class, TimeTrial::class],
-    version = 3, exportSchema = false,
+    entities = [SetLog::class, SessionLog::class, RecoveryTick::class, Food::class, FoodEntry::class, CheckInRow::class, TimeTrial::class, Photo::class],
+    version = 4, exportSchema = false,
 )
 abstract class AppDb : RoomDatabase() {
     abstract fun dao(): LogDao
@@ -144,7 +152,10 @@ abstract class AppDb : RoomDatabase() {
         private val M2_3 = object : androidx.room.migration.Migration(2, 3) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) { db.execSQL("ALTER TABLE set_log ADD COLUMN rir TEXT NOT NULL DEFAULT ''") }
         }
+        private val M3_4 = object : androidx.room.migration.Migration(3, 4) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) { db.execSQL("CREATE TABLE IF NOT EXISTS photo (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, date TEXT NOT NULL, file TEXT NOT NULL, note TEXT NOT NULL, weightKg TEXT NOT NULL)") }
+        }
         fun build(context: Context): AppDb =
-            Room.databaseBuilder(context, AppDb::class.java, "hybridsix.db").addMigrations(M1_2, M2_3).fallbackToDestructiveMigration().build()
+            Room.databaseBuilder(context, AppDb::class.java, "hybridsix.db").addMigrations(M1_2, M2_3, M3_4).fallbackToDestructiveMigration().build()
     }
 }

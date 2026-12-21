@@ -58,6 +58,8 @@ fun RunContent(s: Settings) {
             }
         }
 
+        GarminCard(s)
+
         H2("5 km test", modifier = Modifier.padding(top = 22.dp))
         Card {
             Note("Optional. Run one in Week 1 and again in Week 6 to see the change.")

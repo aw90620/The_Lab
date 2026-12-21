@@ -61,6 +61,9 @@ fun ProgressScreen(s: Settings) {
             }
         }
 
+        HistorySection(s, sessions, allSets)
+        PhotosSection(s, latestRow?.avgWeight?.d())
+
         // Sets per muscle this week, from the exercise guide's muscle tags (first two muscles of each exercise count).
         run {
             val thisWeek = s.today().week.coerceIn(1, 6)

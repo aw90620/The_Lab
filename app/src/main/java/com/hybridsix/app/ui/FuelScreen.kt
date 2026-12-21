@@ -222,7 +222,17 @@ private fun AddFood(foods: List<Food>, date: String, onAdded: () -> Unit) {
     var cName by remember { mutableStateOf("") }; var cServ by remember { mutableStateOf("") }
     var cP by remember { mutableStateOf("") }; var cC by remember { mutableStateOf("") }; var cF by remember { mutableStateOf("") }
 
+    var scanMsg by remember { mutableStateOf("") }
+    val scan = androidx.activity.compose.rememberLauncherForActivityResult(com.journeyapps.barcodescanner.ScanContract()) { res ->
+        val code = res.contents ?: return@rememberLauncherForActivityResult
+        scanMsg = "Looking up $code…"; custom = true
+        app.io { val f = lookupBarcode(code); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+            if (f == null) scanMsg = "Not in Open Food Facts ($code). Type it from the label — it's saved for next time."
+            else { cName = f.name; cServ = "100 g"; cP = f.protein.kg(); cC = f.carbs.kg(); cF = f.fat.kg(); scanMsg = "Per 100 g" + (f.kcal?.let { " · $it kcal" } ?: "") + (f.servingText.takeIf { it.isNotBlank() }?.let { " · pack serving $it" } ?: "") + ". Log servings as 100 g units (1.5 = 150 g)." }
+        } }
+    }
     if (custom) {
+        if (scanMsg.isNotBlank()) { Note(scanMsg, color = P.ink, size = 12); Spacer(Modifier.height(6.dp)) }
         Labeled("Food name") { Field(cName, { cName = it }, mono = false) }
         Spacer(Modifier.height(8.dp)); Labeled("Serving (e.g. 100 g)") { Field(cServ, { cServ = it }, mono = false) }
         Spacer(Modifier.height(8.dp))
@@ -235,9 +245,9 @@ private fun AddFood(foods: List<Food>, date: String, onAdded: () -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Btn("Save food", primary = true, small = true, enabled = cName.isNotBlank() && cP.d() != null && cC.d() != null && cF.d() != null) {
                 app.io { dao.upsertFoods(listOf(Food("c" + System.currentTimeMillis(), cName.trim(), cServ.ifBlank { "1 serving" }, cP.d()!!, cC.d()!!, cF.d()!!))) }
-                custom = false; cName = ""; cServ = ""; cP = ""; cC = ""; cF = ""
+                custom = false; cName = ""; cServ = ""; cP = ""; cC = ""; cF = ""; scanMsg = ""
             }
-            Btn("Back", small = true) { custom = false }
+            Btn("Back", small = true) { custom = false; scanMsg = "" }
         }
         return
     }
@@ -254,7 +264,10 @@ private fun AddFood(foods: List<Food>, date: String, onAdded: () -> Unit) {
             Divider()
         }
         Spacer(Modifier.height(8.dp))
-        Btn("+ New custom food", small = true) { custom = true }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Btn("Scan barcode", primary = true, small = true) { scan.launch(com.journeyapps.barcodescanner.ScanOptions().setDesiredBarcodeFormats(com.journeyapps.barcodescanner.ScanOptions.PRODUCT_CODE_TYPES).setPrompt("Point at the barcode").setBeepEnabled(false).setOrientationLocked(true)) }
+            Btn("+ New custom food", small = true) { custom = true }
+        }
     } else {
         Note(p.name, color = P.ink, size = 15); MonoText("per ${p.serving}: P ${p.protein.kg()} · C ${p.carbs.kg()} · F ${p.fat.kg()}", size = 11)
         Spacer(Modifier.height(8.dp))

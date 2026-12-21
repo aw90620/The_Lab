@@ -250,3 +250,28 @@ class PlanTest {
         assertEquals("18:00", Plan.meals.trainingTime); assertEquals(Meals.DEFAULT, Plan.meals.meals)
     }
 }
+
+class GarminTest {
+    @org.junit.jupiter.api.Test fun tcxAndGpxAndCsv() {
+        val tcx = """<TrainingCenterDatabase><Activities><Activity Sport="Running"><Id>2026-12-21T07:05:00.000Z</Id><Lap><TotalTimeSeconds>1500.0</TotalTimeSeconds><DistanceMeters>5000.0</DistanceMeters><Calories>300</Calories><AverageHeartRateBpm><Value>150</Value></AverageHeartRateBpm></Lap></Activity></Activities></TrainingCenterDatabase>"""
+        val a = Garmin.tcx(tcx).single()
+        org.junit.jupiter.api.Assertions.assertEquals(5.0, a.distanceKm, 1e-9); org.junit.jupiter.api.Assertions.assertEquals(1500, a.seconds); org.junit.jupiter.api.Assertions.assertEquals(150, a.avgHr); org.junit.jupiter.api.Assertions.assertEquals(300, a.paceSecPerKm)
+        val gpx = """<gpx><trk><type>running</type><trkseg><trkpt lat="51.5" lon="-0.1"><time>2026-12-21T07:00:00Z</time><extensions><ns3:hr>140</ns3:hr></extensions></trkpt><trkpt lat="51.509" lon="-0.1"><time>2026-12-21T07:05:00Z</time><extensions><ns3:hr>160</ns3:hr></extensions></trkpt></trkseg></trk></gpx>"""
+        val g = Garmin.gpx(gpx).single()
+        org.junit.jupiter.api.Assertions.assertEquals(1.0, g.distanceKm, 0.01); org.junit.jupiter.api.Assertions.assertEquals(300, g.seconds); org.junit.jupiter.api.Assertions.assertEquals(150, g.avgHr)
+        val csv = "Activity Type,Date,Favorite,Title,Distance,Calories,Time,Avg HR\nRunning,2026-12-21 07:05:00,false,\"London Running\",5.02,310,00:25:10,151\nStrength Training,2026-12-20 18:00:00,false,Gym,0,200,00:50:00,110\n"
+        val c = Garmin.csv(csv); org.junit.jupiter.api.Assertions.assertEquals(2, c.size); org.junit.jupiter.api.Assertions.assertTrue(c[0].isRun); org.junit.jupiter.api.Assertions.assertEquals(1510, c[0].seconds); org.junit.jupiter.api.Assertions.assertEquals("25:10", Garmin.runA(c[0], false)); org.junit.jupiter.api.Assertions.assertEquals("25.2", Garmin.runA(c[0], true))
+    }
+    @org.junit.jupiter.api.Test fun fitSession() {
+        // Hand-built FIT: header, one definition for session (global 18) with timestamp, total_timer_time, total_distance, avg_hr, sport; one data record.
+        val body = java.io.ByteArrayOutputStream()
+        body.write(byteArrayOf(0x40, 0, 0, 18, 0, 5, 253.toByte(), 4, 0x86.toByte(), 7, 4, 0x86.toByte(), 9, 4, 0x86.toByte(), 16, 1, 2, 5, 1, 0))
+        fun le(v: Long) = byteArrayOf((v and 0xFF).toByte(), ((v shr 8) and 0xFF).toByte(), ((v shr 16) and 0xFF).toByte(), ((v shr 24) and 0xFF).toByte())
+        body.write(byteArrayOf(0)); body.write(le(1_000_000)); body.write(le(1500_000)); body.write(le(500_000)); body.write(byteArrayOf(152.toByte(), 1))
+        val data = body.toByteArray()
+        val header = byteArrayOf(12, 0x10, 0, 0) + le(data.size.toLong()) + ".FIT".toByteArray()
+        val a = Garmin.fit(header + data + byteArrayOf(0, 0)).single()
+        org.junit.jupiter.api.Assertions.assertEquals(5.0, a.distanceKm, 1e-9); org.junit.jupiter.api.Assertions.assertEquals(1500, a.seconds); org.junit.jupiter.api.Assertions.assertEquals(152, a.avgHr); org.junit.jupiter.api.Assertions.assertTrue(a.isRun)
+        org.junit.jupiter.api.Assertions.assertEquals(631065600L + 1_000_000 - 1500, a.startUtc)
+    }
+}
