@@ -1,3 +1,6 @@
+## v1.10
+- Set logging redone as one table per exercise in Train and workout mode: SET · PREVIOUS · KG · REPS · ✓, fixed-width boxes, no steppers; 17 sp / 46 dp inputs throughout
+
 ## v1.9
 - Bigger inputs everywhere: 19 sp mono, 50 dp tall; workout sets are two-line blocks (set number and last week on top, full-width kg and reps steppers and a 56 dp tick below); Train rows have labelled columns and a 52 dp tick
 

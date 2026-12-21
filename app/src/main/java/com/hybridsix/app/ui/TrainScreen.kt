@@ -144,35 +144,23 @@ fun TrainScreen(s: Settings) {
                     }
                     if (e.note.isNotEmpty()) Note(e.note)
                     if (hint != null) Box(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(6.dp)).background(P.inset).padding(8.dp)) { Note(hint, color = P.warn) }
-                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Spacer(Modifier.width(22.dp)); if (!e.noLoad) Box(Modifier.weight(1f)) { Label("kg") }; Box(Modifier.weight(1f)) { Label(if (e.isMainLift) "reps" else e.repLabel) }; Spacer(Modifier.width(52.dp))
-                    }
-                    for (i in 0 until r.sets) {
-                        val id = SetLog.id(plan.id, s.cycle, week, day.name, e.id, i)
-                        val log = setMap[id] ?: SetLog(id, s.cycle, week, day.name, e.id, i, plan = plan.id)
-                        if (log.done) done++
-                        val repLabel = if (e.isMainLift) "reps" else e.repLabel
-                        val lt = lastTime(prevSets, e.id, i)
-                        if (lt != null) Row(Modifier.fillMaxWidth().padding(top = 6.dp)) { Spacer(Modifier.width(22.dp)); MonoText("last week $lt", size = 10) }
-                        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Box(Modifier.width(22.dp)) { MonoText("${i + 1}", size = 13, weight = FontWeight.Medium) }
-                            if (!e.noLoad) Field(log.kg, { v -> app.io { dao.upsert(log.copy(kg = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), placeholder = tk?.kg() ?: "kg", decimal = true, center = true, okBorder = log.done)
-                            Field(log.reps, { v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), placeholder = r.targetReps?.toString() ?: r.reps, numeric = r.targetReps != null, center = true, okBorder = log.done)
-                            CheckBtn(log.done, size = 52) {
-                                val nowDone = !log.done
-                                var n = log.copy(done = nowDone, ts = System.currentTimeMillis())
-                                if (nowDone) {
-                                    if (n.kg.isBlank() && tk != null && !e.noLoad) n = n.copy(kg = tk.kg())
-                                    if (n.reps.isBlank() && r.targetReps != null) n = n.copy(reps = r.targetReps.toString())
-                                    if (s.restTimerOn && r.rest > 0) {
-                                        val secs = r.rest
-                                        RestTimer.start(ctx, secs, "${r.name} set ${i + 2}")
-                                    }
-                                }
-                                app.io { dao.upsert(n) }
+                    val rows = (0 until r.sets).map { i -> val id = SetLog.id(plan.id, s.cycle, week, day.name, e.id, i); val log = setMap[id] ?: SetLog(id, s.cycle, week, day.name, e.id, i, plan = plan.id); if (log.done) done++; SetRow(i, log, lastTime(prevSets, e.id, i)) }
+                    SetTable(
+                        rows, showKg = !e.noLoad, kgPlaceholder = tk?.kg() ?: "kg", repsPlaceholder = r.targetReps?.toString() ?: r.reps,
+                        repsLabel = if (e.isMainLift) "reps" else e.repLabel, repsNumeric = r.targetReps != null,
+                        onKg = { log, v -> app.io { dao.upsert(log.copy(kg = v, ts = System.currentTimeMillis())) } },
+                        onReps = { log, v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } },
+                        onTick = { log ->
+                            val nowDone = !log.done
+                            var n = log.copy(done = nowDone, ts = System.currentTimeMillis())
+                            if (nowDone) {
+                                if (n.kg.isBlank() && tk != null && !e.noLoad) n = n.copy(kg = tk.kg())
+                                if (n.reps.isBlank() && r.targetReps != null) n = n.copy(reps = r.targetReps.toString())
+                                if (s.restTimerOn && r.rest > 0) RestTimer.start(ctx, r.rest, "${r.name} set ${log.setIndex + 2}")
                             }
-                        }
-                    }
+                            app.io { dao.upsert(n) }
+                        },
+                    )
                 }
             }
 
