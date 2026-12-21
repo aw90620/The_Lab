@@ -1,3 +1,6 @@
+## v1.9
+- Bigger inputs everywhere: 19 sp mono, 50 dp tall; workout sets are two-line blocks (set number and last week on top, full-width kg and reps steppers and a 56 dp tick below); Train rows have labelled columns and a 52 dp tick
+
 ## v1.8
 - Rest notification is a live countdown on the lock screen with "Set done ✓" (logs the next set at target, starts the next rest) and "Skip rest"
 - Beeps at 3-2-1 and a longer tone at go, in-app (toggle in Setup)

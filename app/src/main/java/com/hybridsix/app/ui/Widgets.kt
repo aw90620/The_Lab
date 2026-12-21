@@ -135,7 +135,7 @@ fun Field(
 ) {
     var text by remember(value) { mutableStateOf(value) }
     val style = TextStyle(
-        fontFamily = if (mono) Mono else Body, fontSize = if (mono) 16.sp else 15.sp, color = P.ink,
+        fontFamily = if (mono) Mono else Body, fontSize = if (mono) 19.sp else 16.sp, color = P.ink,
         fontWeight = if (mono) FontWeight.Medium else FontWeight.Normal, textAlign = if (center) TextAlign.Center else TextAlign.Start,
     )
     BasicTextField(
@@ -145,11 +145,11 @@ fun Field(
         singleLine = singleLine,
         cursorBrush = SolidColor(P.acc),
         keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else if (numeric) KeyboardType.Number else KeyboardType.Text),
-        modifier = modifier.defaultMinSize(minHeight = 44.dp),
+        modifier = modifier.defaultMinSize(minHeight = 50.dp),
         decorationBox = { inner ->
             Box(
-                Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp).clip(RoundedCornerShape(6.dp)).background(P.bg)
-                    .border(1.dp, if (okBorder) P.ok else P.line, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 9.dp),
+                Modifier.fillMaxWidth().defaultMinSize(minHeight = 50.dp).clip(RoundedCornerShape(6.dp)).background(P.bg)
+                    .border(1.dp, if (okBorder) P.ok else P.line, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 11.dp),
                 contentAlignment = if (center) Alignment.Center else Alignment.CenterStart,
             ) {
                 if (text.isEmpty()) Text(placeholder, style = style.copy(color = P.mute.copy(alpha = 0.6f)))
@@ -186,8 +186,8 @@ fun Stepper(value: String, placeholder: String, step: Double, onChange: (String)
     fun cur(): Double = value.d() ?: placeholder.d() ?: 0.0
     fun fmt(x: Double) = if (decimal) x.kg() else x.toInt().toString()
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Box(Modifier.size(40.dp).clip(RoundedCornerShape(6.dp)).background(P.inset).clickable { onChange(fmt((cur() - step).coerceAtLeast(0.0))) }, contentAlignment = Alignment.Center) { Text("−", fontFamily = Mono, fontSize = 18.sp, color = P.ink) }
-        Field(value, onChange, Modifier.weight(1f), placeholder = placeholder, decimal = decimal, numeric = !decimal, center = true, okBorder = ok)
-        Box(Modifier.size(40.dp).clip(RoundedCornerShape(6.dp)).background(P.inset).clickable { onChange(fmt(cur() + step)) }, contentAlignment = Alignment.Center) { Text("+", fontFamily = Mono, fontSize = 18.sp, color = P.ink) }
+        Box(Modifier.size(width = 40.dp, height = 50.dp).clip(RoundedCornerShape(6.dp)).background(P.inset).clickable { onChange(fmt((cur() - step).coerceAtLeast(0.0))) }, contentAlignment = Alignment.Center) { Text("−", fontFamily = Mono, fontSize = 22.sp, color = P.ink) }
+        Field(value, onChange, Modifier.weight(1f).defaultMinSize(minWidth = 64.dp), placeholder = placeholder, decimal = decimal, numeric = !decimal, center = true, okBorder = ok)
+        Box(Modifier.size(width = 40.dp, height = 50.dp).clip(RoundedCornerShape(6.dp)).background(P.inset).clickable { onChange(fmt(cur() + step)) }, contentAlignment = Alignment.Center) { Text("+", fontFamily = Mono, fontSize = 22.sp, color = P.ink) }
     }
 }

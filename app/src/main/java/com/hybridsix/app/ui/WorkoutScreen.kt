@@ -109,8 +109,6 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                 if (r.effort.isNotBlank()) { Spacer(Modifier.height(6.dp)); MonoText("Effort: ${r.effort}", color = P.ink, size = 12) }
                 if (e.note.isNotEmpty()) { Spacer(Modifier.height(6.dp)); Note(e.note, size = 13) }
                 if (r.skipped) { Spacer(Modifier.height(12.dp)); Note("Skipped this week. Move on.", color = P.warn, size = 14) }
-                val lastAll = (0 until r.sets).mapNotNull { lastTime(prevSets, e.id, it) }
-                if (lastAll.isNotEmpty()) { Spacer(Modifier.height(6.dp)); MonoText("Last week: " + lastAll.joinToString(" · "), size = 11) }
                 if (prs.contains(e.id)) { Spacer(Modifier.height(6.dp)); Pill("NEW PR · BEST ESTIMATED 1RM", P.ok) }
 
                 // Warm-up ramp
@@ -148,12 +146,20 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                     val id = SetLog.id(plan.id, s.cycle, week, day.name, e.id, i2)
                     val log = setMap[id] ?: SetLog(id, s.cycle, week, day.name, e.id, i2, plan = plan.id)
                     val step = e.lift?.let { plan.lift(it).step } ?: 2.5
-                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        MonoText("${i2 + 1}", size = 12)
-                        if (!e.noLoad) Stepper(log.kg, tk?.kg() ?: "kg", step, { v -> app.io { dao.upsert(log.copy(kg = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1.3f), ok = log.done)
-                        if (r.targetReps != null || e.noLoad) Stepper(log.reps, r.targetReps?.toString() ?: "", 1.0, { v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), decimal = false, ok = log.done)
-                        else Field(log.reps, { v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } }, Modifier.weight(0.8f), placeholder = r.reps, center = true, okBorder = log.done)
-                        CheckBtn(log.done, size = 52) {
+                    val lt = lastTime(prevSets, e.id, i2)
+                    Column(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(8.dp)).background(if (log.done) P.ok.copy(alpha = 0.12f) else P.inset.copy(alpha = 0.5f)).padding(8.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            MonoText("SET ${i2 + 1} OF ${r.sets}", color = P.ink, size = 11)
+                            MonoText(lt?.let { "last week $it" } ?: "", size = 11)
+                        }
+                        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (!e.noLoad) Column(Modifier.weight(1.15f)) { Label("kg"); Stepper(log.kg, tk?.kg() ?: "kg", step, { v -> app.io { dao.upsert(log.copy(kg = v, ts = System.currentTimeMillis())) } }, ok = log.done) }
+                        Column(Modifier.weight(1f)) {
+                            Label(if (e.isMainLift) "reps" else e.repLabel)
+                            if (r.targetReps != null || e.noLoad) Stepper(log.reps, r.targetReps?.toString() ?: "", 1.0, { v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } }, decimal = false, ok = log.done)
+                            else Field(log.reps, { v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } }, placeholder = r.reps, center = true, okBorder = log.done)
+                        }
+                        Column { Label(" "); CheckBtn(log.done, size = 56) {
                             buzz(ctx, 30)
                             val nowDone = !log.done
                             var n = log.copy(done = nowDone, ts = System.currentTimeMillis())
@@ -167,6 +173,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                                 if (s.restTimerOn && r.rest > 0) RestTimer.start(ctx, r.rest, next, spec)
                             }
                             app.io { dao.upsert(n) }
+                        } }
                         }
                     }
                 }
