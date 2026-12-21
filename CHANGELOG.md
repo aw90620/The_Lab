@@ -1,3 +1,10 @@
+## v1.15
+- Progress photos: upload or take, dated and tagged with the latest check-in weight, compare any two side by side, notes, delete
+- History calendar: month grid (green done, amber partly logged, blue dot = run); tap a day for what was logged
+- Garmin: import FIT / TCX / GPX / Activities CSV — each run lands on its date's session (time, km, avg HR); export the week's planned runs as a calendar (.ics) with the targets
+- Food barcode scan (camera) with Open Food Facts lookup → custom food per 100 g; manual code entry fallback
+- Both platforms
+
 ## v1.14
 - Exercise guide: tap any exercise name (or HOW in the workout) for a start→finish diagram, muscles, set-up, three cues, the common mistake, a demo-video search
 - Swap an accessory for an alternative when the kit is busy (main lifts stay); your own note per exercise shows every time

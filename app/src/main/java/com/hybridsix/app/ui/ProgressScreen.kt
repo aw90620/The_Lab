@@ -50,17 +50,6 @@ fun ProgressScreen(s: Settings) {
     var openLift by remember { mutableStateOf<String?>(null) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
-        H2("Sessions done")
-        Card {
-            (1..6).forEach { w ->
-                val done = Weekday.values().take(6).map { d -> sessions.any { it.week == w && it.day == d.name && it.done } }
-                Row(Modifier.fillMaxWidth().padding(top = if (w > 1) 10.dp else 0.dp), horizontalArrangement = Arrangement.SpaceBetween) { MonoText("W$w", size = 12); MonoText("${done.count { it }}/6", size = 12) }
-                Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    done.forEach { on -> Box(Modifier.weight(1f).height(26.dp).clip(RoundedCornerShape(5.dp)).background(if (on) P.ok else P.inset)) }
-                }
-            }
-        }
-
         HistorySection(s, sessions, allSets)
         PhotosSection(s, latestRow?.avgWeight?.d())
 

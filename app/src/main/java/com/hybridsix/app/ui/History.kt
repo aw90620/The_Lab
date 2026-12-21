@@ -122,7 +122,7 @@ fun HistorySection(s: Settings, sessions: List<SessionLog>, allSets: List<SetLog
     var month by remember { mutableStateOf(YearMonth.now()) }
     var open by remember { mutableStateOf<LocalDate?>(null) }
     fun info(d: LocalDate): Triple<Int, Weekday, DayDef>? { val t = s.today(d); return if (t.started && !t.complete) Triple(t.week, t.day, plan.day(t.day)) else null }
-    H2("History", modifier = Modifier.padding(top = 22.dp))
+    H2("History")
     Card {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Btn("‹", small = true) { month = month.minusMonths(1) }
