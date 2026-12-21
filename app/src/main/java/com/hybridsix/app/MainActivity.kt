@@ -53,7 +53,7 @@ fun Root() {
     if (!s.onboarded) {
         val planId = chosen
         if (planId == null) Welcome { chosen = it.id }
-        else Onboarding(s.copy(planId = planId, tierOverride = null)) { done -> app.save { done.copy(onboarded = true) } }
+        else Onboarding(s.copy(planId = planId, tierOverride = null)) { done -> app.save { done.copy(onboarded = true, avatarFile = it.avatarFile) } }
         return
     }
     Shell(s)
@@ -90,9 +90,11 @@ fun Shell(s: Settings) {
                 }
             }
             Spacer(Modifier.weight(1f))
-            Text("THE WOLF", fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, letterSpacing = 1.sp, color = P.mute)
-            Spacer(Modifier.width(8.dp))
-            Image(painterResource(R.drawable.wolf), contentDescription = null, modifier = Modifier.size(32.dp).clip(CircleShape))
+            Row(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).clickable { tab = Tab.SETUP }.padding(start = 10.dp, top = 2.dp, bottom = 2.dp, end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(s.profileName.uppercase().ifBlank { "PROFILE" }, fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, letterSpacing = 1.sp, color = P.mute)
+                Spacer(Modifier.width(8.dp))
+                Avatar(s, 32)
+            }
         }
         Box(Modifier.weight(1f)) {
             when (tab) {

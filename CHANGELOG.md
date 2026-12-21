@@ -1,3 +1,6 @@
+## v1.11
+- Profiles: your name and photo top-right (tap to open Setup); set in onboarding, edit in Setup → Profile. The wolf remains the app icon and the default avatar
+
 ## web 1.0
 - The Wolf as an installable web app for iPhone (web/): same plans, engine (JS port with the same 37 worked-example checks), Today/Train/workout mode/Fuel/Progress/Setup, rest timer with beeps and auto-advance, plate calculator, Excel export, backup/restore compatible with the Android app and the HTML log; dark/light; deployed by GitHub Pages
 

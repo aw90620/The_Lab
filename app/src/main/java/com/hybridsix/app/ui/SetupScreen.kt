@@ -23,7 +23,10 @@ fun SetupScreen(s: Settings) {
     fun save(f: (Settings) -> Settings) = app.save(f)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
-        H2("Plan")
+        H2("Profile")
+        Card { ProfileEditor(s, s.profileName) { v -> save { it.copy(profileName = v) } } }
+
+        H2("Plan", modifier = Modifier.padding(top = 22.dp))
         Card {
             Note("Each plan keeps its own logs. Switching changes the sessions, the day types and so the macros; your settings and lifts carry over.", size = 12)
             Spacer(Modifier.height(8.dp))

@@ -39,6 +39,9 @@ data class ModeSetting(
 data class Settings(
     val onboarded: Boolean = false,
     val planId: String = "athx",
+    /** Profile shown top-right. Avatar is a file name in the app's files dir, or "" for the wolf. */
+    val profileName: String = "The Wolf",
+    val avatarFile: String = "",
     /** "dark" (wolf), "light", or "system". */
     val theme: String = "dark",
     val bodyweight: Double = 95.0,

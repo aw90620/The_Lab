@@ -53,7 +53,7 @@ object Backup {
         dao.upsertSets(b.sets); dao.upsertSessions(b.sessions); dao.upsertTicks(b.recovery)
         if (b.foods.isNotEmpty()) dao.upsertFoods(b.foods)
         dao.insertEntries(b.entries.map { it.copy(id = 0) }); dao.upsertCheckIns(b.checkIns); dao.upsertTimeTrials(b.timeTrials)
-        store.replace(b.settings.copy(onboarded = true))
+        store.replace(b.settings.copy(onboarded = true, avatarFile = if (b.settings.avatarFile.isNotBlank() && java.io.File(com.hybridsix.app.App.instance.filesDir, b.settings.avatarFile).exists()) b.settings.avatarFile else ""))
         return Result.Ok("Backup restored: ${b.sets.size} sets, ${b.entries.size} food entries, ${b.checkIns.size} check-ins.")
     }
 

@@ -21,6 +21,9 @@ fun Onboarding(initial: Settings, onDone: (Settings) -> Unit) {
         Spacer(Modifier.height(6.dp))
         Note("Two minutes of setup. Every target in the app comes from these numbers, and you can change any of them later.", size = 14)
 
+        H2("Profile", modifier = Modifier.padding(top = 22.dp))
+        Card { ProfileEditor(s, s.profileName) { s = s.copy(profileName = it) } }
+
         H2("You", modifier = Modifier.padding(top = 22.dp))
         Card {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
