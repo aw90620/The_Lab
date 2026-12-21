@@ -121,8 +121,14 @@ fun ProgressScreen(s: Settings) {
 
         H2("Weekly check-in", modifier = Modifier.padding(top = 22.dp))
         Note("Fill in every Sunday: the week's average morning weight (3–4 weigh-ins), sleep, energy and soreness. Average protein fills in from the food log.")
+        val todayWeek = s.today().week
+        var openWeeks by remember { mutableStateOf(setOf(todayWeek)) }
         (1..6).forEach { w ->
             val row = checkIns.firstOrNull { it.week == w } ?: CheckInRow(CheckInRow.id(plan.id, s.cycle, w), s.cycle, w, plan = plan.id)
+            if (w !in openWeeks) {
+                Card { Row(Modifier.fillMaxWidth().clickable { openWeeks = openWeeks + w }, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { H3("W$w", size = 18); MonoText(if (row.avgWeight.isNotBlank()) "${row.avgWeight} kg · sleep ${row.avgSleep.ifBlank { "–" }} h · energy ${row.energy.ifBlank { "–" }} · soreness ${row.soreness.ifBlank { "–" }}" else "not filled in · tap", size = 11) } }
+                return@forEach
+            }
             val n = Weekday.values().take(6).count { d -> sessions.any { it.week == w && it.day == d.name && it.done } }
             val ws = s.start.plusDays(((w - 1) * 7).toLong()); val we = ws.plusDays(6)
             val days = weekEntries.filter { it.date >= ws.toString() && it.date <= we.toString() }.groupBy { it.date }

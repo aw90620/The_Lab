@@ -44,6 +44,7 @@ fun TrainScreen(s: Settings) {
     val liftConfigs = s.liftConfigs
     var plateKg by remember { mutableStateOf<Double?>(null) }
     plateKg?.let { PlateSheet(it) { plateKg = null } }
+    var expanded by remember { mutableStateOf(setOf<String>()) }
 
     fun saveSession(f: (SessionLog) -> SessionLog) = app.io { dao.upsert(f(session)) }
 
@@ -127,6 +128,12 @@ fun TrainScreen(s: Settings) {
                     miss?.let { "W${week - 1}: missed reps at ${it.kg?.kg() ?: "?"} kg. Repeat that load this week." }
                 } else null
 
+                val exDone = (0 until r.sets).count { setMap[SetLog.id(plan.id, s.cycle, week, day.name, e.id, it)]?.done == true }
+                if (exDone >= r.sets && e.id !in expanded) {
+                    done += exDone
+                    Card(accent = P.ok) { Row(Modifier.fillMaxWidth().clickable { expanded = expanded + e.id }, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Column { H3(r.name, size = 18); MonoText("${r.sets} sets done · " + (0 until r.sets).mapNotNull { setMap[SetLog.id(plan.id, s.cycle, week, day.name, e.id, it)] }.joinToString(" · ") { (if (it.kg.isNotBlank()) "${it.kg}×" else "") + it.reps }, size = 11) }; MonoText("TAP TO EDIT", size = 10) } }
+                    return@forEach
+                }
                 Card(accent = if (e.isMainLift) P.acc else null) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f)) { H3(r.name); MonoText("${r.sets}×${r.reps}" + (if (r.rest > 0) " · rest ${Running.formatTime(r.rest)}" else "") + (if (r.effort.isNotBlank()) " · ${r.effort}" else ""), size = 13) }

@@ -106,14 +106,14 @@ fun Btn(text: String, primary: Boolean = false, on: Boolean = false, small: Bool
 }
 
 @Composable
-fun CheckBtn(done: Boolean, onClick: () -> Unit) {
+fun CheckBtn(done: Boolean, size: Int = 44, onClick: () -> Unit) {
     Box(
-        Modifier.size(44.dp).clip(RoundedCornerShape(8.dp))
+        Modifier.size(size.dp).clip(RoundedCornerShape(8.dp))
             .background(if (done) P.ok else P.bg)
             .border(1.5.dp, if (done) P.ok else P.line, RoundedCornerShape(8.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Icon(Icons.Default.Check, contentDescription = if (done) "Done" else "Mark done", tint = if (done) Color.White else P.mute, modifier = Modifier.size(22.dp)) }
+    ) { Icon(Icons.Default.Check, contentDescription = if (done) "Done" else "Mark done", tint = if (done) Color.White else P.mute, modifier = Modifier.size((size / 2).dp)) }
 }
 
 /**
@@ -178,3 +178,16 @@ fun Divider() = Box(Modifier.fillMaxWidth().height(1.dp).background(P.line))
 fun Double.kg(): String = if (this % 1.0 == 0.0) "%.0f".format(this) else "%.2f".format(this).trimEnd('0').trimEnd('.')
 fun String.d(): Double? = trim().replace(',', '.').toDoubleOrNull()
 fun String.i(): Int? = trim().toIntOrNull()
+
+
+/** A number with − / + buttons either side, for one-thumb adjustments mid-set. */
+@Composable
+fun Stepper(value: String, placeholder: String, step: Double, onChange: (String) -> Unit, modifier: Modifier = Modifier, decimal: Boolean = true, ok: Boolean = false) {
+    fun cur(): Double = value.d() ?: placeholder.d() ?: 0.0
+    fun fmt(x: Double) = if (decimal) x.kg() else x.toInt().toString()
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(6.dp)).background(P.inset).clickable { onChange(fmt((cur() - step).coerceAtLeast(0.0))) }, contentAlignment = Alignment.Center) { Text("−", fontFamily = Mono, fontSize = 18.sp, color = P.ink) }
+        Field(value, onChange, Modifier.weight(1f), placeholder = placeholder, decimal = decimal, numeric = !decimal, center = true, okBorder = ok)
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(6.dp)).background(P.inset).clickable { onChange(fmt(cur() + step)) }, contentAlignment = Alignment.Center) { Text("+", fontFamily = Mono, fontSize = 18.sp, color = P.ink) }
+    }
+}

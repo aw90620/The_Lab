@@ -1,3 +1,11 @@
+## v1.7 — less time on the phone
+- Workout: screen stays on; − / + steppers on kg (lift step) and reps; 52 dp tick with a haptic; "All N sets as planned" one-tap per exercise; auto-advance to the next exercise when rest ends; finishing lifting marks the session done; workout survives rotation and backgrounding
+- Train: finished exercises collapse to one line (tap to edit)
+- Today: run logged inline (min or reps, km, HR), no tab switch
+- Fuel: "Log as planned" on each meal
+- Progress: only the current week's check-in is open; others collapse to a summary line
+- Setup: toggles for auto-advance and keep-screen-on
+
 ## v1.6
 - Appearance setting: Dark (wolf), Light (warm bone with amber), or System
 

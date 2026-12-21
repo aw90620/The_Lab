@@ -63,6 +63,8 @@ data class Settings(
     val restMainSec: Int = 120,
     val restAccessorySec: Int = 60,
     val restTimerOn: Boolean = true,
+    val autoAdvance: Boolean = true,
+    val keepScreenOn: Boolean = true,
     val remindCheckIn: Boolean = false,
     val remindSupplements: Boolean = false,
 ) {

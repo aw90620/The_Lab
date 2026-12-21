@@ -137,6 +137,10 @@ fun FuelScreen(s: Settings) {
                     Column(horizontalAlignment = Alignment.End) {
                         MonoText("P ${m.macros.protein} · C ${m.macros.carbs} · F ${m.macros.fat}", color = P.ink, size = 12)
                         MonoText("${m.macros.kcal} kcal", size = 11)
+                        val logged = entries.any { it.foodId == "meal:" + m.id }
+                        Spacer(Modifier.height(4.dp))
+                        if (logged) MonoText("LOGGED ✓", color = P.ok, size = 10)
+                        else Btn("Log as planned", small = true) { app.io { dao.insert(FoodEntry(date = dateStr, foodId = "meal:" + m.id, name = m.name + " (as planned)", servings = 1.0, protein = m.macros.protein.toDouble(), carbs = m.macros.carbs.toDouble(), fat = m.macros.fat.toDouble(), ts = System.currentTimeMillis())) } }
                     }
                 }
             }

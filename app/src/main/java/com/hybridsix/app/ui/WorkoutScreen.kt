@@ -59,6 +59,20 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     val endAt by RestTimer.endAt.collectAsStateWithLifecycle()
     val restLabel by RestTimer.label.collectAsStateWithLifecycle()
     plateKg?.let { PlateSheet(it) { plateKg = null } }
+    // Keep the screen on while the workout is open.
+    val view = androidx.compose.ui.platform.LocalView.current
+    DisposableEffect(s.keepScreenOn) { view.keepScreenOn = s.keepScreenOn; onDispose { view.keepScreenOn = false } }
+    // Auto-advance: when every set in the current group is done and the rest timer ends, move on.
+    val groupDone = groups.getOrNull(gi)?.all { i -> resolved[i].skipped || doneCount(i) >= resolved[i].sets } == true
+    LaunchedEffect(groupDone, endAt) {
+        if (s.autoAdvance && groupDone && !finished && def.exercises.isNotEmpty()) {
+            val end = endAt
+            if (end != null) delay((end - System.currentTimeMillis()).coerceAtLeast(0)) else delay(1200)
+            if (gi < groups.size - 1) gi++ else finished = true
+        }
+    }
+    // Finishing lifting marks the session done; one tap less.
+    LaunchedEffect(finished) { if (finished && !session.done) app.io { dao.upsert(session.copy(done = true)) } }
 
     Column(Modifier.fillMaxSize().background(P.bg).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -119,16 +133,28 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                     }
                 }
 
+                // One tap when the whole exercise went to plan.
+                if (!r.skipped && doneCount(i) < r.sets) {
+                    Spacer(Modifier.height(8.dp))
+                    Btn("All ${r.sets} sets as planned", small = true) {
+                        val now = System.currentTimeMillis()
+                        val rows = (0 until r.sets).map { k -> val id = SetLog.id(plan.id, s.cycle, week, day.name, e.id, k); val log = setMap[id] ?: SetLog(id, s.cycle, week, day.name, e.id, k, plan = plan.id); log.copy(done = true, kg = if (log.kg.isBlank() && tk != null && !e.noLoad) tk.kg() else log.kg, reps = if (log.reps.isBlank() && r.targetReps != null) r.targetReps.toString() else log.reps, ts = now) }
+                        app.io { dao.upsertSets(rows) }; buzz(ctx, 60)
+                        if (s.restTimerOn && r.rest > 0 && !(isSuperset && gpos < idxs.size - 1)) RestTimer.start(ctx, r.rest, if (gi < groups.size - 1) "next exercise" else "finish")
+                    }
+                }
                 Spacer(Modifier.height(6.dp))
                 for (i2 in 0 until (if (r.skipped) 0 else r.sets)) {
                     val id = SetLog.id(plan.id, s.cycle, week, day.name, e.id, i2)
                     val log = setMap[id] ?: SetLog(id, s.cycle, week, day.name, e.id, i2, plan = plan.id)
+                    val step = e.lift?.let { plan.lift(it).step } ?: 2.5
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         MonoText("${i2 + 1}", size = 12)
-                        if (!e.noLoad) { Field(log.kg, { v -> app.io { dao.upsert(log.copy(kg = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), placeholder = tk?.kg() ?: "kg", decimal = true, center = true, okBorder = log.done); MonoText("kg", size = 11, weight = FontWeight.Normal) }
-                        Field(log.reps, { v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), placeholder = r.targetReps?.toString() ?: "", numeric = true, center = true, okBorder = log.done)
-                        MonoText(if (e.isMainLift) "reps" else e.repLabel, size = 11, weight = FontWeight.Normal)
-                        CheckBtn(log.done) {
+                        if (!e.noLoad) Stepper(log.kg, tk?.kg() ?: "kg", step, { v -> app.io { dao.upsert(log.copy(kg = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1.3f), ok = log.done)
+                        if (r.targetReps != null || e.noLoad) Stepper(log.reps, r.targetReps?.toString() ?: "", 1.0, { v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), decimal = false, ok = log.done)
+                        else Field(log.reps, { v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } }, Modifier.weight(0.8f), placeholder = r.reps, center = true, okBorder = log.done)
+                        CheckBtn(log.done, size = 52) {
+                            buzz(ctx, 30)
                             val nowDone = !log.done
                             var n = log.copy(done = nowDone, ts = System.currentTimeMillis())
                             if (nowDone) {

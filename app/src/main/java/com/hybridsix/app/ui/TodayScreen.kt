@@ -140,8 +140,13 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
                 ri.stats.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { pair.forEach { (v, l) -> Stat(v, l, Modifier.weight(1f), P.run) } } }
                 if (ri.warmup.isNotBlank()) { Spacer(Modifier.height(6.dp)); Note(ri.warmup, size = 12) }
                 Spacer(Modifier.height(8.dp))
-                if (session != null && (session.runA.isNotBlank() || session.runDistance.isNotBlank())) Note("Logged: ${listOf(session.runA, session.runDistance.takeIf { it.isNotBlank() }?.let { "$it km" } ?: "", session.runHr.takeIf { it.isNotBlank() }?.let { "HR $it" } ?: "").filter { it.isNotBlank() }.joinToString(" · ")}", color = P.ok, size = 13)
-                Spacer(Modifier.height(4.dp)); Btn("Log run", small = true) { onOpen(Tab.TRAIN) }
+                val sess = session ?: SessionLog(SessionLog.id(plan.id, s.cycle, week, day.name), s.cycle, week, day.name, plan = plan.id)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Labeled(if (def.run == "ZONE2" || def.run == "EASY") "Min" else "Reps / times", Modifier.weight(1.2f)) { Field(sess.runA, { v -> app.io { dao.upsert(sess.copy(runA = v)) } }, placeholder = if (def.run == "ZONE2" || def.run == "EASY") "min" else "e.g. 4:10 ×5", decimal = def.run == "ZONE2" || def.run == "EASY") }
+                    Labeled("km", Modifier.weight(0.8f)) { Field(sess.runDistance, { v -> app.io { dao.upsert(sess.copy(runDistance = v)) } }, decimal = true, center = true) }
+                    Labeled("Avg HR", Modifier.weight(0.8f)) { Field(sess.runHr, { v -> app.io { dao.upsert(sess.copy(runHr = v)) } }, numeric = true, center = true) }
+                }
+                if (sess.runA.isNotBlank() || sess.runDistance.isNotBlank()) { Spacer(Modifier.height(6.dp)); MonoText("Logged ✓", color = P.ok, size = 11) }
             }
         }
         Spacer(Modifier.height(16.dp))

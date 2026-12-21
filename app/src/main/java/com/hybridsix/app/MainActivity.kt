@@ -62,12 +62,13 @@ fun Root() {
 @Composable
 fun Shell(s: Settings) {
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
-    var workout by remember { mutableStateOf<Pair<Int, Weekday>?>(null) }
+    var workoutKey by rememberSaveable { mutableStateOf("") }
+    val workout: Pair<Int, Weekday>? = workoutKey.split("|").takeIf { it.size == 2 }?.let { it[0].toIntOrNull()?.let { w -> runCatching { Weekday.valueOf(it[1]) }.getOrNull()?.let { d -> w to d } } }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     LaunchedEffect(Unit) { if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS) }
 
     val w = workout
-    if (w != null) { WorkoutScreen(s, w.first, w.second) { workout = null }; return }
+    if (w != null) { WorkoutScreen(s, w.first, w.second) { workoutKey = "" }; return }
 
     var menu by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(P.bg).statusBarsPadding()) {
@@ -95,7 +96,7 @@ fun Shell(s: Settings) {
         }
         Box(Modifier.weight(1f)) {
             when (tab) {
-                Tab.TODAY -> TodayScreen(s, onOpen = { tab = it }, onStartWorkout = { wk, d -> workout = wk to d })
+                Tab.TODAY -> TodayScreen(s, onOpen = { tab = it }, onStartWorkout = { wk, d -> workoutKey = "$wk|${d.name}" })
                 Tab.TRAIN -> TrainScreen(s)
                 Tab.FUEL -> FuelScreen(s)
                 Tab.PROG -> ProgressScreen(s)

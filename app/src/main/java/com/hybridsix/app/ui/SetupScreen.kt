@@ -133,6 +133,8 @@ fun SetupScreen(s: Settings) {
             }
             Spacer(Modifier.height(10.dp))
             Toggle("Rest timer after each ticked set", s.restTimerOn) { save { it.copy(restTimerOn = !it.restTimerOn) } }
+            Toggle("Auto-advance to the next exercise when rest ends", s.autoAdvance) { save { it.copy(autoAdvance = !it.autoAdvance) } }
+            Toggle("Keep the screen on during a workout", s.keepScreenOn) { save { it.copy(keepScreenOn = !it.keepScreenOn) } }
             Toggle("Sunday check-in reminder", s.remindCheckIn) { save { it.copy(remindCheckIn = !it.remindCheckIn) } }
             Toggle("Supplement reminders (creatine daily, caffeine Tue/Thu)", s.remindSupplements) { save { it.copy(remindSupplements = !it.remindSupplements) } }
             Note("Check-in reminder: Sunday 18:00, plus a backup nudge at 20:00. Supplements: creatine 09:00 daily, caffeine 17:00 Tue/Thu.", size = 12)
