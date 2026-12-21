@@ -11,6 +11,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -57,7 +66,30 @@ fun Shell(s: Settings) {
     val w = workout
     if (w != null) { WorkoutScreen(s, w.first, w.second) { workout = null }; return }
 
+    var menu by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(P.bg).statusBarsPadding()) {
+        // Top bar: menu top-left with a dropdown of the sections, wolf mark, current section
+        Row(Modifier.fillMaxWidth().background(P.card).padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box {
+                Row(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).clickable { menu = true }.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Menu, contentDescription = "Menu", tint = P.ink)
+                    Spacer(Modifier.width(8.dp))
+                    Text(tab.label.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 18.sp, letterSpacing = 1.sp, color = P.ink)
+                }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    Tab.values().forEach { t ->
+                        DropdownMenuItem(
+                            text = { Text(t.label.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 18.sp, letterSpacing = 1.sp, color = if (t == tab) P.acc else P.ink) },
+                            onClick = { tab = t; menu = false },
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            Text("THE WOLF", fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, letterSpacing = 1.sp, color = P.mute)
+            Spacer(Modifier.width(8.dp))
+            Image(painterResource(R.drawable.wolf), contentDescription = null, modifier = Modifier.size(32.dp).clip(CircleShape))
+        }
         Box(Modifier.weight(1f)) {
             when (tab) {
                 Tab.TODAY -> TodayScreen(s, onOpen = { tab = it }, onStartWorkout = { wk, d -> workout = wk to d })
@@ -68,14 +100,6 @@ fun Shell(s: Settings) {
             }
         }
         RestBar()
-        Row(Modifier.fillMaxWidth().background(P.card).navigationBarsPadding()) {
-            Tab.values().forEach { t ->
-                val on = t == tab
-                Column(Modifier.weight(1f).clickable { tab = t }, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.fillMaxWidth().height(3.dp).background(if (on) P.acc else androidx.compose.ui.graphics.Color.Transparent))
-                    Text(t.label.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = 1.sp, color = if (on) P.ink else P.mute, modifier = Modifier.padding(top = 12.dp, bottom = 12.dp))
-                }
-            }
-        }
+        Spacer(Modifier.navigationBarsPadding())
     }
 }

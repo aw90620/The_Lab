@@ -1,6 +1,7 @@
 package com.hybridsix.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -41,6 +42,8 @@ fun TrainScreen(s: Settings) {
     val session = sessions.firstOrNull { it.week == week && it.day == day.name } ?: SessionLog(SessionLog.id(plan.id, s.cycle, week, day.name), s.cycle, week, day.name, plan = plan.id)
     val setMap = sets.associateBy { it.id }
     val liftConfigs = s.liftConfigs
+    var plateKg by remember { mutableStateOf<Double?>(null) }
+    plateKg?.let { PlateSheet(it) { plateKg = null } }
 
     fun saveSession(f: (SessionLog) -> SessionLog) = app.io { dao.upsert(f(session)) }
 
@@ -48,7 +51,7 @@ fun TrainScreen(s: Settings) {
         // Sticky top: brand, week chips, day chips
         Column(Modifier.fillMaxWidth().background(P.bg).padding(horizontal = 16.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                Column { Row { H1("The "); H1("Wolf", color = P.acc) }; MonoText(plan.name, size = 11) }
+                Column { H1("Train", size = 30); MonoText(plan.name, size = 11) }
                 MonoText(
                     when {
                         !today.started -> "Starts " + s.start.format(DateTimeFormatter.ofPattern("EEE d MMM"))
@@ -127,9 +130,9 @@ fun TrainScreen(s: Settings) {
                 Card(accent = if (e.isMainLift) P.acc else null) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f)) { H3(r.name); MonoText("${r.sets}×${r.reps}" + (if (r.rest > 0) " · rest ${Running.formatTime(r.rest)}" else "") + (if (r.effort.isNotBlank()) " · ${r.effort}" else ""), size = 13) }
-                        if (tk != null) Column(horizontalAlignment = Alignment.End) {
+                        if (tk != null) Column(horizontalAlignment = Alignment.End, modifier = Modifier.clickable { if (!isPu && e.lift != "chin") plateKg = tk }) {
                             androidx.compose.material3.Text((if (isPu) "+" else "") + tk.kg(), fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, color = P.acc, lineHeight = 40.sp)
-                            MonoText(r.pctLabel ?: "KG TARGET", size = 11)
+                            MonoText(r.pctLabel ?: if (!isPu && e.lift != "chin") "KG · TAP FOR PLATES" else "KG ADDED", size = 11)
                         }
                     }
                     if (e.note.isNotEmpty()) Note(e.note)
@@ -139,6 +142,8 @@ fun TrainScreen(s: Settings) {
                         val log = setMap[id] ?: SetLog(id, s.cycle, week, day.name, e.id, i, plan = plan.id)
                         if (log.done) done++
                         val repLabel = if (e.isMainLift) "reps" else e.repLabel
+                        val lt = lastTime(prevSets, e.id, i)
+                        if (lt != null) Row(Modifier.fillMaxWidth().padding(top = 6.dp)) { Spacer(Modifier.width(22.dp)); MonoText("last week $lt", size = 10) }
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             MonoText("${i + 1}", size = 12, weight = FontWeight.Medium)
                             if (!e.noLoad) {
@@ -252,6 +257,7 @@ fun RestBar() {
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(end) { while (true) { now = System.currentTimeMillis(); delay(250) } }
     val left = ((end - now) / 1000).coerceAtLeast(0)
+    LaunchedEffect(left == 0L) { if (left == 0L) buzz(ctx) }
     Row(
         Modifier.fillMaxWidth().background(P.ink).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,

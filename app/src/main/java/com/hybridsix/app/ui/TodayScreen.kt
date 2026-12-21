@@ -48,11 +48,20 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
-            Column { Row { H1("The "); H1("Wolf", color = P.acc) }; MonoText(plan.name, size = 11) }
+            Column { H1("Today", size = 30); MonoText(plan.name, size = 11) }
             Column(horizontalAlignment = Alignment.End) {
                 MonoText(LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d MMM")), color = P.ink, size = 12)
                 MonoText(when { !today.started -> "Starts ${s.start.format(DateTimeFormatter.ofPattern("d MMM"))}"; today.complete -> "Cycle complete"; else -> "Week $week of ${plan.weeks}" }, size = 11)
             }
+        }
+
+        // This week
+        val weekDone = sessions.count { it.week == week && it.done }
+        val planned = plan.days.count { it.day != Weekday.SUN }
+        val streak = (1 until week).reversed().takeWhile { w -> sessions.count { it.week == w && it.done } >= planned - 1 }.size
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Stat("$weekDone/$planned", "sessions this week", Modifier.weight(1f))
+            Stat("$streak", if (streak == 1) "full week in a row" else "full weeks in a row", Modifier.weight(1f), if (streak > 0) P.ok else P.ink)
         }
 
         // Workout hero

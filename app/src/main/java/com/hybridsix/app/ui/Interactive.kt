@@ -1,0 +1,82 @@
+package com.hybridsix.app.ui
+
+import android.content.Context
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.hybridsix.app.data.SetLog
+import com.hybridsix.engine.Lifting
+import com.hybridsix.engine.Running
+
+/** Short buzz, used when a rest period ends in the app. */
+fun buzz(ctx: Context, ms: Long = 300) {
+    val v = if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(VibratorManager::class.java)?.defaultVibrator else @Suppress("DEPRECATION") ctx.getSystemService(Vibrator::class.java)
+    runCatching { v?.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)) }
+}
+
+/** Plates per side for a bar load. Standard 20 kg bar; add 1.25 kg microplates. */
+fun plates(total: Double, bar: Double = 20.0): List<Double> {
+    var side = (total - bar) / 2; if (side <= 0) return emptyList()
+    val out = mutableListOf<Double>()
+    for (p in listOf(25.0, 20.0, 15.0, 10.0, 5.0, 2.5, 1.25)) { while (side >= p - 1e-9) { out += p; side -= p } }
+    return out
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun PlateSheet(kg: Double, onDismiss: () -> Unit) {
+    val state = rememberModalBottomSheetState()
+    var bar by remember { mutableStateOf(20.0) }
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = P.card) {
+        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
+            H2("Load the bar", size = 24)
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Stat(kg.kg(), "kg total", Modifier.weight(1f), P.acc)
+                Stat(((kg - bar) / 2).coerceAtLeast(0.0).kg(), "kg per side", Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(10.dp)); Label("Bar")
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf(20.0, 15.0, 10.0).forEach { b -> Chip("${b.kg()} kg", bar == b) { bar = b } } }
+            Spacer(Modifier.height(12.dp))
+            val ps = plates(kg, bar)
+            if (ps.isEmpty()) Note("Empty bar.", color = P.ink, size = 14)
+            else {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    ps.groupBy { it }.toSortedMap(compareByDescending { it }).forEach { (p, n) -> Pill("${n.size}× ${p.kg()}", P.ink) }
+                }
+                Spacer(Modifier.height(8.dp)); Note("Per side, heaviest plate on first: " + ps.joinToString(" · ") { it.kg() }, size = 13)
+                val rem = kg - bar - 2 * ps.sum()
+                if (rem > 0.01) Note("${rem.kg()} kg can't be made with standard plates.", color = P.warn, size = 12)
+            }
+        }
+    }
+}
+
+/** "Last time" text for a set index from the previous week's logs. */
+fun lastTime(prev: List<SetLog>, exerciseId: String, setIndex: Int): String? {
+    val s = prev.firstOrNull { it.exerciseId == exerciseId && it.setIndex == setIndex && it.done } ?: return null
+    return (if (s.kg.isNotBlank()) "${s.kg} kg × " else "") + s.reps
+}
+
+/** True when a just-completed set beats every previous completed set for the exercise by estimated 1RM. */
+fun isPr(all: List<SetLog>, exerciseId: String, kg: Double?, reps: Int, bodyweight: Double? = null): Boolean {
+    if (kg == null || reps < 1) return false
+    val now = Lifting.epley(kg + (bodyweight ?: 0.0), reps)
+    val best = all.filter { it.exerciseId == exerciseId && it.done }.mapNotNull { s -> s.kg.d()?.let { k -> s.reps.i()?.let { r -> if (r >= 1) Lifting.epley(k + (bodyweight ?: 0.0), r) else null } } }.maxOrNull() ?: return true
+    return now > best + 0.01
+}
+
+/** Elapsed session time from the first completed set today. */
+@Composable
+fun SessionClock(sets: List<SetLog>): String? {
+    val start = sets.filter { it.done && it.ts > 0 }.minOfOrNull { it.ts } ?: return null
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) } }
+    return Running.formatTime(((now - start) / 1000).toInt().coerceAtLeast(0))
+}

@@ -1,3 +1,9 @@
+## v1.3
+- Launcher icon: the wolf (adaptive + round + legacy); wolf mark in the top bar
+- Navigation moved to a top-left menu with a dropdown of the sections; bottom bar removed
+- Workout mode: session clock, last week's sets shown per exercise and under each set row in Train, PR flag when a set beats your best estimated 1RM, plate calculator on tap of the kg target, buzz when rest ends
+- Today: sessions this week and full-week streak
+
 ## v1.2
 - Full Body · 2 Runs + Engine encoded from Plan_v5_Full_Body_2Runs_Engine.xlsx: all 39 exercises with per-week sets/reps, effort and rest; 13 main lifts with the Progression sheet's loads (W4 deload = 90% of W3, W6 = W5 or TEST single); finishers that progress; hard-run and easy-run sessions per week; engine intervals and rig rounds per week; pace bands (easy, threshold, interval) from your 5 km time and max HR
 - Plan format: loadSteps, deloadWeek, testWeek, per-exercise schedule, run/conditioning/finisher by week, why-this-day notes
