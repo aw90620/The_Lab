@@ -65,6 +65,7 @@ data class Settings(
     val restTimerOn: Boolean = true,
     val autoAdvance: Boolean = true,
     val keepScreenOn: Boolean = true,
+    val restBeeps: Boolean = true,
     val remindCheckIn: Boolean = false,
     val remindSupplements: Boolean = false,
 ) {

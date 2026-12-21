@@ -265,6 +265,8 @@ fun RestBar() {
     LaunchedEffect(end) { while (true) { now = System.currentTimeMillis(); delay(250) } }
     val left = ((end - now) / 1000).coerceAtLeast(0)
     LaunchedEffect(left == 0L) { if (left == 0L) buzz(ctx) }
+    val st by App.instance.settings.flow.collectAsStateWithLifecycle(initialValue = null)
+    CountdownCues(left, st?.restBeeps ?: true)
     Row(
         Modifier.fillMaxWidth().background(P.acc).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,

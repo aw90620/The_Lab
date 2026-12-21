@@ -1,3 +1,7 @@
+## v1.8
+- Rest notification is a live countdown on the lock screen with "Set done ✓" (logs the next set at target, starts the next rest) and "Skip rest"
+- Beeps at 3-2-1 and a longer tone at go, in-app (toggle in Setup)
+
 ## v1.7 — less time on the phone
 - Workout: screen stays on; − / + steppers on kg (lift step) and reps; 52 dp tick with a haptic; "All N sets as planned" one-tap per exercise; auto-advance to the next exercise when rest ends; finishing lifting marks the session done; workout survives rotation and backgrounding
 - Train: finished exercises collapse to one line (tap to edit)

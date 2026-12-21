@@ -107,3 +107,24 @@ fun groups(names: List<String>): List<List<Int>> {
 }
 
 data class Summary(val minutes: Int, val sets: Int, val volumeKg: Int, val prs: List<String>, val bestLines: List<String>)
+
+
+/** Short beeps at 3-2-1 and a longer one at zero, so the clock need not be watched. */
+object Beeper {
+    private var tg: android.media.ToneGenerator? = null
+    private fun gen() = tg ?: runCatching { android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, 80) }.getOrNull().also { tg = it }
+    fun tick() { runCatching { gen()?.startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 120) } }
+    fun go() { runCatching { gen()?.startTone(android.media.ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 500) } }
+}
+
+/** Fires the beeps as the countdown passes 3, 2, 1, 0. Call once per composition with the seconds left. */
+@Composable
+fun CountdownCues(left: Long, enabled: Boolean) {
+    var last by remember { mutableStateOf(-1L) }
+    LaunchedEffect(left) {
+        if (!enabled || left == last) return@LaunchedEffect
+        if (left in 1..3 && last != left) Beeper.tick()
+        if (left == 0L && last > 0) Beeper.go()
+        last = left
+    }
+}

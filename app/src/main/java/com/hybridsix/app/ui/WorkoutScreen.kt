@@ -163,7 +163,8 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                                 if (e.isMainLift && isPr(allSets.filter { it.id != n.id && !it.isWarmup }, e.id, n.kg.d(), n.reps.i() ?: 0)) { if (!prs.contains(e.id)) prs += e.id; buzz(ctx, 120) }
                                 val last = i2 == r.sets - 1
                                 val next = if (isSuperset && gpos < idxs.size - 1) resolved[idxs[gpos + 1]].name.take(28) else if (isSuperset && !last) resolved[idxs[0]].name.take(28) + " set ${i2 + 2}" else if (last) "next exercise" else "${r.name.take(28)} set ${i2 + 2}"
-                                if (s.restTimerOn && r.rest > 0) RestTimer.start(ctx, r.rest, next)
+                                val spec = if (!last && !isSuperset) com.hybridsix.app.NextSet(plan.id, s.cycle, week, day.name, e.id, i2 + 1, r.sets, tk?.takeIf { !e.noLoad }?.kg() ?: "", r.targetReps?.toString() ?: r.reps, r.rest, r.name.take(28)) else null
+                                if (s.restTimerOn && r.rest > 0) RestTimer.start(ctx, r.rest, next, spec)
                             }
                             app.io { dao.upsert(n) }
                         }
@@ -185,6 +186,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
             LaunchedEffect(end) { while (true) { now = System.currentTimeMillis(); delay(200) } }
             val left = ((end - now) / 1000).coerceAtLeast(0)
             LaunchedEffect(left == 0L) { if (left == 0L) buzz(ctx) }
+            CountdownCues(left, s.restBeeps)
             val total = idxs.maxOf { resolved[it].rest }.coerceAtLeast(1)
             Column(Modifier.fillMaxWidth().background(P.acc).padding(16.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
