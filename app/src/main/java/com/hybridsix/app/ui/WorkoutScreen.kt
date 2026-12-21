@@ -146,8 +146,11 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                 }
                 if (!r.skipped) {
                     val rows = (0 until r.sets).map { i2 -> val id = SetLog.id(plan.id, s.cycle, week, day.name, e.id, i2); SetRow(i2, setMap[id] ?: SetLog(id, s.cycle, week, day.name, e.id, i2, plan = plan.id), lastTime(prevSets, e.id, i2)) }
+                    // Missed a set? Drop the next one 5% (1–2 reps short) or 10% (3+), and say so.
+                    val miss = r.targetReps?.let { tr -> rows.filter { it.log.done }.maxByOrNull { it.index }?.let { last -> val reps = last.log.reps.i(); val kgUsed = last.log.kg.d() ?: tk; if (reps != null && reps > 0 && reps < tr && kgUsed != null && rows.any { !it.log.done }) Triple(last.index + 1, tr - reps, Adapt.nextSetLoad(kgUsed, tr - reps)!!) else null } }
+                    if (miss != null) { Spacer(Modifier.height(6.dp)); Note("Set ${miss.first} was ${miss.second} short. Next set at ${if (bwLift) "+" else ""}${miss.third.kg()} kg (−${if (miss.second >= 3) 10 else 5}%) — reps beat load.", color = P.warn, size = 13) }
                     SetTable(
-                        rows, showKg = !e.noLoad, kgPlaceholder = tk?.kg() ?: "kg", repsPlaceholder = r.targetReps?.toString() ?: r.reps,
+                        rows, showKg = !e.noLoad, kgPlaceholder = (if (miss != null && !bwLift) miss.third.kg() else tk?.kg()) ?: "kg", repsPlaceholder = r.targetReps?.toString() ?: r.reps,
                         repsLabel = if (e.isMainLift) "reps" else e.repLabel, repsNumeric = r.targetReps != null,
                         onKg = { log, v -> app.io { dao.upsert(log.copy(kg = v, ts = System.currentTimeMillis())) } },
                         onReps = { log, v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } },

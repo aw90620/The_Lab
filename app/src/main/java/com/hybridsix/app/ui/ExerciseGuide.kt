@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hybridsix.app.App
 import com.hybridsix.app.data.Settings
 import com.hybridsix.engine.ExerciseDef
@@ -80,6 +81,13 @@ fun ExerciseSheet(s: Settings, e: ExerciseDef, onDismiss: () -> Unit) {
                     }
                     Note("Logs stay under the plan's exercise; the plan's loads don't apply to a swap.", size = 12)
                 } else if (e.lift != null) { Spacer(Modifier.height(10.dp)); Note("Main lift — it drives the plan's loads, so it can't be swapped.", size = 12) }
+            }
+            // Every past set for this exercise, by week.
+            val allSets by app.db.dao().allSets(s.plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
+            val hist = allSets.filter { it.exerciseId == e.id && it.done }.groupBy { it.week }.toSortedMap()
+            if (hist.isNotEmpty()) {
+                Spacer(Modifier.height(14.dp)); Label("History")
+                hist.forEach { (w, sets) -> Row(Modifier.fillMaxWidth().padding(top = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) { MonoText("W$w", size = 11); MonoText(sets.sortedBy { it.setIndex }.joinToString(" ") { (it.kg.takeIf { k -> k.isNotBlank() }?.let { k -> "$k×" } ?: "") + it.reps.ifBlank { "✓" } }, color = P.ink, size = 12) } }
             }
             Spacer(Modifier.height(14.dp)); Label("Your note (seat height, grip, what worked)")
             var note by remember { mutableStateOf(s.exNotes[e.id] ?: "") }

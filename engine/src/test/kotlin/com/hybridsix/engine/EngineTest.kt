@@ -275,3 +275,26 @@ class GarminTest {
         org.junit.jupiter.api.Assertions.assertEquals(631065600L + 1_000_000 - 1500, a.startUtc)
     }
 }
+
+class AdaptTest {
+    @org.junit.jupiter.api.Test fun nextSet() {
+        org.junit.jupiter.api.Assertions.assertNull(Adapt.nextSetLoad(100.0, 0))
+        org.junit.jupiter.api.Assertions.assertEquals(95.0, Adapt.nextSetLoad(100.0, 1))
+        org.junit.jupiter.api.Assertions.assertEquals(90.0, Adapt.nextSetLoad(100.0, 3))
+        org.junit.jupiter.api.Assertions.assertEquals(77.5, Adapt.nextSetLoad(82.5, 2))
+    }
+    @org.junit.jupiter.api.Test fun tdeeAndIntake() {
+        // Eating 2800/day and losing 0.5 kg/week → expenditure ≈ 2800 + 550 = 3350.
+        val weeks = listOf(Adapt.WeekLog(1, 95.0, 2800.0, 7), Adapt.WeekLog(2, 94.5, 2800.0, 7), Adapt.WeekLog(3, 94.0, 2800.0, 6))
+        val t = Adapt.tdee(weeks)!!
+        org.junit.jupiter.api.Assertions.assertEquals(3350, t.kcal); org.junit.jupiter.api.Assertions.assertEquals(2, t.weeksUsed)
+        org.junit.jupiter.api.Assertions.assertEquals(2575, Adapt.intakeFor(3350, 94.0, 0.75))   // 94 × 0.75% × 7700 / 7 = 775.5
+        org.junit.jupiter.api.Assertions.assertEquals(-56, Adapt.carbDelta(2800, 2575))
+        org.junit.jupiter.api.Assertions.assertNull(Adapt.tdee(listOf(Adapt.WeekLog(1, 95.0, 2800.0, 3), Adapt.WeekLog(2, 94.5, 2800.0, 7))))
+    }
+    @org.junit.jupiter.api.Test fun loadAndSmoothing() {
+        org.junit.jupiter.api.Assertions.assertEquals(60.0, Adapt.runLoad(30.0, "INTERVALS")); org.junit.jupiter.api.Assertions.assertEquals(40.0, Adapt.runLoad(40.0, "ZONE2"))
+        org.junit.jupiter.api.Assertions.assertEquals(1.25, Adapt.acwr(listOf(100.0, 100.0, 125.0))!!, 1e-9); org.junit.jupiter.api.Assertions.assertEquals("sweet spot", Adapt.acwrLabel(1.25)); org.junit.jupiter.api.Assertions.assertEquals("spike", Adapt.acwrLabel(1.6))
+        org.junit.jupiter.api.Assertions.assertEquals(listOf(95.0, 94.4, 93.96), Adapt.smooth(listOf(95.0, 94.0, 93.666666)).map { Math.round(it * 100) / 100.0 })
+    }
+}

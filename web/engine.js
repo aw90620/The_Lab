@@ -89,3 +89,19 @@ const Engine = (() => {
   return { roundHalfUp, TIERS, DAYS, CUT, MAINTAIN, kcal, daily, proteinFloor, week, weeklyAverage, fatShareWarning, caffeineMg, showVitaminD, MEALS, mealPlan, preCarbsGkg, roundToStep, epley, estimated1RM, suggestedStart, missedLastWeek, target, resolve, parseTime, formatTime, weekPace, zone2, hardReps, estimateMaxHr, progressionGroup, ZONE2, VO2MAX, INTERVALS, bands, paceRange, suggest, weeksToTarget, label, warmup, plates, supersetKey, groups };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
+
+/* Adaptation: mirrors engine Adapt.kt */
+const Adapt = (() => {
+  const round = (x, step) => Math.floor(x / step + 0.5) * step;
+  const nextSetLoad = (kg, missedBy, step = 2.5) => missedBy <= 0 ? null : round(kg * (missedBy >= 3 ? 0.90 : 0.95), step);
+  function tdee(weeks) { const ok = weeks.filter(w => w.daysLogged >= 4 && w.avgKcal > 800).sort((a, b) => a.week - b.week); const est = []; for (let i = 1; i < ok.length; i++) { const a = ok[i - 1], b = ok[i]; if (b.week !== a.week + 1) continue; est.push((a.avgKcal + b.avgKcal) / 2 - (b.avgWeight - a.avgWeight) * 7700 / 7); } if (!est.length) return null; const last = est.slice(-3), w = [1, 2, 3].slice(-last.length); return { kcal: Math.round(last.reduce((s, v, i) => s + v * w[i], 0) / w.reduce((a, b) => a + b)), weeksUsed: last.length }; }
+  const intakeFor = (tdee, bw, ratePct) => Math.round(tdee - bw * ratePct / 100 * 7700 / 7);
+  const carbDelta = (planAvg, target) => Math.max(-100, Math.min(100, Math.round((target - planAvg) / 4)));
+  const runLoad = (minutes, type) => minutes * ({ ZONE2: 1, EASY: 1, LONG: 1, THRESHOLD: 1.5, TEMPO: 1.5 }[String(type || '').toUpperCase()] ?? (type ? 2 : 0));
+  const liftLoad = sets => sets * 1.5;
+  const acwr = loads => { if (loads.length < 2) return null; const prev = loads.slice(0, -1).slice(-4); const mean = prev.reduce((a, b) => a + b) / prev.length; return mean <= 0 ? null : loads[loads.length - 1] / mean; };
+  const acwrLabel = r => r < 0.8 ? 'undertraining' : r <= 1.3 ? 'sweet spot' : r <= 1.5 ? 'caution' : 'spike';
+  const smooth = (v, alpha = 0.6) => { let s = 0; return v.map((x, i) => (s = i === 0 ? x : alpha * x + (1 - alpha) * s)); };
+  return { nextSetLoad, tdee, intakeFor, carbDelta, runLoad, liftLoad, acwr, acwrLabel, smooth };
+})();
+if (typeof module !== 'undefined') module.exports.Adapt = Adapt;

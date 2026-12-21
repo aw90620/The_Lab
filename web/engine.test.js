@@ -24,3 +24,9 @@ eq(E.resolve(fb, fb.days.find(d => d.day === 'SAT').exercises.find(e => e.id ===
 const b = E.bands(23*60, 195); eq([E.paceRange(b.easyPace), b.easyHrMax, E.paceRange(b.thresholdPace), b.thresholdHr, E.paceRange(b.intervalPace), b.intervalHr], ['5:56–6:26/km', 150, '4:51–4:58/km', [166,177], '4:26–4:31/km', [176,185]], 'bands');
 eq(E.groups(['A1 x', 'A2 y', 'Front squat', 'D1 a', 'D2 b', 'D3 c']), [[0,1],[2],[3,4,5]], 'groups'); eq(E.plates(102.5), [25, 15, 1.25], 'plates'); eq(E.warmup(100, false), { kg: 60, reps: 5, label: '60%' }, 'warmup');
 console.log(`${n} checks, ${process.exitCode ? 'FAILED' : 'all passed'}`);
+{ const A = require('./engine.js').Adapt; const eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) { console.error('FAIL', m, a, b); process.exit(1); } };
+  eq([A.nextSetLoad(100, 0), A.nextSetLoad(100, 1), A.nextSetLoad(100, 3), A.nextSetLoad(82.5, 2)], [null, 95, 90, 77.5], 'nextSet');
+  const t = A.tdee([{ week: 1, avgWeight: 95, avgKcal: 2800, daysLogged: 7 }, { week: 2, avgWeight: 94.5, avgKcal: 2800, daysLogged: 7 }, { week: 3, avgWeight: 94, avgKcal: 2800, daysLogged: 6 }]);
+  eq([t.kcal, t.weeksUsed, A.intakeFor(3350, 94, 0.75), A.carbDelta(2800, 2575)], [3350, 2, 2575, -56], 'tdee');
+  eq([A.runLoad(30, 'INTERVALS'), A.runLoad(40, 'ZONE2'), A.acwr([100, 100, 125]), A.acwrLabel(1.6)], [60, 40, 1.25, 'spike'], 'load');
+  eq(A.smooth([95, 94, 93.666666]).map(x => Math.round(x * 100) / 100), [95, 94.4, 93.96], 'smooth'); console.log('adapt checks pass'); }

@@ -134,6 +134,62 @@ fun ProgressScreen(s: Settings) {
             }
         }
 
+        // Expenditure from the scale and the food log (MacroFactor-style), and a target intake for the chosen rate.
+        run {
+            val logs = (1..6).mapNotNull { w ->
+                val ws = s.start.plusWeeks((w - 1).toLong()); val we = ws.plusDays(6)
+                val days = weekEntries.filter { it.date >= ws.toString() && it.date <= we.toString() }.groupBy { it.date }
+                val bwW = checkIns.firstOrNull { it.week == w }?.avgWeight?.d() ?: return@mapNotNull null
+                val kcal = days.values.map { d -> d.sumOf { 4 * (it.protein + it.carbs) * it.servings + 9 * it.fat * it.servings } }
+                Adapt.WeekLog(w, bwW, if (kcal.isEmpty()) 0.0 else kcal.average(), kcal.size)
+            }
+            val t = Adapt.tdee(logs)
+            H2("Expenditure", modifier = Modifier.padding(top = 22.dp))
+            Card {
+                if (t == null) Note("Needs two consecutive weeks with a Sunday weigh-in and at least four logged days each. Then the app works out what you actually burn and sets calories from it.", size = 13)
+                else {
+                    val rate = if (s.goalMode == GoalMode.CUT) 0.75 else 0.0
+                    val want = Adapt.intakeFor(t.kcal, bw, rate)
+                    val planAvg = Nutrition.weeklyAverage(Nutrition.week(bw, cfg, s.weekTiers, s.adjust)).kcal
+                    val delta = Adapt.carbDelta(planAvg, want)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        KV("${t.kcal}", "Burn / day (est.)", P.ink, Modifier.weight(1f)); KV("$want", if (rate > 0) "Eat / day for −${rate}%/wk" else "Eat / day to hold", P.acc, Modifier.weight(1f)); KV("$planAvg", "Plan avg now", P.run, Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Note("From ${t.weeksUsed} week${if (t.weeksUsed > 1) "s" else ""} of weigh-ins against what you logged. " + if (kotlin.math.abs(delta) < 15) "The plan is already within ${kotlin.math.abs(want - planAvg)} kcal — leave it." else "The plan is ${if (delta < 0) "high" else "low"} by about ${kotlin.math.abs(want - planAvg)} kcal/day.", size = 12)
+                    if (kotlin.math.abs(delta) >= 15) { Spacer(Modifier.height(6.dp)); Btn("Apply ${if (delta > 0) "+" else ""}$delta g carbs every day", primary = true, small = true) { app.save { it.copy(carbAdjust = CarbAdjust(it.carbAdjust).plus(Tier.values().toList(), delta).byTier) } } }
+                }
+            }
+        }
+
+        // Training load and the acute:chronic ratio.
+        run {
+            val loads = (1..6).map { w ->
+                var l = 0.0
+                Weekday.values().forEach { d -> val def = plan.day(d); val ses = sessions.firstOrNull { it.week == w && it.day == d.name }
+                    if (ses?.runLogged() == true) { val secs = Running.parseTime(ses.runA)?.let { x -> if (ses.runA.contains(":")) x else null } ?: (ses.runA.d()?.let { (it * 60).toInt() }) ?: (Regex("\\d+").find(def.duration)?.value?.toIntOrNull() ?: 40) * 60; l += Adapt.runLoad(secs / 60.0, def.run) }
+                    l += Adapt.liftLoad(allSets.count { it.week == w && it.day == d.name && it.done && !it.exerciseId.startsWith("wu:") }) }
+                l
+            }
+            val cur = s.today().week.coerceIn(1, 6)
+            val upTo = loads.take(cur); val ratio = Adapt.acwr(upTo.filter { it > 0 }.ifEmpty { upTo })
+            if (upTo.any { it > 0 }) {
+                H2("Training load", modifier = Modifier.padding(top = 22.dp))
+                Card {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        KV("${upTo.last().toInt()}", "This week", P.ink, Modifier.weight(1f))
+                        KV(ratio?.let { "%.2f".format(it) } ?: "–", "Acute : chronic", if (ratio == null) P.mute else if (ratio in 0.8..1.3) P.ok else if (ratio <= 1.5) P.warn else P.acc, Modifier.weight(1f))
+                        KV(ratio?.let { Adapt.acwrLabel(it) } ?: "needs 2 weeks", "", P.mute, Modifier.weight(1f))
+                    }
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
+                        val mx = loads.max().coerceAtLeast(1.0)
+                        loads.forEachIndexed { i, l -> Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.fillMaxWidth().height((4 + 50 * l / mx).dp).clip(RoundedCornerShape(3.dp)).background(if (i + 1 == cur) P.acc else if (i + 1 < cur) P.run else P.inset)); MonoText("W${i + 1}", size = 10) } }
+                    }
+                    Note("Load = run minutes × intensity + 1.5 per lifted set. A ratio over 1.3 is where injuries cluster; under 0.8 is coasting.", size = 12)
+                }
+            }
+        }
+
         H2("Weekly check-in", modifier = Modifier.padding(top = 22.dp))
         Note("Fill in every Sunday: the week's average morning weight (3–4 weigh-ins), sleep, energy and soreness. Average protein fills in from the food log.")
         val todayWeek = s.today().week
@@ -238,6 +294,9 @@ private fun BodyweightChart(pts: List<Pair<Int, Double>>, target: Double, cycle:
         drawLine(line, Offset(padL, h - padB), Offset(w, h - padB), 2f)
         drawLine(acc, Offset(padL, y(target)), Offset(w, y(target)), 3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)))
         for (i in 1 until pts.size) drawLine(run, Offset(x(pts[i - 1].first), y(pts[i - 1].second)), Offset(x(pts[i].first), y(pts[i].second)), 5f, cap = StrokeCap.Round)
+        // Smoothed trend on top of the raw weekly averages.
+        val sm = Adapt.smooth(pts.map { it.second })
+        for (i in 1 until pts.size) drawLine(acc, Offset(x(pts[i - 1].first), y(sm[i - 1])), Offset(x(pts[i].first), y(sm[i])), 4f)
         pts.forEach { drawCircle(ink, 7f, Offset(x(it.first), y(it.second))) }
         for (wk in minW..maxW) drawCircle(line, 3f, Offset(x(wk), h - padB))
     }

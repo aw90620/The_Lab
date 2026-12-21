@@ -2,6 +2,7 @@ package com.hybridsix.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -100,7 +101,18 @@ fun FuelScreen(s: Settings) {
                 Btn(if (showAdd) "Close" else "+ Add food", primary = !showAdd, small = true) { showAdd = !showAdd }
             }
             if (showAdd) { Spacer(Modifier.height(10.dp)); AddFood(foods, dateStr) { showAdd = false } }
-            if (entries.isEmpty()) { Spacer(Modifier.height(8.dp)); Note("Nothing logged yet. Tap a food, set the servings, add.") }
+            // Recent: the last foods logged, one tap to repeat at the same servings. Copy yesterday when the day repeats.
+            val recentAll by dao.entriesBetween(LocalDate.parse(dateStr).minusDays(14).toString(), dateStr).collectAsStateWithLifecycle(emptyList())
+            val recent = recentAll.filter { it.date != dateStr && !it.foodId.startsWith("meal:") }.sortedByDescending { it.ts }.distinctBy { it.foodId }.take(8)
+            val yesterday = recentAll.filter { it.date == LocalDate.parse(dateStr).minusDays(1).toString() }
+            if (recent.isNotEmpty() || yesterday.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (yesterday.isNotEmpty() && entries.isEmpty()) Chip("Copy yesterday (${yesterday.size})", false) { app.io { dao.insertEntries(yesterday.map { it.copy(id = 0, date = dateStr, ts = System.currentTimeMillis()) }) } }
+                    recent.forEach { r -> Chip("${r.name.take(22)} ×${r.servings.kg()}", false) { app.io { dao.insert(r.copy(id = 0, date = dateStr, ts = System.currentTimeMillis())) } } }
+                }
+            }
+            if (entries.isEmpty()) { Spacer(Modifier.height(8.dp)); Note("Nothing logged yet. Tap a recent food, or + Add food.") }
             entries.forEach { e ->
                 Divider()
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {

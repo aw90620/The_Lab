@@ -1,3 +1,12 @@
+## v1.16
+- In-session adaptation: a missed set drops the next set 5% (1–2 reps short) or 10% (3+), shown under the exercise and pre-filled
+- Expenditure (Progress): burn/day estimated from Sunday weigh-ins against logged food; target intake for the cut rate; one-tap carb change across all tiers
+- Training load with acute:chronic ratio and a six-week bar chart
+- Set history per exercise in the guide sheet; smoothed trend line on the bodyweight chart
+- Fuel: recent-food chips (one tap repeats) and Copy yesterday
+- Fix: web Progress tab error introduced in 1.15
+- Both platforms
+
 ## v1.15
 - Progress photos: upload or take, dated and tagged with the latest check-in weight, compare any two side by side, notes, delete
 - History calendar: month grid (green done, amber partly logged, blue dot = run); tap a day for what was logged
