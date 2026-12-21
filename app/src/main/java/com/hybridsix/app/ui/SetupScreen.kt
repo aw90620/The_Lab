@@ -219,7 +219,7 @@ private fun BestSetHelper(s: Settings) {
 @Composable
 fun Toggle(text: String, on: Boolean, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-        CheckBtn(on, onClick); Spacer(Modifier.width(12.dp)); Note(text, color = P.ink, size = 14)
+        CheckBtn(on, onClick = onClick); Spacer(Modifier.width(12.dp)); Note(text, color = P.ink, size = 14)
     }
 }
 
