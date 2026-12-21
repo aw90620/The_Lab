@@ -1,3 +1,6 @@
+## v1.6
+- Appearance setting: Dark (wolf), Light (warm bone with amber), or System
+
 ## v1.5
 - Wolf theme: near-black with amber accents, used in all system settings; amber rest panel, primary buttons and selected chips
 - RIR removed from set rows

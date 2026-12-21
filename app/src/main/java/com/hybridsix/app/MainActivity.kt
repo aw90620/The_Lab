@@ -37,7 +37,10 @@ enum class Tab(val label: String) { TODAY("Today"), TRAIN("Train"), FUEL("Fuel")
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { HybridTheme { Root() } }
+        setContent {
+            val settings by App.instance.settings.flow.collectAsStateWithLifecycle(initialValue = null)
+            HybridTheme(settings?.theme ?: "dark") { Root() }
+        }
     }
 }
 

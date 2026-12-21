@@ -115,6 +115,16 @@ fun SetupScreen(s: Settings) {
             }
         }
 
+        H2("Appearance", modifier = Modifier.padding(top = 22.dp))
+        Card {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Chip("Dark", s.theme == "dark", modifier = Modifier.weight(1f)) { save { it.copy(theme = "dark") } }
+                Chip("Light", s.theme == "light", modifier = Modifier.weight(1f)) { save { it.copy(theme = "light") } }
+                Chip("System", s.theme == "system", modifier = Modifier.weight(1f)) { save { it.copy(theme = "system") } }
+            }
+            Note("Dark is the wolf. Light keeps the amber on a warm bone background. System follows the phone.", size = 12)
+        }
+
         H2("Rest timer and reminders", modifier = Modifier.padding(top = 22.dp))
         Card {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
