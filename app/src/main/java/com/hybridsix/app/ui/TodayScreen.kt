@@ -1,6 +1,7 @@
 package com.hybridsix.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -55,20 +56,10 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
             }
         }
 
-        // This week
-        val weekDone = sessions.count { it.week == week && it.done }
-        val planned = plan.days.count { it.day != Weekday.SUN }
-        val streak = (1 until week).reversed().takeWhile { w -> sessions.count { it.week == w && it.done } >= planned - 1 }.size
-        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Stat("$weekDone/$planned", "sessions this week", Modifier.weight(1f))
-            Stat("$streak", if (streak == 1) "full week in a row" else "full weeks in a row", Modifier.weight(1f), if (streak > 0) P.ok else P.ink)
-        }
-
         // The day in order
-        val condLogged = session?.let { it.condTime.isNotBlank() || it.condRounds.isNotBlank() || it.condNotes.isNotBlank() } == true
-        val runLogged = session?.let { it.runA.isNotBlank() || it.runDistance.isNotBlank() } == true
+        val condLogged = session?.condLogged() == true
+        val runLogged = session?.runLogged() == true
         val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session?.done == true, runLogged, condLogged)
-        var showEx by remember { mutableStateOf(false) }
         Card(accent = if (day == Weekday.SUN) P.ok else P.acc) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) { MonoText("TODAY · ${day.full().uppercase()}", size = 11); H1(def.title, size = 34) }
@@ -85,64 +76,20 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                when {
-                    day == Weekday.SUN -> { Btn("Recovery checklist", primary = true, small = true) { onOpen(Tab.TRAIN) }; Btn("Check-in", small = true) { onOpen(Tab.PROG) } }
-                    session?.done == true -> Btn("Session done ✓", on = true, small = true) { onOpen(Tab.TRAIN) }
-                    def.exercises.isNotEmpty() -> { Btn(if (doneSets > 0) "Continue workout" else "Start workout", primary = true, small = true) { onStartWorkout(week, day) }; Btn(if (showEx) "Hide exercises" else "Exercises", small = true) { showEx = !showEx } }
-                    else -> Btn("Open session", primary = true, small = true) { onOpen(Tab.TRAIN) }
-                }
-            }
-            if (showEx) {
-                Spacer(Modifier.height(8.dp))
-                resolved.forEachIndexed { i, r ->
-                    val e = def.exercises[i]; if (r.skipped) return@forEachIndexed
-                    val d = sets.count { it.exerciseId == e.id && it.done }
-                    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(if (d >= r.sets) P.ok else if (d > 0) P.warn else P.line)); Spacer(Modifier.width(10.dp))
-                        Note(r.name, color = P.ink, size = 14); Spacer(Modifier.weight(1f))
-                        MonoText((r.targetKg?.let { (if (e.lift == "pu" || e.lift == "chin") "+" else "") + it.kg() + " kg · " } ?: "") + "${r.sets}×${r.reps}", size = 11)
-                    }
-                }
-            }
+            val allDone = blocks.isNotEmpty() && blocks.all { it.done }
+            Btn(if (allDone) "Day done ✓" else if (blocks.any { it.done }) "Continue" else "Start", primary = !allDone, on = allDone, modifier = Modifier.fillMaxWidth()) { onStartWorkout(week, day) }
         }
 
-        // Fuel
-        Card(accent = P.warn) {
+        // Fuel: the numbers only. Tap for the Fuel tab.
+        Card(accent = P.warn, modifier = Modifier.clickable { onOpen(Tab.FUEL) }) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
                 Column { MonoText("TODAY'S FUEL · ${tier.label().uppercase()} DAY", size = 11); Row(verticalAlignment = Alignment.Bottom) { Text("${target.kcal}", fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 44.sp, color = P.ink, lineHeight = 44.sp); Spacer(Modifier.width(6.dp)); MonoText("kcal", color = P.ink, size = 13) } }
-                Column(horizontalAlignment = Alignment.End) { MonoText("${eaten.kcal} eaten", color = P.ink, size = 13); MonoText("${(target.kcal - eaten.kcal).coerceAtLeast(0)} to go", size = 11) }
+                MonoText("${eaten.kcal} eaten ›", size = 11)
             }
-            Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Macro("Protein", eaten.protein, target.protein, P.acc, Modifier.weight(1f))
-                Macro("Carbs", eaten.carbs, target.carbs, P.run, Modifier.weight(1f))
-                Macro("Fat", eaten.fat, target.fat, P.warn, Modifier.weight(1f))
-            }
-            val next = nextMeal(meals)
-            if (next != null) { Spacer(Modifier.height(8.dp)); Note("Next: ${next.name} at ${next.time} — P ${next.macros.protein} · C ${next.macros.carbs} · F ${next.macros.fat}", color = P.ink, size = 13) }
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Btn("Log food", primary = true, small = true) { onOpen(Tab.FUEL) }; Btn("Meal plan", small = true) { onOpen(Tab.FUEL) } }
-        }
-
-        // Run
-        val ri0 = runInfo(s, def, week)
-        if (ri0 != null) Card(accent = P.run) {
-            MonoText("TODAY'S RUN", size = 11)
-            val ri = ri0
-            run {
-                H3(ri.title, size = 22)
-                Note(ri.text, size = 13)
-                ri.stats.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { pair.forEach { (v, l) -> Stat(v, l, Modifier.weight(1f), P.run) } } }
-                if (ri.warmup.isNotBlank()) { Spacer(Modifier.height(6.dp)); Note(ri.warmup, size = 12) }
-                Spacer(Modifier.height(8.dp))
-                val sess = session ?: SessionLog(SessionLog.id(plan.id, s.cycle, week, day.name), s.cycle, week, day.name, plan = plan.id)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Labeled(if (def.run == "ZONE2" || def.run == "EASY") "Min" else "Reps / times", Modifier.weight(1.2f)) { Field(sess.runA, { v -> app.io { dao.upsert(sess.copy(runA = v)) } }, placeholder = if (def.run == "ZONE2" || def.run == "EASY") "min" else "e.g. 4:10 ×5", decimal = def.run == "ZONE2" || def.run == "EASY") }
-                    Labeled("km", Modifier.weight(0.8f)) { Field(sess.runDistance, { v -> app.io { dao.upsert(sess.copy(runDistance = v)) } }, decimal = true, center = true) }
-                    Labeled("Avg HR", Modifier.weight(0.8f)) { Field(sess.runHr, { v -> app.io { dao.upsert(sess.copy(runHr = v)) } }, numeric = true, center = true) }
-                }
-                if (sess.runA.isNotBlank() || sess.runDistance.isNotBlank()) { Spacer(Modifier.height(6.dp)); MonoText("Logged ✓", color = P.ok, size = 11) }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Stat("${target.protein} g", "protein", Modifier.weight(1f), P.acc)
+                Stat("${target.carbs} g", "carbs", Modifier.weight(1f), P.run)
+                Stat("${target.fat} g", "fat", Modifier.weight(1f), P.warn)
             }
         }
         Spacer(Modifier.height(16.dp))

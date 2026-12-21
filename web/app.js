@@ -118,41 +118,58 @@ function onboarding() {
   <div style="height:20px"></div><button class="btn pri w" data-act="onboarded">Start the plan</button>`;
 }
 
-function todayView() {
-  const T = today(), w = T.week, day = T.day, p = plan(), def = p.days.find(d => d.day === day), cfgs = liftCfgs();
+function dayBlocks(w, day) {
+  const p = plan(), def = p.days.find(d => d.day === day), cfgs = liftCfgs();
   const res = def.exercises.map(e => E.resolve(p, e, w, cfgs, num(S.cfg.deload, null)));
   const active = res.filter(r => !r.skipped); const totalSets = active.reduce((a, r) => a + r.sets, 0);
   const doneSets = def.exercises.reduce((a, e, i) => a + [...Array(res[i].sets)].filter((_, k) => getSet(w, day, e.id, k).done).length, 0);
   const restTotal = active.reduce((a, r) => a + r.rest * Math.max(0, r.sets - 1), 0);
-  const cond = condFor(def, w), fin = finFor(def, w);
-  const est = Math.round((totalSets * 45 + restTotal) / 60) + (cond && def.conditioningLog !== false ? 12 : 0) + (fin && !fin.startsWith('skip') ? 10 : 0);
-  const bw = effectiveBw(), cfg = nutrition(), tier = weekTiers()[day]; const tgt = E.daily(bw, tier, cfg, S.cfg.carbAdjust); const ate = total(S.entries.filter(e => e.date === iso(new Date())));
-  const meals = E.mealPlan(tgt, tier === 'REST'); const nowT = new Date(); const next = meals.find(m => { const [h, mi] = m.time.split(':').map(Number); return h * 60 + mi > nowT.getHours() * 60 + nowT.getMinutes(); });
-  const ses = getSes(w, day); const planned = p.days.filter(d => d.day !== 'SUN').length; const weekDone = E.DAYS.filter(d => getSes(w, d).done).length;
-  let streak = 0; for (let k = w - 1; k >= 1; k--) { if (E.DAYS.filter(d => getSes(k, d).done).length >= planned - 1) streak++; else break; }
-  const ri = runInfo(def, w);
-  let h = `<div class="sb"><div><h1 class="h1">Today</h1><div class="mono">${esc(p.name)}</div></div><div style="text-align:right"><div class="mono ink">${nowT.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</div><div class="mono">${!T.started ? 'Starts ' + T.st.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : T.complete ? 'Cycle complete' : `Week ${w} of ${p.weeks}`}</div></div></div>`;
-  h += `<div class="kv"><div><b>${weekDone}/${planned}</b><span>sessions this week</span></div><div class="${streak ? 'ok' : ''}"><b>${streak}</b><span>${streak === 1 ? 'full week in a row' : 'full weeks in a row'}</span></div></div>`;
-  // The day in order
-  const condLogged = !!(ses.condTime || ses.condRounds || ses.condNotes), runLogged = !!(ses.runA || ses.runDistance);
+  const ses = getSes(w, day), fin = finFor(def, w);
+  const condLogged = !!(ses.condTime || ses.condRounds || ses.condNotes), runLogged = !!(ses.runA || ses.runDistance || ses.runNotes);
   const order = (def.order && def.order.length) ? def.order : [def.exercises.length ? 'lift' : null, def.conditioning ? 'conditioning' : null, def.run ? 'run' : null, def.recovery ? 'recovery' : null].filter(Boolean);
   const liftMin = Math.round((totalSets * 45 + restTotal) / 60);
-  const blocks = order.map(k => { if (k === 'run') { const ri2 = runInfo(def, w); return ri2 && { title: ri2.title, detail: ri2.stats.slice(0, 2).map(x => x.join(' ')).join(' · '), done: runLogged, min: null }; }
-    if (k === 'lift') { if (!def.exercises.length) return null; const isLift = active.some(r => r.targetKg != null); return { title: isLift ? `Lift · ${def.title}` : (def.day === 'WED' && p.id === 'fullbody') ? 'Strides + mobility' : def.title.includes('+') ? def.title.split('+').pop().trim() : def.title, detail: `${active.length} exercises · ${doneSets}/${totalSets} sets${p.deloadWeek === w ? ' · deload' : p.testWeek === w ? ' · test week' : ''}`, done: ses.done || (totalSets > 0 && doneSets >= totalSets), min: liftMin || null }; }
-    if (k === 'conditioning') { const c2 = condFor(def, w); if (!c2 || c2 === 'None.') return null; return { title: def.title === 'Engine' ? 'Engine' : def.athx ? 'ATHX' : 'Conditioning', detail: c2.length > 90 ? c2.slice(0, 90) + '…' : c2, done: condLogged, min: def.title === 'Engine' ? 55 : 12 }; }
-    if (k === 'finisher') { if (!fin) return null; const m = fin.includes('min') ? parseInt(fin) : null; return { title: `Finisher · ${def.finisher}`, detail: fin, done: condLogged || fin.startsWith('skip'), min: fin.startsWith('skip') ? null : m }; }
-    if (k === 'recovery') return { title: 'Recovery', detail: (def.recovery || []).map(x => x[0]).join(' · '), done: !!ses.done, min: null };
+  const blocks = order.map(k => { if (k === 'run') { const ri2 = runInfo(def, w); return ri2 && { kind: k, title: ri2.title, detail: ri2.stats.slice(0, 2).map(x => x.join(' ')).join(' · '), done: runLogged, min: null }; }
+    if (k === 'lift') { if (!def.exercises.length) return null; const isLift = active.some(r => r.targetKg != null); return { kind: k, title: isLift ? `Lift · ${def.title}` : (def.day === 'WED' && p.id === 'fullbody') ? 'Strides + mobility' : def.title.includes('+') ? def.title.split('+').pop().trim() : def.title, detail: `${active.length} exercises · ${doneSets}/${totalSets} sets${p.deloadWeek === w ? ' · deload' : p.testWeek === w ? ' · test week' : ''}`, done: ses.done || (totalSets > 0 && doneSets >= totalSets), min: liftMin || null }; }
+    if (k === 'conditioning') { const c2 = condFor(def, w); if (!c2 || c2 === 'None.') return null; return { kind: k, title: def.title === 'Engine' ? 'Engine' : def.athx ? 'ATHX' : 'Conditioning', detail: c2.length > 90 ? c2.slice(0, 90) + '…' : c2, text: c2, done: condLogged, min: def.title === 'Engine' ? 55 : 12 }; }
+    if (k === 'finisher') { if (!fin) return null; const m = fin.includes('min') ? parseInt(fin) : null; return { kind: k, title: `Finisher · ${def.finisher}`, detail: fin, text: fin, done: condLogged || fin.startsWith('skip'), min: fin.startsWith('skip') ? null : m }; }
+    if (k === 'recovery') return { kind: k, title: 'Recovery', detail: (def.recovery || []).map(x => x[0]).join(' · '), done: !!ses.done, min: null };
     return null; }).filter(Boolean);
+  return { p, def, res, ses, blocks, doneSets, totalSets };
+}
+const stepDot = (i, done) => `<span style="flex:none;width:28px;height:28px;border-radius:14px;display:grid;place-items:center;font:800 16px var(--disp);background:${done ? 'var(--ok)' : 'var(--inset)'};color:${done ? '#fff' : 'var(--ink)'}">${done ? '✓' : i + 1}</span>`;
+
+function todayView() {
+  const T = today(), w = T.week, day = T.day, nowT = new Date();
+  const { p, def, blocks } = dayBlocks(w, day);
+  const bw = effectiveBw(), cfg = nutrition(), tier = weekTiers()[day]; const tgt = E.daily(bw, tier, cfg, S.cfg.carbAdjust); const ate = total(S.entries.filter(e => e.date === iso(new Date())));
+  let h = `<div class="sb"><div><h1 class="h1">Today</h1><div class="mono">${esc(p.name)}</div></div><div style="text-align:right"><div class="mono ink">${nowT.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</div><div class="mono">${!T.started ? 'Starts ' + T.st.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : T.complete ? 'Cycle complete' : `Week ${w} of ${p.weeks}`}</div></div></div>`;
+  const allDone = blocks.length && blocks.every(b => b.done);
   h += `<div class="card ${day === 'SUN' ? 'ok' : 'acc'}"><div class="sb" style="align-items:flex-start"><div><div class="mono">TODAY · ${DAYF[E.DAYS.indexOf(day)].toUpperCase()}</div><h1 class="h1" style="font-size:34px">${esc(def.title)}</h1></div><span class="pill" style="color:${def.load === 'HARD' ? 'var(--acc)' : def.load === 'MODERATE' ? 'var(--warn)' : 'var(--ok)'}">${esc(def.tag)}</span></div>
-  <div style="margin-top:8px">${blocks.map((b, i) => `<div class="sb" style="align-items:center;padding:9px 0;border-top:${i ? '1px solid var(--line)' : '0'}"><div style="display:flex;align-items:center;gap:12px;min-width:0"><span style="flex:none;width:28px;height:28px;border-radius:14px;display:grid;place-items:center;font:800 16px var(--disp);background:${b.done ? 'var(--ok)' : 'var(--inset)'};color:${b.done ? '#fff' : 'var(--ink)'}">${b.done ? '✓' : i + 1}</span><div style="min-width:0"><div class="note ink" style="margin:0;font-size:15px">${esc(b.title)}</div><div class="note" style="margin:0;font-size:12px">${esc(b.detail)}</div></div></div>${b.min ? `<span class="mono" style="flex:none">~${b.min} min</span>` : ''}</div>`).join('')}</div>
-  <div style="margin-top:10px;display:flex;gap:8px">${day === 'SUN' ? `<button class="btn pri sm" data-act="tab" data-v="train">Recovery checklist</button><button class="btn sm" data-act="tab" data-v="prog">Check-in</button>` : ses.done ? `<button class="btn on sm" data-act="tab" data-v="train">Session done ✓</button>` : def.exercises.length ? `<button class="btn pri sm" data-act="workout" data-w="${w}" data-d="${day}">${doneSets > 0 ? 'Continue workout' : 'Start workout'}</button><button class="btn sm" data-act="showex">${ui.showEx ? 'Hide exercises' : 'Exercises'}</button>` : `<button class="btn pri sm" data-act="tab" data-v="train">Open session</button>`}</div>
-  ${ui.showEx && def.exercises.length ? '<div style="margin-top:8px">' + def.exercises.map((e, i) => { const r = res[i]; if (r.skipped) return ''; const d = [...Array(r.sets)].filter((_, k) => getSet(w, day, e.id, k).done).length; return `<div class="exline"><i class="${d >= r.sets ? 'on' : d > 0 ? 'part' : ''}"></i>${esc(r.name)}<span>${r.targetKg != null ? (e.lift === 'pu' || e.lift === 'chin' ? '+' : '') + kg(r.targetKg) + ' kg · ' : ''}${r.sets}×${esc(r.reps)}</span></div>`; }).join('') + '</div>' : ''}</div>`;
-  const toGo = Math.max(0, E.kcal(tgt) - E.kcal(ate));
-  h += `<div class="card warn"><div class="sb"><div><div class="mono">TODAY'S FUEL · ${E.label(tier).toUpperCase()} DAY</div><div style="display:flex;align-items:baseline;gap:6px"><span style="font:800 44px var(--disp)">${E.kcal(tgt)}</span><span class="mono ink">kcal</span></div></div><div style="text-align:right"><div class="mono ink">${E.kcal(ate)} eaten</div><div class="mono">${toGo} to go</div></div></div>
-  <div class="row" style="margin-top:8px">${[['Protein', ate.p, tgt.p, 'var(--acc)'], ['Carbs', ate.c, tgt.c, 'var(--run)'], ['Fat', ate.f, tgt.f, 'var(--warn)']].map(([l, v, t, c]) => `<div><div class="sb"><span class="mono ink">${l}</span><span class="mono">${v}/${t}</span></div><div class="bar" style="height:6px"><i style="width:${t ? Math.min(100, v / t * 100) : 0}%;background:${c}"></i></div></div>`).join('')}</div>
-  ${next ? `<p class="note ink">Next: ${esc(next.name)} at ${next.time} — P ${next.p} · C ${next.c} · F ${next.f}</p>` : ''}<div style="margin-top:10px;display:flex;gap:8px"><button class="btn pri sm" data-act="tab" data-v="fuel">Log food</button><button class="btn sm" data-act="tab" data-v="fuel">Meal plan</button></div></div>`;
-  if (ri) { h += `<div class="card run"><div class="mono">TODAY'S RUN</div>`; h += `<h3 class="h3">${esc(ri.title)}</h3><p class="note">${esc(ri.text)}</p>${statsHtml(ri.stats.slice(0, 2))}${ri.stats.length > 2 ? statsHtml(ri.stats.slice(2)) : ''}${ri.warmup ? `<p class="note">${esc(ri.warmup)}</p>` : ''}
-    <div class="row" style="margin-top:8px"><div style="flex:1.2"><label class="lbl">${def.run === 'ZONE2' || def.run === 'EASY' ? 'Min' : 'Reps / times'}</label><input data-ses="${w}|${day}|runA" class="t" placeholder="${def.run === 'ZONE2' || def.run === 'EASY' ? 'min' : 'e.g. 4:10 ×5'}" value="${esc(ses.runA || '')}"></div><div style="flex:.8"><label class="lbl">km</label><input data-ses="${w}|${day}|runDistance" inputmode="decimal" value="${esc(ses.runDistance || '')}"></div><div style="flex:.8"><label class="lbl">Avg HR</label><input data-ses="${w}|${day}|runHr" inputmode="numeric" value="${esc(ses.runHr || '')}"></div></div>${ses.runA || ses.runDistance ? '<div class="mono" style="color:var(--ok);margin-top:6px">Logged ✓</div>' : ''}</div>`; }
+  <div style="margin-top:8px">${blocks.map((b, i) => `<div class="sb" style="align-items:center;padding:9px 0;border-top:${i ? '1px solid var(--line)' : '0'}"><div style="display:flex;align-items:center;gap:12px;min-width:0">${stepDot(i, b.done)}<div style="min-width:0"><div class="note ink" style="margin:0;font-size:15px">${esc(b.title)}</div><div class="note" style="margin:0;font-size:12px">${esc(b.detail)}</div></div></div>${b.min ? `<span class="mono" style="flex:none">~${b.min} min</span>` : ''}</div>`).join('')}</div>
+  <button class="btn ${allDone ? 'on' : 'pri'}" style="width:100%;margin-top:10px" data-act="dayflow" data-w="${w}" data-d="${day}">${allDone ? 'Day done ✓' : blocks.some(b => b.done) ? 'Continue' : 'Start'}</button></div>`;
+  h += `<div class="card warn" data-act="tab" data-v="fuel" style="cursor:pointer"><div class="sb" style="align-items:flex-end"><div><div class="mono">TODAY'S FUEL · ${E.label(tier).toUpperCase()} DAY</div><div style="display:flex;align-items:baseline;gap:6px"><span style="font:800 44px var(--disp)">${E.kcal(tgt)}</span><span class="mono ink">kcal</span></div></div><div class="mono">${E.kcal(ate)} eaten ›</div></div>
+  <div class="row" style="margin-top:8px">${[[tgt.p, 'protein', 'var(--acc)'], [tgt.c, 'carbs', 'var(--run)'], [tgt.f, 'fat', 'var(--warn)']].map(([v, l, c]) => `<div class="kv1"><b style="color:${c}">${v} g</b><span>${l}</span></div>`).join('')}</div></div>`;
+  return h;
+}
+
+function dayView() {
+  const { w, day } = ui.flow; const { p, def, res, ses, blocks, doneSets, totalSets } = dayBlocks(w, day);
+  if (ui.flow.step == null) { ui.flow.step = blocks.findIndex(b => !b.done); if (ui.flow.step < 0) ui.flow.step = blocks.length; }
+  const step = ui.flow.step, cur = blocks[step];
+  let h = `<div class="sb" style="align-items:center"><div><div class="mono">${DAYF[E.DAYS.indexOf(day)]} · W${w}</div><h2 class="h2" style="margin-top:0;font-size:22px">${esc(def.title)}</h2></div><button class="btn sm" data-act="exitflow">Exit</button></div>`;
+  h += `<div class="prog" style="margin:8px 0 14px">${blocks.map((b, i) => `<i class="${i === step ? 'cur' : (b.done || i < step) ? 'done' : ''}"></i>`).join('')}</div>`;
+  if (!cur) return h + `<div class="mono">DAY COMPLETE</div><h1 class="h1" style="font-size:34px">All done.</h1><div class="card">${blocks.map((b, i) => `<div style="display:flex;gap:12px;align-items:center;padding:6px 0">${stepDot(i, true)}<div><div class="note ink" style="margin:0;font-size:15px">${esc(b.title)}</div><div class="note" style="margin:0;font-size:12px">${esc(b.detail)}</div></div></div>`).join('')}</div><button class="btn pri" style="width:100%" data-act="exitflow">Back to Today</button>`;
+  h += `<div class="mono">STEP ${step + 1} OF ${blocks.length}${cur.min ? ` · ~${cur.min} MIN` : ''}</div><h1 class="h1" style="font-size:34px">${esc(cur.title)}</h1>`;
+  const big = (label, kind) => `<button class="btn pri" style="width:100%;margin-top:4px" data-act="flownext" data-kind="${kind}">${label}</button>`;
+  if (cur.kind === 'run') { const ri = runInfo(def, w); const timed = def.run === 'ZONE2' || def.run === 'EASY';
+    h += `<div class="card run"><p class="note ink" style="font-size:15px">${esc(ri.text)}</p>${statsHtml(ri.stats.slice(0, 2))}${ri.stats.length > 2 ? statsHtml(ri.stats.slice(2)) : ''}${ri.warmup ? `<p class="note">${esc(ri.warmup)}</p>` : ''}</div>
+    <div class="card"><div class="mono">LOG (OPTIONAL)</div><div class="row" style="margin-top:6px"><div style="flex:1.2"><label class="lbl">${timed ? 'Min' : 'Reps / times'}</label><input data-ses="${w}|${day}|runA" class="t" placeholder="${timed ? 'min' : 'e.g. 4:10 ×5'}" value="${esc(ses.runA || '')}"></div><div style="flex:.8"><label class="lbl">km</label><input data-ses="${w}|${day}|runDistance" inputmode="decimal" value="${esc(ses.runDistance || '')}"></div><div style="flex:.8"><label class="lbl">Avg HR</label><input data-ses="${w}|${day}|runHr" inputmode="numeric" value="${esc(ses.runHr || '')}"></div></div></div>` + big('Run done ✓', 'run'); }
+  else if (cur.kind === 'lift') { h += `<div class="card">${def.exercises.map((e, i) => { const r = res[i]; if (r.skipped) return ''; return `<div class="sb" style="padding:5px 0"><span class="note ink" style="margin:0;font-size:15px">${esc(r.name)}</span><span class="mono ink">${r.targetKg != null ? (e.lift === 'pu' || e.lift === 'chin' ? '+' : '') + kg(r.targetKg) + ' kg · ' : ''}${r.sets}×${esc(r.reps)}</span></div>`; }).join('')}</div>
+    <button class="btn pri" style="width:100%;margin-top:4px" data-act="workout" data-w="${w}" data-d="${day}">${doneSets > 0 ? 'Continue lifting' : 'Start lifting'}</button>${doneSets > 0 ? `<button class="btn sm" style="margin-top:8px" data-act="flownext" data-kind="lift">Lifting done · next</button>` : ''}`; }
+  else if (cur.kind === 'conditioning' || cur.kind === 'finisher') { const skip = cur.text.startsWith('skip');
+    h += `<div class="card warn"><p class="note ink" style="font-size:15px;margin:0">${esc(cur.text)}</p></div>${skip ? '' : `<div class="card"><div class="mono">LOG (OPTIONAL)</div><div class="row" style="margin-top:6px"><div style="flex:1"><label class="lbl">Time / rounds</label><input data-ses="${w}|${day}|condTime" class="t" placeholder="m:ss" value="${esc(ses.condTime || '')}"></div><div style="flex:1.4"><label class="lbl">Notes</label><input data-ses="${w}|${day}|condNotes" class="t" value="${esc(ses.condNotes || '')}"></div></div></div>`}` + big(skip ? 'Skipped · next' : 'Done ✓', 'cond'); }
+  else if (cur.kind === 'recovery') { h += `<div class="card ok">${(def.recovery || []).map(r => `<div style="display:flex;gap:8px;padding:4px 0"><span class="note ink" style="margin:0">•</span><div><div class="note ink" style="margin:0;font-size:15px">${esc(r[0])}</div>${r[1] ? `<div class="note" style="margin:0;font-size:12px">${esc(r[1])}</div>` : ''}</div></div>`).join('')}</div><p class="note">Tick the checklist and do the Sunday check-in in Progress.</p>` + big('Recovery done ✓', 'recovery'); }
+  if (step > 0) h += `<button class="btn sm" style="margin-top:8px" data-act="flowprev">‹ Previous step</button>`;
   return h;
 }
 
@@ -368,6 +385,7 @@ function render() {
   const v = $('#view'), top = $('#top');
   if (!S.cfg.onboarded) { top.hidden = true; v.innerHTML = ui.pick === undefined || ui.onb !== true ? welcome() : onboarding(); }
   else if (ui.workout) { top.hidden = true; v.innerHTML = workoutView(); wake(S.cfg.keepOn); }
+  else if (ui.flow) { top.hidden = true; v.innerHTML = dayView(); wake(false); }
   else { top.hidden = false; wake(false); v.innerHTML = { today: todayView, train: trainView, fuel: fuelView, prog: progView, setup: setupView }[ui.tab](); $('#menuLabel').textContent = TABS.find(t => t[0] === ui.tab)[1]; $('#profName').textContent = (S.cfg.name || 'Profile').toUpperCase(); $('#profImg').src = avatarSrc(); $('#dd').innerHTML = TABS.map(t => `<button class="${t[0] === ui.tab ? 'on' : ''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join(''); }
   $('#sheet').innerHTML = plateSheet(); drawCharts();
   if (fp) { const n = document.querySelector(`[data-p="${fp}"],[data-ck="${fp}"],[data-ses="${fp}"],#${CSS.escape(fp)}`); if (n && n.tagName === 'INPUT') { n.focus(); try { n.setSelectionRange(sel, sel); } catch (e) {} } }
@@ -385,7 +403,6 @@ document.addEventListener('click', ev => {
   if (a === 'mode') { S.cfg.mode = v; persist(); return render(); }
   if (a === 'week') { ui.w = +v; return render(); } if (a === 'day') { ui.d = +v; render(); return window.scrollTo(0, 0); }
   if (a === 'expand') { ui.expanded[el.dataset.id] = true; return render(); }
-  if (a === 'showex') { ui.showEx = !ui.showEx; return render(); }
   if (a === 'why') { ui.why = !ui.why; return render(); }
   if (a === 'recov') { const k = `${plan().id}|${S.cfg.cycle}|${ui.w}|${el.dataset.i}`; S.recovery[k] = !S.recovery[k]; persist(); return render(); }
   if (a === 'sessdone') { const s = getSes(+el.dataset.w, el.dataset.d); setSes(+el.dataset.w, el.dataset.d, { done: !s.done }); return render(); }
@@ -394,7 +411,11 @@ document.addEventListener('click', ev => {
   if (a === 'warm') { ui.warm[el.dataset.id] = !ui.warm[el.dataset.id]; return render(); }
   if (a === 'warmtick') { const { w, day } = ui.workout; const s = getSet(w, day, 'wu:' + el.dataset.id, 0); setSet(w, day, 'wu:' + el.dataset.id, 0, { ...s, done: !s.done, kg: el.dataset.kg, reps: el.dataset.reps, ts: Date.now() }); return render(); }
   if (a === 'workout') { ui.workout = { w: +el.dataset.w, day: el.dataset.d }; ui.gi = null; ui.finished = false; ui.prs = []; render(); return window.scrollTo(0, 0); }
-  if (a === 'exitworkout') { ui.workout = null; ui.tab = 'today'; render(); return window.scrollTo(0, 0); }
+  if (a === 'exitworkout') { const wk = ui.workout; ui.workout = null; ui.tab = 'today'; if (ui.flow && wk) { const { blocks, ses, doneSets, totalSets } = dayBlocks(wk.w, wk.day); if (blocks[ui.flow.step] && blocks[ui.flow.step].kind === 'lift' && (ses.done || (totalSets > 0 && doneSets >= totalSets))) ui.flow.step++; } render(); return window.scrollTo(0, 0); }
+  if (a === 'dayflow') { ui.flow = { w: +el.dataset.w, day: el.dataset.d, step: null }; render(); return window.scrollTo(0, 0); }
+  if (a === 'exitflow') { ui.flow = null; ui.tab = 'today'; render(); return window.scrollTo(0, 0); }
+  if (a === 'flowprev') { ui.flow.step--; render(); return window.scrollTo(0, 0); }
+  if (a === 'flownext') { const { w, day } = ui.flow, s = getSes(w, day), k = el.dataset.kind; if (k === 'run' && !(s.runA || s.runDistance || s.runNotes)) setSes(w, day, { runNotes: 'done' }); if (k === 'cond' && !(s.condTime || s.condRounds || s.condNotes)) setSes(w, day, { condNotes: 'done' }); if ((k === 'lift' || k === 'recovery') && !s.done) setSes(w, day, { done: true }); ui.flow.step++; render(); return window.scrollTo(0, 0); }
   if (a === 'prevg') { ui.gi--; render(); return window.scrollTo(0, 0); } if (a === 'nextg') { ui.gi++; render(); return window.scrollTo(0, 0); }
   if (a === 'finish') { ui.finished = true; setSes(ui.workout.w, ui.workout.day, { done: true }); render(); return window.scrollTo(0, 0); }
   if (a === 'share') { const text = el.dataset.text; if (navigator.share) navigator.share({ text }).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(text); alert('Copied to clipboard.'); } return; }

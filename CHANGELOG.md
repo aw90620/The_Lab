@@ -1,3 +1,8 @@
+## v1.13
+- Today condensed: the day's blocks in order + one Start button; Fuel shows only the day's calories and macros (tap for logging and the meal plan); run card and week stats removed
+- Start opens a guided day: run (targets + log + Run done) → lift (workout mode) → conditioning/finisher → recovery, resuming at the first unfinished block, ending on a day summary
+- Both platforms
+
 ## v1.12
 - Today: a numbered plan for the day in order (run / lift / conditioning / finisher / recovery) with status, time and one-line detail; exercise list behind a tap; run card only when there is a run
 - Train: the day's rationale folds behind "Why this day"; shorter notes in Setup

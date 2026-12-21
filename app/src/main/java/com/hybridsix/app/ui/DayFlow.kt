@@ -1,0 +1,132 @@
+package com.hybridsix.app.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Text
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hybridsix.app.App
+import com.hybridsix.app.data.SessionLog
+import com.hybridsix.app.data.Settings
+import com.hybridsix.engine.Plans
+import com.hybridsix.engine.Weekday
+
+/**
+ * The guided day: one block at a time, in the plan's order (run → lift → finisher …).
+ * Start lands on the first unfinished block; each block ends with one "Done" button that moves on.
+ */
+@Composable
+fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
+    val app = App.instance; val dao = app.db.dao()
+    val plan = s.plan; val def = plan.day(day)
+    val resolved = remember(week, day, s) { def.exercises.map { Plans.resolve(plan, it, week, s.liftConfigs, s.deloadWeek) } }
+    val sets by dao.sets(plan.id, s.cycle, week, day.name).collectAsStateWithLifecycle(emptyList())
+    val sessions by dao.sessions(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
+    val session = sessions.firstOrNull { it.week == week && it.day == day.name } ?: SessionLog(SessionLog.id(plan.id, s.cycle, week, day.name), s.cycle, week, day.name, plan = plan.id)
+    fun save(f: (SessionLog) -> SessionLog) = app.io { dao.upsert(f(session)) }
+    val totalSets = resolved.filter { !it.skipped }.sumOf { it.sets }
+    val doneSets = sets.count { it.done }
+    val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session.done, session.runLogged(), session.condLogged())
+    var step by rememberSaveable { mutableStateOf(blocks.indexOfFirst { !it.done }.let { if (it < 0) blocks.size else it }) }
+    var liftOpen by rememberSaveable { mutableStateOf(false) }
+    BackHandler { if (liftOpen) liftOpen = false else onExit() }
+
+    val cur = blocks.getOrNull(step)
+    // The lift block is the full workout screen; it hands back when the lift is finished or left.
+    if (cur?.kind == "lift" && liftOpen) {
+        WorkoutScreen(s, week, day) { liftOpen = false; if (session.done || doneSets >= totalSets) step++ }
+        return
+    }
+
+    Column(Modifier.fillMaxSize().background(P.bg).statusBarsPadding().navigationBarsPadding()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Column { MonoText("${day.full()} · W$week", size = 11); H2(def.title, size = 22) }
+            Btn("Exit", small = true) { onExit() }
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            blocks.forEachIndexed { i, b -> Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(if (i == step) P.acc else if (b.done || i < step) P.ok else P.line)) }
+        }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            Spacer(Modifier.height(14.dp))
+            if (cur == null) {
+                MonoText("DAY COMPLETE", size = 11)
+                H1("All done.", size = 34)
+                Card { blocks.forEachIndexed { i, b -> Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { StepDot(i, true); Spacer(Modifier.width(12.dp)); Column { Note(b.title, color = P.ink, size = 15); Note(b.detail, size = 12) } } } }
+                Spacer(Modifier.height(10.dp)); Btn("Back to Today", primary = true) { onExit() }
+                return@Column
+            }
+            MonoText("STEP ${step + 1} OF ${blocks.size}" + (cur.minutes?.let { " · ~$it MIN" } ?: ""), size = 11)
+            H1(cur.title, size = 34)
+            when (cur.kind) {
+                "run" -> {
+                    val ri = runInfo(s, def, week)!!
+                    Card(accent = P.run) {
+                        Note(ri.text, color = P.ink, size = 15)
+                        ri.stats.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { pair.forEach { (v, l) -> Stat(v, l, Modifier.weight(1f), P.run) } } }
+                        if (ri.warmup.isNotBlank()) { Spacer(Modifier.height(6.dp)); Note(ri.warmup, size = 12) }
+                    }
+                    Card {
+                        MonoText("LOG (OPTIONAL)", size = 11)
+                        val timed = def.run == "ZONE2" || def.run == "EASY"
+                        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Labeled(if (timed) "Min" else "Reps / times", Modifier.weight(1.2f)) { Field(session.runA, { v -> save { it.copy(runA = v) } }, placeholder = if (timed) "min" else "e.g. 4:10 ×5", decimal = timed) }
+                            Labeled("km", Modifier.weight(0.8f)) { Field(session.runDistance, { v -> save { it.copy(runDistance = v) } }, decimal = true, center = true) }
+                            Labeled("Avg HR", Modifier.weight(0.8f)) { Field(session.runHr, { v -> save { it.copy(runHr = v) } }, numeric = true, center = true) }
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Btn("Run done ✓", primary = true, modifier = Modifier.fillMaxWidth()) { if (!session.runLogged()) save { it.copy(runNotes = "done") }; step++ }
+                }
+                "lift" -> {
+                    Card {
+                        def.exercises.forEachIndexed { i, e -> val r = resolved[i]; if (!r.skipped) Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) { Note(r.name, color = P.ink, size = 15); MonoText((r.targetKg?.let { (if (e.lift == "pu" || e.lift == "chin") "+" else "") + it.kg() + " kg · " } ?: "") + "${r.sets}×${r.reps}", color = P.ink, size = 13) } }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Btn(if (doneSets > 0) "Continue lifting" else "Start lifting", primary = true, modifier = Modifier.fillMaxWidth()) { liftOpen = true }
+                    if (doneSets > 0) { Spacer(Modifier.height(8.dp)); Btn("Lifting done · next", small = true) { if (!session.done) save { it.copy(done = true) }; step++ } }
+                }
+                "conditioning", "finisher" -> {
+                    val text = if (cur.kind == "finisher") def.finisherFor(week) ?: "" else def.conditioningFor(week)
+                    Card(accent = P.warn) { Note(text, color = P.ink, size = 15) }
+                    if (!text.startsWith("skip")) Card {
+                        MonoText("LOG (OPTIONAL)", size = 11)
+                        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Labeled("Time / rounds", Modifier.weight(1f)) { Field(session.condTime, { v -> save { it.copy(condTime = v) } }, placeholder = "m:ss") }
+                            Labeled("Notes", Modifier.weight(1.4f)) { Field(session.condNotes, { v -> save { it.copy(condNotes = v) } }) }
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Btn(if (text.startsWith("skip")) "Skipped · next" else "Done ✓", primary = true, modifier = Modifier.fillMaxWidth()) { if (!session.condLogged()) save { it.copy(condNotes = "done") }; step++ }
+                }
+                "recovery" -> {
+                    Card(accent = P.ok) { def.recovery.forEach { r -> Row(Modifier.padding(vertical = 4.dp)) { Note("•  ", color = P.ink, size = 15); Column { Note(r[0], color = P.ink, size = 15); if (r.size > 1) Note(r[1], size = 12) } } } }
+                    Note("Tick the checklist and do the Sunday check-in in Progress.", size = 12)
+                    Spacer(Modifier.height(8.dp))
+                    Btn("Recovery done ✓", primary = true, modifier = Modifier.fillMaxWidth()) { if (!session.done) save { it.copy(done = true) }; step++ }
+                }
+            }
+            if (step > 0) { Spacer(Modifier.height(8.dp)); Btn("‹ Previous step", small = true) { step-- } }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+fun StepDot(i: Int, done: Boolean) {
+    Box(Modifier.size(28.dp).clip(RoundedCornerShape(14.dp)).background(if (done) P.ok else P.inset), contentAlignment = Alignment.Center) {
+        Text(if (done) "✓" else "${i + 1}", fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = if (done) androidx.compose.ui.graphics.Color.White else P.ink)
+    }
+}
+
+fun SessionLog.runLogged() = runA.isNotBlank() || runDistance.isNotBlank() || runNotes.isNotBlank()
+fun SessionLog.condLogged() = condTime.isNotBlank() || condRounds.isNotBlank() || condNotes.isNotBlank()

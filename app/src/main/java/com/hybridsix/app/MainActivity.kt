@@ -68,7 +68,7 @@ fun Shell(s: Settings) {
     LaunchedEffect(Unit) { if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS) }
 
     val w = workout
-    if (w != null) { WorkoutScreen(s, w.first, w.second) { workoutKey = "" }; return }
+    if (w != null) { DayFlowScreen(s, w.first, w.second) { workoutKey = "" }; return }
 
     var menu by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(P.bg).statusBarsPadding()) {
