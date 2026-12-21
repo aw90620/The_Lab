@@ -754,7 +754,11 @@
     }
    ],
    "conditioning": "",
-   "conditioningLog": false
+   "conditioningLog": false,
+   "order": [
+    "run",
+    "lift"
+   ]
   },
   {
    "day": "TUE",
@@ -1139,6 +1143,10 @@
     "6 min easy",
     "12 min",
     "8 min"
+   ],
+   "order": [
+    "lift",
+    "finisher"
    ]
   },
   {
@@ -1248,7 +1256,11 @@
     }
    ],
    "conditioning": "",
-   "conditioningLog": false
+   "conditioningLog": false,
+   "order": [
+    "run",
+    "lift"
+   ]
   },
   {
    "day": "THU",
@@ -1517,6 +1529,10 @@
     "2 rounds easy",
     "5 rounds",
     "skip (test week)"
+   ],
+   "order": [
+    "lift",
+    "finisher"
    ]
   },
   {
@@ -1625,6 +1641,10 @@
     "Deload: Part A 3 × 6 min · Part B 2 rounds easy",
     "Part A 4 × 8 min, a bit more output than W3 · Part B 4 rounds",
     "Part A 3 × 6 min easy · Part B skip"
+   ],
+   "order": [
+    "conditioning",
+    "lift"
    ]
   },
   {
@@ -1893,6 +1913,10 @@
     "4 min easy",
     "10 min",
     "skip"
+   ],
+   "order": [
+    "lift",
+    "finisher"
    ]
   },
   {
@@ -1925,6 +1949,9 @@
      "Check-in",
      "Fill in the weekly check-in in Progress."
     ]
+   ],
+   "order": [
+    "recovery"
    ]
   }
  ],

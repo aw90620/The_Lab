@@ -94,6 +94,8 @@ data class DayDef(
     val finisher: String = "",
     val finisherNote: String = "",
     val finisherByWeek: List<String> = emptyList(),
+    /** The day's blocks in the order to do them: run, lift, conditioning, finisher, recovery. */
+    val order: List<String> = emptyList(),
 ) {
     fun conditioningFor(week: Int) = conditioningByWeek.getOrNull(week - 1)?.let { if (conditioning.isBlank()) it else "$it. $conditioning" } ?: conditioning
     fun finisherFor(week: Int) = finisherByWeek.getOrNull(week - 1)

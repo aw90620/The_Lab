@@ -382,7 +382,12 @@
     }
    ],
    "conditioning": "10 min EMOM: 12 Cal row / 10 burpees, alternating.",
-   "run": "ZONE2"
+   "run": "ZONE2",
+   "order": [
+    "lift",
+    "conditioning",
+    "run"
+   ]
   },
   {
    "day": "TUE",
@@ -456,7 +461,12 @@
     }
    ],
    "conditioning": "5 rounds: 12 wall balls / 10 push-ups / 8 burpees.",
-   "run": "VO2MAX"
+   "run": "VO2MAX",
+   "order": [
+    "lift",
+    "conditioning",
+    "run"
+   ]
   },
   {
    "day": "WED",
@@ -520,7 +530,11 @@
     }
    ],
    "conditioning": "8 min easy bike. Recovery flush.",
-   "conditioningLog": false
+   "conditioningLog": false,
+   "order": [
+    "lift",
+    "conditioning"
+   ]
   },
   {
    "day": "THU",
@@ -615,7 +629,12 @@
     }
    ],
    "conditioning": "Every 90 sec for 10 rounds: 10 Cal ski / 5 burpees.",
-   "run": "INTERVALS"
+   "run": "INTERVALS",
+   "order": [
+    "lift",
+    "conditioning",
+    "run"
+   ]
   },
   {
    "day": "FRI",
@@ -668,7 +687,11 @@
      "rest": 60
     }
    ],
-   "conditioning": "12 min AMRAP: 10 KB swings / 10 box step-overs / 250 m row."
+   "conditioning": "12 min AMRAP: 10 KB swings / 10 box step-overs / 250 m row.",
+   "order": [
+    "lift",
+    "conditioning"
+   ]
   },
   {
    "day": "SAT",
@@ -702,7 +725,11 @@
     }
    ],
    "conditioning": "ATHX, 5 rounds: 250 m run / 10 DB snatches / 10 burpee box jump-overs / 12 KB swings.",
-   "athx": true
+   "athx": true,
+   "order": [
+    "lift",
+    "conditioning"
+   ]
   },
   {
    "day": "SUN",
@@ -734,6 +761,9 @@
      "Sleep",
      "8–9 hours tonight."
     ]
+   ],
+   "order": [
+    "recovery"
    ]
   }
  ],

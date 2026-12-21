@@ -64,49 +64,45 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
             Stat("$streak", if (streak == 1) "full week in a row" else "full weeks in a row", Modifier.weight(1f), if (streak > 0) P.ok else P.ink)
         }
 
-        // Workout hero
+        // The day in order
+        val condLogged = session?.let { it.condTime.isNotBlank() || it.condRounds.isNotBlank() || it.condNotes.isNotBlank() } == true
+        val runLogged = session?.let { it.runA.isNotBlank() || it.runDistance.isNotBlank() } == true
+        val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session?.done == true, runLogged, condLogged)
+        var showEx by remember { mutableStateOf(false) }
         Card(accent = if (day == Weekday.SUN) P.ok else P.acc) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f)) {
-                    MonoText("TODAY'S SESSION", size = 11)
-                    H1(def.title, size = 36)
-                    Note(def.subtitle, size = 14)
-                }
+                Column(Modifier.weight(1f)) { MonoText("TODAY · ${day.full().uppercase()}", size = 11); H1(def.title, size = 34) }
                 Pill(def.tag, when (def.load) { "HARD" -> P.acc; "MODERATE" -> P.warn; else -> P.ok })
             }
-            if (day == Weekday.SUN) {
-                Spacer(Modifier.height(8.dp)); Note("Stretch, walk, mobility, sleep. Tick them off in Train. Tonight: Sunday check-in in Progress.", color = P.ink, size = 14)
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Btn("Recovery checklist", primary = true, small = true) { onOpen(Tab.TRAIN) }; Btn("Check-in", small = true) { onOpen(Tab.PROG) } }
-            } else {
-                Spacer(Modifier.height(10.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Stat("${active.size}", "exercises", Modifier.weight(1f))
-                    Stat("$doneSets/$totalSets", "sets", Modifier.weight(1f))
-                    Stat("~$estMin", "min", Modifier.weight(1f))
+            Spacer(Modifier.height(8.dp))
+            blocks.forEachIndexed { i, b ->
+                if (i > 0) Divider()
+                Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(28.dp).clip(RoundedCornerShape(14.dp)).background(if (b.done) P.ok else P.inset), contentAlignment = Alignment.Center) { Text(if (b.done) "✓" else "${i + 1}", fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = if (b.done) androidx.compose.ui.graphics.Color.White else P.ink) }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) { Note(b.title, color = P.ink, size = 15); Note(b.detail, size = 12) }
+                    b.minutes?.let { MonoText("~$it min", size = 11) }
                 }
-                Spacer(Modifier.height(10.dp))
-                if (def.duration.isNotBlank()) { Spacer(Modifier.height(6.dp)); MonoText(def.duration + (if (plan.deloadWeek == week) " · DELOAD WEEK" else if (plan.testWeek == week) " · TEST WEEK" else ""), size = 11) }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                when {
+                    day == Weekday.SUN -> { Btn("Recovery checklist", primary = true, small = true) { onOpen(Tab.TRAIN) }; Btn("Check-in", small = true) { onOpen(Tab.PROG) } }
+                    session?.done == true -> Btn("Session done ✓", on = true, small = true) { onOpen(Tab.TRAIN) }
+                    def.exercises.isNotEmpty() -> { Btn(if (doneSets > 0) "Continue workout" else "Start workout", primary = true, small = true) { onStartWorkout(week, day) }; Btn(if (showEx) "Hide exercises" else "Exercises", small = true) { showEx = !showEx } }
+                    else -> Btn("Open session", primary = true, small = true) { onOpen(Tab.TRAIN) }
+                }
+            }
+            if (showEx) {
+                Spacer(Modifier.height(8.dp))
                 resolved.forEachIndexed { i, r ->
-                    val e = def.exercises[i]
-                    if (r.skipped) return@forEachIndexed
+                    val e = def.exercises[i]; if (r.skipped) return@forEachIndexed
                     val d = sets.count { it.exerciseId == e.id && it.done }
                     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(if (d >= r.sets) P.ok else if (d > 0) P.warn else P.line))
-                        Spacer(Modifier.width(10.dp))
-                        Note(r.name, color = P.ink, size = 14, )
-                        Spacer(Modifier.weight(1f))
-                        MonoText((r.targetKg?.let { (if (e.lift == "pu") "+" else "") + it.kg() + " kg · " } ?: "") + "${r.sets}×${r.reps} · rest ${Running.formatTime(r.rest)}", size = 11)
+                        Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(if (d >= r.sets) P.ok else if (d > 0) P.warn else P.line)); Spacer(Modifier.width(10.dp))
+                        Note(r.name, color = P.ink, size = 14); Spacer(Modifier.weight(1f))
+                        MonoText((r.targetKg?.let { (if (e.lift == "pu" || e.lift == "chin") "+" else "") + it.kg() + " kg · " } ?: "") + "${r.sets}×${r.reps}", size = 11)
                     }
-                }
-                val cond = def.conditioningFor(week)
-                if (cond.isNotBlank() && cond != "None.") { Spacer(Modifier.height(6.dp)); Note(if (def.exercises.isEmpty()) cond else "Then: $cond", size = 13) }
-                def.finisherFor(week)?.let { f -> Spacer(Modifier.height(6.dp)); Note("Finisher · ${def.finisher}: $f", color = if (f.startsWith("skip")) P.mute else P.ink, size = 13) }
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (session?.done == true) Btn("Session done ✓", on = true, small = true) { onOpen(Tab.TRAIN) }
-                    else Btn(if (doneSets > 0) "Continue workout" else "Start workout", primary = true, small = true) { onStartWorkout(week, day) }
-                    Btn("Full session", small = true) { onOpen(Tab.TRAIN) }
                 }
             }
         }
@@ -130,11 +126,11 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
         }
 
         // Run
-        Card(accent = P.run) {
+        val ri0 = runInfo(s, def, week)
+        if (ri0 != null) Card(accent = P.run) {
             MonoText("TODAY'S RUN", size = 11)
-            val ri = runInfo(s, def, week)
-            if (ri == null) { H3("No run today", size = 22); val cond = def.conditioningFor(week); Note(if (cond.isNotBlank() && cond != "None." && def.exercises.isNotEmpty()) "Engine instead: $cond" else if (cond.isNotBlank() && cond != "None.") cond else "Recovery for the legs.", size = 13) }
-            else {
+            val ri = ri0
+            run {
                 H3(ri.title, size = 22)
                 Note(ri.text, size = 13)
                 ri.stats.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { pair.forEach { (v, l) -> Stat(v, l, Modifier.weight(1f), P.run) } } }

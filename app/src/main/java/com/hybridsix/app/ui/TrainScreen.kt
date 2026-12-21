@@ -114,7 +114,7 @@ fun TrainScreen(s: Settings) {
                 return@Column
             }
 
-            if (def.why.isNotBlank()) Note(def.why, size = 13)
+            if (def.why.isNotBlank()) { var why by remember { mutableStateOf(false) }; MonoText(if (why) "▾ WHY THIS DAY" else "▸ WHY THIS DAY", color = P.ink, size = 11, modifier = Modifier.clickable { why = !why }); if (why) Note(def.why, size = 13) }
             var total = 0; var done = 0
             def.exercises.forEach { e ->
                 val r = Plans.resolve(plan, e, week, liftConfigs, s.deloadWeek)

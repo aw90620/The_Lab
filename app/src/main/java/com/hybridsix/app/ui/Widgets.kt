@@ -42,8 +42,8 @@ fun Note(text: String, color: Color = P.mute, size: Int = 13) =
     Text(text, fontFamily = Body, fontSize = size.sp, color = color, lineHeight = (size * 1.4).sp)
 
 @Composable
-fun MonoText(text: String, color: Color = P.mute, size: Int = 12, weight: FontWeight = FontWeight.Medium) =
-    Text(text, fontFamily = Mono, fontSize = size.sp, color = color, fontWeight = weight)
+fun MonoText(text: String, color: Color = P.mute, size: Int = 12, weight: FontWeight = FontWeight.Medium, modifier: Modifier = Modifier) =
+    Text(text, fontFamily = Mono, fontSize = size.sp, color = color, fontWeight = weight, modifier = modifier)
 
 @Composable
 fun Label(text: String) =

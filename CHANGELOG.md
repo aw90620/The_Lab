@@ -1,3 +1,8 @@
+## v1.12
+- Today: a numbered plan for the day in order (run / lift / conditioning / finisher / recovery) with status, time and one-line detail; exercise list behind a tap; run card only when there is a run
+- Train: the day's rationale folds behind "Why this day"; shorter notes in Setup
+- Both platforms
+
 ## v1.11
 - Profiles: your name and photo top-right (tap to open Setup); set in onboarding, edit in Setup → Profile. The wolf remains the app icon and the default avatar
 

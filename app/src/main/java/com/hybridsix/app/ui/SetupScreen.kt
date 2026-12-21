@@ -28,7 +28,7 @@ fun SetupScreen(s: Settings) {
 
         H2("Plan", modifier = Modifier.padding(top = 22.dp))
         Card {
-            Note("Each plan keeps its own logs. Switching changes the sessions, the day types and so the macros; your settings and lifts carry over.", size = 12)
+            Note("Each plan keeps its own logs; macros follow the plan.", size = 12)
             Spacer(Modifier.height(8.dp))
             Plans.all.forEach { p -> PlanCard(p, s.planId == p.id) { if (s.planId != p.id) save { it.copy(planId = p.id, tierOverride = null) } } }
         }
@@ -44,7 +44,7 @@ fun SetupScreen(s: Settings) {
                 Chip("Cut", s.goalMode == GoalMode.CUT, modifier = Modifier.weight(1f)) { save { it.copy(goalMode = GoalMode.CUT) } }
                 Chip("Maintain", s.goalMode == GoalMode.MAINTAIN, modifier = Modifier.weight(1f)) { save { it.copy(goalMode = GoalMode.MAINTAIN) } }
             }
-            Note("Cut switches to Maintain when a Sunday check-in average reaches the target. Bodyweight updates from the latest check-in.", size = 12)
+            Note("Cut switches to Maintain at the target. Bodyweight follows the Sunday check-in.", size = 12)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Labeled("Max HR (bpm)", Modifier.weight(1f)) { Field(s.maxHr?.toString() ?: "", { v -> save { it.copy(maxHr = v.i()) } }, numeric = true, placeholder = "190") }
