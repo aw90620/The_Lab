@@ -72,6 +72,7 @@ data class CheckInRow(
 @Entity(tableName = "photo")
 data class Photo(@PrimaryKey(autoGenerate = true) val id: Long = 0, val date: String, val file: String, val note: String = "", val weightKg: String = "")
 
+@Serializable
 @Entity(tableName = "time_trial")
 data class TimeTrial(@PrimaryKey val id: String, val cycle: Int, val week1: String = "", val week6: String = "", @ColumnInfo(defaultValue = "athx") val plan: String = "athx")
 
