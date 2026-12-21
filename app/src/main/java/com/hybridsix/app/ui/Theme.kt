@@ -2,10 +2,8 @@
 
 package com.hybridsix.app.ui
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -21,16 +19,15 @@ data class Palette(
     val acc: Color, val accInk: Color, val run: Color, val ok: Color, val warn: Color, val inset: Color,
 )
 
-val LightPalette = Palette(
-    bg = Color(0xFFE6E8E5), card = Color(0xFFF4F5F2), ink = Color(0xFF14181B), mute = Color(0xFF59646C), line = Color(0xFFC6CCC8),
-    acc = Color(0xFFC3301D), accInk = Color.White, run = Color(0xFF1D5C88), ok = Color(0xFF2B7A4B), warn = Color(0xFFA86A12), inset = Color(0xFFE9ECE8),
+/** The wolf: near-black coat, amber eyes. One palette, whatever the system setting. */
+val WolfPalette = Palette(
+    bg = Color(0xFF0A0A0B), card = Color(0xFF141416), ink = Color(0xFFECE8E1), mute = Color(0xFF8C8780), line = Color(0xFF26262A),
+    acc = Color(0xFFE8851C), accInk = Color(0xFF120800), run = Color(0xFF6FA7C7), ok = Color(0xFF5FB07A), warn = Color(0xFFD9A441), inset = Color(0xFF1C1C1F),
 )
-val DarkPalette = Palette(
-    bg = Color(0xFF0F1316), card = Color(0xFF171D21), ink = Color(0xFFE8ECEA), mute = Color(0xFF8A969E), line = Color(0xFF2A333A),
-    acc = Color(0xFFFF5B45), accInk = Color(0xFF1A0A07), run = Color(0xFF74B7E4), ok = Color(0xFF62C48C), warn = Color(0xFFE5AC40), inset = Color(0xFF1E262B),
-)
+val LightPalette = WolfPalette
+val DarkPalette = WolfPalette
 
-val LocalPalette = staticCompositionLocalOf { LightPalette }
+val LocalPalette = staticCompositionLocalOf { WolfPalette }
 val P: Palette @Composable get() = LocalPalette.current
 
 private fun w(weight: Int) = FontVariation.Settings(FontVariation.weight(weight))
@@ -51,10 +48,8 @@ val Mono = FontFamily(
 
 @Composable
 fun HybridTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
-    val p = if (dark) DarkPalette else LightPalette
-    val scheme = if (dark) darkColorScheme(primary = p.acc, background = p.bg, surface = p.card, onBackground = p.ink, onSurface = p.ink, outline = p.line)
-    else lightColorScheme(primary = p.acc, background = p.bg, surface = p.card, onBackground = p.ink, onSurface = p.ink, outline = p.line)
+    val p = WolfPalette
+    val scheme = darkColorScheme(primary = p.acc, background = p.bg, surface = p.card, onBackground = p.ink, onSurface = p.ink, outline = p.line, surfaceContainer = p.card, surfaceContainerHigh = p.card)
     androidx.compose.runtime.CompositionLocalProvider(LocalPalette provides p) {
         MaterialTheme(colorScheme = scheme, content = content)
     }

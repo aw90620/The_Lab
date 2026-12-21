@@ -81,14 +81,12 @@ fun SessionClock(sets: List<SetLog>): String? {
     return Running.formatTime(((now - start) / 1000).toInt().coerceAtLeast(0))
 }
 
-/** Warm-up ramp for a working load: bar, then 40 / 60 / 80 %, rounded to 2.5 kg. Pull-ups and chin-ups ramp by reps at bodyweight. */
+/** One warm-up set for a working load: 60% × 5, rounded to 2.5 kg (the bar × 8 for light loads; bodyweight × 5 for pull-ups and chin-ups). */
 data class WarmupSet(val kg: Double?, val reps: Int, val label: String)
 fun warmups(target: Double, bodyweightLift: Boolean, bar: Double = 20.0): List<WarmupSet> {
-    if (bodyweightLift) return listOf(WarmupSet(null, 5, "bodyweight"), WarmupSet(null, 3, "bodyweight"), WarmupSet(Lifting.roundToStep(target * 0.5, 1.25), 2, "50%"))
-    if (target <= bar + 10) return listOf(WarmupSet(bar, 8, "bar"))
-    val out = mutableListOf(WarmupSet(bar, 8, "bar"))
-    listOf(0.4 to 6, 0.6 to 4, 0.8 to 2).forEach { (p, r) -> val k = Lifting.roundToStep(target * p, 2.5); if (k > bar && k < target) out += WarmupSet(k, r, "${(p * 100).toInt()}%") }
-    return out
+    if (bodyweightLift) return listOf(WarmupSet(null, 5, "bodyweight"))
+    val k = Lifting.roundToStep(target * 0.6, 2.5)
+    return listOf(if (k <= bar) WarmupSet(bar, 8, "bar") else WarmupSet(k, 5, "60%"))
 }
 
 /** Target RIR parsed from an effort string such as "2 RIR" or "1–2 RIR"; null for RPE/controlled. */

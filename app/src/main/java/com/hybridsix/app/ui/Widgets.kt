@@ -76,9 +76,9 @@ fun Pill(text: String, color: Color) {
 
 @Composable
 fun Chip(text: String, on: Boolean, current: Boolean = false, dot: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val bg = if (on) P.ink else P.card
-    val fg = if (on) P.bg else if (current) P.acc else P.ink
-    val border = if (on) P.ink else if (current) P.acc else P.line
+    val bg = if (on) P.acc else P.card
+    val fg = if (on) P.accInk else if (current) P.acc else P.ink
+    val border = if (on) P.acc else if (current) P.acc else P.line
     Box(
         modifier
             .clip(RoundedCornerShape(6.dp)).background(bg).border(1.dp, border, RoundedCornerShape(6.dp))
@@ -91,10 +91,10 @@ fun Chip(text: String, on: Boolean, current: Boolean = false, dot: Boolean = fal
 }
 
 @Composable
-fun Btn(text: String, primary: Boolean = false, on: Boolean = false, small: Boolean = false, enabled: Boolean = true, inverse: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val bg = when { on -> P.ok; primary -> P.ink; else -> Color.Transparent }
-    val fg = when { on -> Color.White; primary -> P.bg; inverse -> P.bg; else -> P.ink }
-    val border = if (on) P.ok else if (inverse) P.bg else P.ink
+fun Btn(text: String, primary: Boolean = false, on: Boolean = false, small: Boolean = false, enabled: Boolean = true, inverse: Boolean = false, dark: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val bg = when { on -> P.ok; primary -> P.acc; dark -> P.accInk; else -> Color.Transparent }
+    val fg = when { on -> Color.White; primary -> P.accInk; dark -> P.acc; inverse -> P.bg; else -> P.ink }
+    val border = if (on) P.ok else if (dark) P.accInk else if (inverse) P.bg else if (primary) P.acc else P.line
     Box(
         modifier
             .clip(RoundedCornerShape(8.dp)).background(if (enabled) bg else bg.copy(alpha = 0.4f))

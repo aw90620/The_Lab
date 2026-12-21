@@ -1,3 +1,8 @@
+## v1.5
+- Wolf theme: near-black with amber accents, used in all system settings; amber rest panel, primary buttons and selected chips
+- RIR removed from set rows
+- Warm-up is one set: 60% × 5 (bar × 8 for light loads, bodyweight × 5 for pull-ups and chin-ups)
+
 ## v1.4
 - Warm-up ramp per main lift (bar, 40/60/80%) with its own ticks, excluded from totals
 - RIR per set in workout mode and Train; the plan's RIR target shows as the placeholder, and a set below target last week triggers the repeat-the-load hint

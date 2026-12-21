@@ -97,11 +97,6 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                 if (r.skipped) { Spacer(Modifier.height(12.dp)); Note("Skipped this week. Move on.", color = P.warn, size = 14) }
                 val lastAll = (0 until r.sets).mapNotNull { lastTime(prevSets, e.id, it) }
                 if (lastAll.isNotEmpty()) { Spacer(Modifier.height(6.dp)); MonoText("Last week: " + lastAll.joinToString(" · "), size = 11) }
-                val tr = targetRir(r.effort)
-                if (tr != null && week > 1) {
-                    val low = prevSets.filter { it.exerciseId == e.id && it.done && (it.rir.i() ?: 99) < tr }
-                    if (low.isNotEmpty()) { Spacer(Modifier.height(6.dp)); Note("Last week you logged RIR below $tr on ${low.size} set${if (low.size > 1) "s" else ""}: repeat the load this week.", color = P.warn, size = 13) }
-                }
                 if (prs.contains(e.id)) { Spacer(Modifier.height(6.dp)); Pill("NEW PR · BEST ESTIMATED 1RM", P.ok) }
 
                 // Warm-up ramp
@@ -109,7 +104,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                     Spacer(Modifier.height(8.dp))
                     val open = e.id in showWarmup
                     Row(Modifier.fillMaxWidth().clickable { showWarmup = if (open) showWarmup - e.id else showWarmup + e.id }, verticalAlignment = Alignment.CenterVertically) {
-                        MonoText(if (open) "▾ WARM-UP" else "▸ WARM-UP RAMP", color = P.ink, size = 11)
+                        MonoText(if (open) "▾ WARM-UP" else "▸ WARM-UP SET", color = P.ink, size = 11)
                     }
                     if (open) warmups(tk, bwLift).forEachIndexed { wi, w ->
                         val id = SetLog.id(plan.id, s.cycle, week, day.name, "wu:" + e.id, wi)
@@ -131,10 +126,8 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         MonoText("${i2 + 1}", size = 12)
                         if (!e.noLoad) { Field(log.kg, { v -> app.io { dao.upsert(log.copy(kg = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), placeholder = tk?.kg() ?: "kg", decimal = true, center = true, okBorder = log.done); MonoText("kg", size = 11, weight = FontWeight.Normal) }
-                        Field(log.reps, { v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } }, Modifier.weight(0.8f), placeholder = r.targetReps?.toString() ?: "", numeric = true, center = true, okBorder = log.done)
+                        Field(log.reps, { v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), placeholder = r.targetReps?.toString() ?: "", numeric = true, center = true, okBorder = log.done)
                         MonoText(if (e.isMainLift) "reps" else e.repLabel, size = 11, weight = FontWeight.Normal)
-                        Field(log.rir, { v -> app.io { dao.upsert(log.copy(rir = v)) } }, Modifier.width(44.dp), placeholder = tr?.toString() ?: "", numeric = true, center = true, okBorder = log.done)
-                        MonoText("RIR", size = 11, weight = FontWeight.Normal)
                         CheckBtn(log.done) {
                             val nowDone = !log.done
                             var n = log.copy(done = nowDone, ts = System.currentTimeMillis())
@@ -167,19 +160,19 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
             val left = ((end - now) / 1000).coerceAtLeast(0)
             LaunchedEffect(left == 0L) { if (left == 0L) buzz(ctx) }
             val total = idxs.maxOf { resolved[it].rest }.coerceAtLeast(1)
-            Column(Modifier.fillMaxWidth().background(P.ink).padding(16.dp)) {
+            Column(Modifier.fillMaxWidth().background(P.acc).padding(16.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column {
-                        MonoText(if (left == 0L) "REST OVER" else "REST", color = P.bg.copy(alpha = 0.7f), size = 11)
-                        Text(Running.formatTime(left.toInt()), fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 56.sp, color = if (left == 0L) P.acc else P.bg, lineHeight = 56.sp)
-                        MonoText("then: $restLabel", color = P.bg.copy(alpha = 0.7f), size = 11)
+                        MonoText(if (left == 0L) "REST OVER" else "REST", color = P.accInk.copy(alpha = 0.7f), size = 11)
+                        Text(Running.formatTime(left.toInt()), fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 56.sp, color = P.accInk, lineHeight = 56.sp)
+                        MonoText("then: $restLabel", color = P.accInk.copy(alpha = 0.7f), size = 11)
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Btn("+30 s", small = true, inverse = true) { RestTimer.start(ctx, (left + 30).toInt(), restLabel) }
-                        Btn(if (left == 0L) "Go" else "Skip", small = true, inverse = true) { RestTimer.cancel(ctx) }
+                        Btn("+30 s", small = true, dark = true) { RestTimer.start(ctx, (left + 30).toInt(), restLabel) }
+                        Btn(if (left == 0L) "Go" else "Skip", small = true, dark = true) { RestTimer.cancel(ctx) }
                     }
                 }
-                Box(Modifier.fillMaxWidth().height(6.dp).padding(top = 2.dp).clip(RoundedCornerShape(3.dp)).background(P.bg.copy(alpha = 0.2f))) { Box(Modifier.fillMaxWidth((left.toFloat() / total).coerceIn(0f, 1f)).fillMaxHeight().background(P.acc)) }
+                Box(Modifier.fillMaxWidth().height(6.dp).padding(top = 2.dp).clip(RoundedCornerShape(3.dp)).background(P.accInk.copy(alpha = 0.25f))) { Box(Modifier.fillMaxWidth((left.toFloat() / total).coerceIn(0f, 1f)).fillMaxHeight().background(P.accInk)) }
             }
         }
     }
@@ -238,10 +231,10 @@ private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>,
 fun shareSummary(ctx: Context, title: String, sum: Summary, planName: String) {
     val w = 1080; val h = 1350
     val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val c = Canvas(bmp)
-    c.drawColor(0xFF0F1316.toInt())
+    c.drawColor(0xFF0A0A0B.toInt())
     val p = Paint(Paint.ANTI_ALIAS_FLAG)
     fun text(t: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean = true) { p.color = color; p.textSize = size; p.typeface = Typeface.create(Typeface.DEFAULT, if (bold) Typeface.BOLD else Typeface.NORMAL); c.drawText(t, x, y, p) }
-    val acc = 0xFFFF5B45.toInt(); val ink = 0xFFE8ECEA.toInt(); val mute = 0xFF8A969E.toInt()
+    val acc = 0xFFE8851C.toInt(); val ink = 0xFFECE8E1.toInt(); val mute = 0xFF8C8780.toInt()
     text("THE WOLF", 80f, 150f, 64f, acc); text(planName.uppercase(), 80f, 200f, 32f, mute)
     text(title.uppercase(), 80f, 330f, 76f, ink)
     val stats = listOf("${sum.minutes}" to "MIN", "${sum.sets}" to "SETS", "${sum.volumeKg}" to "KG LIFTED")

@@ -152,7 +152,6 @@ fun TrainScreen(s: Settings) {
                             }
                             Field(log.reps, { v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), placeholder = r.targetReps?.toString() ?: "", numeric = true, center = true, okBorder = log.done)
                             MonoText(repLabel, size = 12, weight = FontWeight.Normal)
-                            if (e.isMainLift) { Field(log.rir, { v -> app.io { dao.upsert(log.copy(rir = v)) } }, Modifier.width(40.dp), placeholder = targetRir(r.effort)?.toString() ?: "", numeric = true, center = true, okBorder = log.done); MonoText("RIR", size = 11, weight = FontWeight.Normal) }
                             CheckBtn(log.done) {
                                 val nowDone = !log.done
                                 var n = log.copy(done = nowDone, ts = System.currentTimeMillis())
@@ -260,16 +259,16 @@ fun RestBar() {
     val left = ((end - now) / 1000).coerceAtLeast(0)
     LaunchedEffect(left == 0L) { if (left == 0L) buzz(ctx) }
     Row(
-        Modifier.fillMaxWidth().background(P.ink).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().background(P.acc).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column {
-            androidx.compose.material3.Text(Running.formatTime(left.toInt()), fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, color = if (left == 0L) P.acc else P.bg, lineHeight = 28.sp)
-            MonoText(if (left == 0L) "Rest over · $label" else "Rest · $label", color = P.bg.copy(alpha = 0.7f), size = 11)
+            androidx.compose.material3.Text(Running.formatTime(left.toInt()), fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, color = P.accInk, lineHeight = 28.sp)
+            MonoText(if (left == 0L) "Rest over · $label" else "Rest · $label", color = P.accInk.copy(alpha = 0.7f), size = 11)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Btn("+30 s", small = true, inverse = true) { RestTimer.start(ctx, (left + 30).toInt(), label) }
-            Btn("Skip", small = true, inverse = true) { RestTimer.cancel(ctx) }
+            Btn("+30 s", small = true, dark = true) { RestTimer.start(ctx, (left + 30).toInt(), label) }
+            Btn("Skip", small = true, dark = true) { RestTimer.cancel(ctx) }
         }
     }
 }
