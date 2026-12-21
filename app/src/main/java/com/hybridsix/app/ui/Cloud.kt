@@ -10,7 +10,12 @@ import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.aggregate.AggregateMetric
+import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.WeightRecord
@@ -69,6 +74,7 @@ fun SyncCard(s: Settings) {
 private val HC_PERMS = setOf(
     HealthPermission.getReadPermission(SleepSessionRecord::class), HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class),
     HealthPermission.getReadPermission(RestingHeartRateRecord::class), HealthPermission.getReadPermission(WeightRecord::class),
+    HealthPermission.getReadPermission(ExerciseSessionRecord::class), HealthPermission.getReadPermission(DistanceRecord::class), HealthPermission.getReadPermission(HeartRateRecord::class),
 )
 
 data class HealthSnap(val sleepH: Double?, val hrv: Double?, val hrvBase: Double?, val rhr: Int?, val rhrBase: Int?, val weightKg: Double?)
@@ -84,11 +90,24 @@ suspend fun readHealth(ctx: Context): HealthSnap {
     return HealthSnap(sleepH, hrvs.lastOrNull()?.heartRateVariabilityMillis, hrvs.takeIf { it.size >= 3 }?.map { it.heartRateVariabilityMillis }?.average(), rhrs.lastOrNull()?.beatsPerMinute?.toInt(), rhrs.takeIf { it.size >= 3 }?.map { it.beatsPerMinute.toDouble() }?.average()?.toInt(), weight)
 }
 
-/** Refreshes the Health Connect snapshot into Settings if connected. Quiet on any failure. */
+/** Runs recorded by the watch in the last 14 days, as activities (distance and average HR aggregated over each session). */
+suspend fun readHealthRuns(ctx: Context): List<com.hybridsix.engine.Activity> {
+    val c = HealthConnectClient.getOrCreate(ctx); val now = Instant.now()
+    val sessions = c.readRecords(ReadRecordsRequest(ExerciseSessionRecord::class, TimeRangeFilter.between(now.minus(14, ChronoUnit.DAYS), now))).records
+        .filter { it.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_RUNNING || it.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL }
+    return sessions.mapNotNull { ses ->
+        val agg = c.aggregate(AggregateRequest(setOf(DistanceRecord.DISTANCE_TOTAL, HeartRateRecord.BPM_AVG), TimeRangeFilter.between(ses.startTime, ses.endTime)))
+        val km = agg[DistanceRecord.DISTANCE_TOTAL]?.inKilometers ?: return@mapNotNull null
+        com.hybridsix.engine.Activity(ses.startTime.epochSecond, "running", km, ChronoUnit.SECONDS.between(ses.startTime, ses.endTime).toInt(), agg[HeartRateRecord.BPM_AVG]?.toInt(), ses.title ?: "")
+    }
+}
+
+/** Refreshes the Health Connect snapshot into Settings and pulls new runs into the log, if connected. Quiet on any failure. */
 suspend fun refreshHealth(ctx: Context) {
     val app = App.instance; val s = app.settings.current()
     if (!s.healthOn || HealthConnectClient.getSdkStatus(ctx) != HealthConnectClient.SDK_AVAILABLE) return
     runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthAt = System.currentTimeMillis()) } }
+    runCatching { val runs = readHealthRuns(ctx).filter { it.distanceKm > 0.3 }; if (runs.isNotEmpty()) applyRuns(app.settings.current(), app.db.dao(), runs, "health") }
 }
 
 fun readiness(s: Settings, soreness: Int?): Readiness.Score = Readiness.score(s.healthSleepH, s.healthHrv, s.healthHrvBase, s.healthRhr, s.healthRhrBase, soreness)
@@ -99,7 +118,7 @@ fun HealthCard(s: Settings, soreness: Int?) {
     val status = remember { HealthConnectClient.getSdkStatus(ctx) }
     var msg by remember { mutableStateOf("") }
     val ask = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
-        if (granted.containsAll(HC_PERMS)) { app.save { it.copy(healthOn = true) }; app.io { runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthOn = true, healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthAt = System.currentTimeMillis()) }; msg = "Connected." }.onFailure { msg = "Couldn't read: ${it.message}" } } }
+        if (granted.containsAll(HC_PERMS)) { app.save { it.copy(healthOn = true) }; app.io { runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthOn = true, healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthAt = System.currentTimeMillis()) }; val runs = readHealthRuns(ctx).filter { it.distanceKm > 0.3 }; val (n, _) = if (runs.isEmpty()) 0 to emptyList<String>() else applyRuns(app.settings.current(), app.db.dao(), runs, "health"); msg = "Connected. Sleep ${h.sleepH?.let { "%.1f h".format(it) } ?: "–"}, resting HR ${h.rhr ?: "–"}, HRV ${h.hrv?.let { "%.0f".format(it) } ?: "–"}; $n run${if (n == 1) "" else "s"} from the last 14 days logged." }.onFailure { msg = "Couldn't read: ${it.message}" } } }
         else msg = "Permissions not granted — nothing read."
     }
     H2("Readiness", modifier = Modifier.padding(top = 22.dp))
@@ -117,7 +136,7 @@ fun HealthCard(s: Settings, soreness: Int?) {
         when {
             status == HealthConnectClient.SDK_UNAVAILABLE -> Note("Health Connect isn't available on this phone. Soreness from the check-in still counts.", size = 12)
             status == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> Note("Health Connect needs updating in the Play Store.", size = 12)
-            !s.healthOn -> { Btn("Connect Health Connect", primary = true, small = true) { ask.launch(HC_PERMS) }; Note("Garmin Connect → Settings → Health Connect syncs sleep, HRV and resting HR into the phone; this reads them from there every time the app opens.", size = 12) }
+            !s.healthOn -> { Btn("Connect Health Connect", primary = true, small = true) { ask.launch(HC_PERMS) }; Note("One-time setup on the phone: Garmin Connect app → More → Settings → Health Connect → turn on, and allow it to write sleep, heart rate, HRV and activities. Then this reads sleep, HRV, resting HR and your runs from there every time the app opens — no exporting.", size = 12) }
             else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Btn("Refresh", small = true) { app.io { runCatching { refreshHealth(ctx); msg = "Updated." }.onFailure { msg = "Couldn't read: ${it.message}" } } }
                 Btn("Disconnect", small = true) { app.save { it.copy(healthOn = false, healthSleepH = null, healthHrv = null, healthHrvBase = null, healthRhr = null, healthRhrBase = null) } }

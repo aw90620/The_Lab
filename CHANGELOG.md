@@ -1,3 +1,6 @@
+## v1.18
+- Garmin runs arrive automatically on Android through Health Connect (exercise sessions with distance and average HR), each time the app opens; hand-logged runs are never overwritten. File import stays as the fallback and for iPhone
+
 ## v1.17
 - Cloud sync (both platforms): encrypted backup to your own relay (sync-worker/, a free Cloudflare Worker); Sync now / Restore from cloud; auto-upload when the app goes to the background; Android and web backups interchangeable
 - Health Connect (Android): sleep, HRV and resting HR from the watch → readiness score with advice on Today and in Progress; check-in soreness counts too

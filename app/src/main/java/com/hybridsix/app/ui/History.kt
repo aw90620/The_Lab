@@ -172,6 +172,26 @@ fun HistorySection(s: Settings, sessions: List<SessionLog>, allSets: List<SetLog
 
 /* ---------- Garmin ---------- */
 
+/** Writes runs into their day's session (unless that day already has a hand-logged run). Returns one line per run for the message. */
+suspend fun applyRuns(s: Settings, dao: LogDao, runs: List<Activity>, source: String): Pair<Int, List<String>> {
+    val plan = s.plan; val lines = ArrayList<String>(); val toSave = ArrayList<SessionLog>()
+    val existing = dao.sessions(plan.id, s.cycle).first().associateBy { it.id }
+    runs.forEach { a ->
+        val date = java.time.Instant.ofEpochSecond(a.startUtc).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+        val t = s.today(date)
+        if (!t.started || t.complete) { lines += "${date.format(DateTimeFormatter.ofPattern("d MMM"))}: outside the cycle, skipped"; return@forEach }
+        val def = plan.day(t.day); val timed = def.run == "ZONE2" || def.run == "EASY"
+        val id = SessionLog.id(plan.id, s.cycle, t.week, t.day.name); val cur = existing[id]
+        if (cur != null && cur.runLogged() && cur.runNotes !in setOf("", "done", "garmin", "health")) { lines += "${t.day.name.lowercase().replaceFirstChar { it.uppercase() }} W${t.week}: already logged by hand, kept"; return@forEach }
+        val n = (cur ?: SessionLog(id, s.cycle, t.week, t.day.name, plan = plan.id)).copy(runA = Garmin.runA(a, timed), runDistance = "%.2f".format(a.distanceKm), runHr = a.avgHr?.toString() ?: "", runNotes = source)
+        toSave += n
+        lines += "${t.day.name.lowercase().replaceFirstChar { it.uppercase() }} W${t.week}: %.2f km · ${Running.formatTime(a.seconds)}".format(a.distanceKm) + (a.avgHr?.let { " · $it bpm" } ?: "") + (if (def.run == null) " (no run planned that day)" else "")
+    }
+    if (toSave.isNotEmpty()) dao.upsertSessions(toSave)
+    return toSave.size to lines
+}
+
+
 /** Import a Garmin file (FIT / TCX / GPX / Activities CSV) into the run logs; export the week's planned runs as a calendar. */
 @Composable
 fun GarminCard(s: Settings) {
@@ -185,23 +205,11 @@ fun GarminCard(s: Settings) {
         val acts = runCatching { Garmin.parse(name, bytes) }.getOrElse { result = "Couldn't parse $name: ${it.message}"; return@rememberLauncherForActivityResult }
         val runs = acts.filter { it.isRun && it.distanceKm > 0.3 }
         if (runs.isEmpty()) { result = "No runs found in $name (${acts.size} activities)."; return@rememberLauncherForActivityResult }
-        val lines = ArrayList<String>(); val toSave = ArrayList<SessionLog>()
-        runs.forEach { a ->
-            val date = java.time.Instant.ofEpochSecond(a.startUtc).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-            val t = s.today(date)
-            if (!t.started || t.complete) { lines += "${date.format(DateTimeFormatter.ofPattern("d MMM"))}: outside the cycle, skipped"; return@forEach }
-            val def = plan.day(t.day)
-            val timed = def.run == "ZONE2" || def.run == "EASY"
-            toSave += SessionLog(SessionLog.id(plan.id, s.cycle, t.week, t.day.name), s.cycle, t.week, t.day.name, plan = plan.id, runA = Garmin.runA(a, timed), runDistance = "%.2f".format(a.distanceKm), runHr = a.avgHr?.toString() ?: "", runNotes = "garmin")
-            lines += "${t.day.name.lowercase().replaceFirstChar { it.uppercase() }} W${t.week}: %.2f km · ${Running.formatTime(a.seconds)}".format(a.distanceKm) + (a.avgHr?.let { " · $it bpm" } ?: "") + (if (def.run == null) " (no run planned that day)" else "")
-        }
-        app.io { val existing = dao.sessions(plan.id, s.cycle).first().associateBy { it.id }; dao.upsertSessions(toSave.map { n -> existing[n.id]?.copy(runA = n.runA, runDistance = n.runDistance, runHr = n.runHr, runNotes = n.runNotes) ?: n }) }
-        result = "Imported ${toSave.size} run${if (toSave.size == 1) "" else "s"}:\n" + lines.joinToString("\n")
+        app.io { val (n, lines) = applyRuns(s, dao, runs, "garmin"); result = "Imported $n run${if (n == 1) "" else "s"}:\n" + lines.joinToString("\n") }
     }
     H2("Garmin", modifier = Modifier.padding(top = 22.dp))
     Card(accent = P.run) {
-        Note("Runs come in from your watch; the week's planned runs go out to your calendar.", color = P.ink, size = 14)
-        Note("Import: in Garmin Connect open the run → ⋯ → Export to TCX / GPX / Original (FIT), or Activities → Export CSV for the lot. Each run lands on its date's session.", size = 12)
+        Note(if (s.healthOn) "Runs arrive by themselves through Health Connect each time the app opens. The file import below is the fallback for anything older." else "Connect Health Connect (Progress → Readiness) and runs arrive by themselves. Until then, import files from Garmin Connect: open the run → ⋯ → Export (TCX / GPX / Original), or Activities → Export CSV for the lot.", color = P.ink, size = 13)
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Btn("Import file", primary = true, small = true) { open.launch(arrayOf("*/*")) }
             Btn("Week's runs → calendar", small = true) {
