@@ -1,5 +1,6 @@
 package com.hybridsix.engine
 
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -127,9 +128,9 @@ object Plans {
     val foods: FoodsFile by lazy { json.decodeFromString(FoodsFile.serializer(), res("/plan/foods.json")) }
     val meals: MealsFile by lazy { json.decodeFromString(MealsFile.serializer(), res("/plan/meals.json")) }
     /** How-to guide per exercise id (muscles, set-up, cues, common mistake, alternatives, a search phrase for a demo video). */
-    val guide: Map<String, ExerciseGuide> by lazy { json.decodeFromString(kotlinx.serialization.builtins.MapSerializer(kotlinx.serialization.builtins.serializer(), ExerciseGuide.serializer()), res("/plan/exercises.json")) }
+    val guide: Map<String, ExerciseGuide> by lazy { json.decodeFromString(kotlinx.serialization.builtins.MapSerializer(String.serializer(), ExerciseGuide.serializer()), res("/plan/exercises.json")) }
     /** Two-frame stick figures per movement pattern, as lines / circles / rects in a 100×100 box. */
-    val diagrams: Map<String, List<DiagramFrame>> by lazy { json.decodeFromString(kotlinx.serialization.builtins.MapSerializer(kotlinx.serialization.builtins.serializer(), kotlinx.serialization.builtins.ListSerializer(DiagramFrame.serializer())), res("/plan/diagrams.json")) }
+    val diagrams: Map<String, List<DiagramFrame>> by lazy { json.decodeFromString(kotlinx.serialization.builtins.MapSerializer(String.serializer(), kotlinx.serialization.builtins.ListSerializer(DiagramFrame.serializer())), res("/plan/diagrams.json")) }
 
     /** Resolve an exercise's name, sets, target reps and kg target for a week. */
     data class Resolved(val name: String, val sets: Int, val reps: String, val targetReps: Int?, val targetKg: Double?, val pctLabel: String?, val rest: Int, val effort: String = "", val skipped: Boolean = false, val test: Boolean = false)
