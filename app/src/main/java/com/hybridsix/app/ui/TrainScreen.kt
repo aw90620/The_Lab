@@ -43,6 +43,8 @@ fun TrainScreen(s: Settings) {
     val setMap = sets.associateBy { it.id }
     val liftConfigs = s.liftConfigs
     var plateKg by remember { mutableStateOf<Double?>(null) }
+    var guideFor by remember { mutableStateOf<ExerciseDef?>(null) }
+    guideFor?.let { ExerciseSheet(s, it) { guideFor = null } }
     plateKg?.let { PlateSheet(it) { plateKg = null } }
     var expanded by remember { mutableStateOf(setOf<String>()) }
 
@@ -117,13 +119,13 @@ fun TrainScreen(s: Settings) {
             if (def.why.isNotBlank()) { var why by remember { mutableStateOf(false) }; MonoText(if (why) "▾ WHY THIS DAY" else "▸ WHY THIS DAY", color = P.ink, size = 11, modifier = Modifier.clickable { why = !why }); if (why) Note(def.why, size = 13) }
             var total = 0; var done = 0
             def.exercises.forEach { e ->
-                val r = Plans.resolve(plan, e, week, liftConfigs, s.deloadWeek)
+                val r = resolveEx(s, plan, e, week)
                 val tk: Double? = r.targetKg
                 if (r.skipped) { Card { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { H3(r.name); MonoText("SKIPPED THIS WEEK", size = 11) } }; return@forEach }
                 total += r.sets
                 val isPu = e.lift == "pu"
                 val hint = if (e.isMainLift && e.pct == null && week > 1) {
-                    val tr = Plans.resolve(plan, e, week - 1, liftConfigs, s.deloadWeek).targetReps ?: 0
+                    val tr = resolveEx(s, plan, e, week - 1).targetReps ?: 0
                     val miss = Lifting.missedLastWeek(prevSets.filter { it.exerciseId == e.id }.map { LoggedSet(it.kg.d(), it.reps.i() ?: 0, it.done) }, tr)
                     miss?.let { "W${week - 1}: missed reps at ${it.kg?.kg() ?: "?"} kg. Repeat that load this week." }
                 } else null
@@ -136,13 +138,14 @@ fun TrainScreen(s: Settings) {
                 }
                 Card(accent = if (e.isMainLift) P.acc else null) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                        Column(Modifier.weight(1f)) { H3(r.name); MonoText("${r.sets}×${r.reps}" + (if (r.rest > 0) " · rest ${Running.formatTime(r.rest)}" else "") + (if (r.effort.isNotBlank()) " · ${r.effort}" else ""), size = 13) }
+                        Column(Modifier.weight(1f).clickable { guideFor = e }) { H3(r.name); MonoText("${r.sets}×${r.reps}" + (if (r.rest > 0) " · rest ${Running.formatTime(r.rest)}" else "") + (if (r.effort.isNotBlank()) " · ${r.effort}" else ""), size = 13) }
                         if (tk != null) Column(horizontalAlignment = Alignment.End, modifier = Modifier.clickable { if (!isPu && e.lift != "chin") plateKg = tk }) {
                             androidx.compose.material3.Text((if (isPu) "+" else "") + tk.kg(), fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, color = P.acc, lineHeight = 40.sp)
                             MonoText(r.pctLabel ?: if (!isPu && e.lift != "chin") "KG · TAP FOR PLATES" else "KG ADDED", size = 11)
                         }
                     }
                     if (e.note.isNotEmpty()) Note(e.note)
+                    s.exNotes[e.id]?.let { MonoText("YOUR NOTE · $it", color = P.ink, size = 11, modifier = Modifier.padding(top = 4.dp)) }
                     if (hint != null) Box(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(6.dp)).background(P.inset).padding(8.dp)) { Note(hint, color = P.warn) }
                     val rows = (0 until r.sets).map { i -> val id = SetLog.id(plan.id, s.cycle, week, day.name, e.id, i); val log = setMap[id] ?: SetLog(id, s.cycle, week, day.name, e.id, i, plan = plan.id); if (log.done) done++; SetRow(i, log, lastTime(prevSets, e.id, i)) }
                     SetTable(

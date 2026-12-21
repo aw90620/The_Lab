@@ -2,6 +2,7 @@ package com.hybridsix.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hybridsix.app.App
 import com.hybridsix.app.data.SessionLog
 import com.hybridsix.app.data.Settings
+import com.hybridsix.engine.ExerciseDef
 import com.hybridsix.engine.Plans
 import com.hybridsix.engine.Weekday
 
@@ -30,7 +32,7 @@ import com.hybridsix.engine.Weekday
 fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     val app = App.instance; val dao = app.db.dao()
     val plan = s.plan; val def = plan.day(day)
-    val resolved = remember(week, day, s) { def.exercises.map { Plans.resolve(plan, it, week, s.liftConfigs, s.deloadWeek) } }
+    val resolved = remember(week, day, s) { def.exercises.map { resolveEx(s, plan, it, week) } }
     val sets by dao.sets(plan.id, s.cycle, week, day.name).collectAsStateWithLifecycle(emptyList())
     val sessions by dao.sessions(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
     val session = sessions.firstOrNull { it.week == week && it.day == day.name } ?: SessionLog(SessionLog.id(plan.id, s.cycle, week, day.name), s.cycle, week, day.name, plan = plan.id)
@@ -40,6 +42,8 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session.done, session.runLogged(), session.condLogged())
     var step by rememberSaveable { mutableStateOf(blocks.indexOfFirst { !it.done }.let { if (it < 0) blocks.size else it }) }
     var liftOpen by rememberSaveable { mutableStateOf(false) }
+    var guideFor by remember { mutableStateOf<ExerciseDef?>(null) }
+    guideFor?.let { ExerciseSheet(s, it) { guideFor = null } }
     BackHandler { if (liftOpen) liftOpen = false else onExit() }
 
     val cur = blocks.getOrNull(step)
@@ -90,7 +94,7 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                 }
                 "lift" -> {
                     Card {
-                        def.exercises.forEachIndexed { i, e -> val r = resolved[i]; if (!r.skipped) Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) { Note(r.name, color = P.ink, size = 15); MonoText((r.targetKg?.let { (if (e.lift == "pu" || e.lift == "chin") "+" else "") + it.kg() + " kg · " } ?: "") + "${r.sets}×${r.reps}", color = P.ink, size = 13) } }
+                        def.exercises.forEachIndexed { i, e -> val r = resolved[i]; if (!r.skipped) Row(Modifier.fillMaxWidth().clickable { guideFor = e }.padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) { Note(r.name, color = P.ink, size = 15); MonoText((r.targetKg?.let { (if (e.lift == "pu" || e.lift == "chin") "+" else "") + it.kg() + " kg · " } ?: "") + "${r.sets}×${r.reps}", color = P.ink, size = 13) } }
                     }
                     Spacer(Modifier.height(4.dp))
                     Btn(if (doneSets > 0) "Continue lifting" else "Start lifting", primary = true, modifier = Modifier.fillMaxWidth()) { liftOpen = true }

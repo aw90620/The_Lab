@@ -1,0 +1,89 @@
+package com.hybridsix.app.ui
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.hybridsix.app.App
+import com.hybridsix.app.data.Settings
+import com.hybridsix.engine.ExerciseDef
+import com.hybridsix.engine.Plans
+import com.hybridsix.engine.Programme
+
+/** Plans.resolve plus the user's swap: a chosen alternative replaces the name, logs stay under the plan's id. */
+fun resolveEx(s: Settings, plan: Programme, e: ExerciseDef, week: Int): Plans.Resolved {
+    val r = Plans.resolve(plan, e, week, s.liftConfigs, s.deloadWeek)
+    val sw = s.swaps[e.id] ?: return r
+    val prefix = Regex("^[A-D]\\d ").find(r.name)?.value ?: ""
+    return r.copy(name = prefix + sw)
+}
+
+/** Start→finish stick figure for a movement pattern. */
+@Composable
+fun Diagram(pattern: String, modifier: Modifier = Modifier) {
+    val frames = Plans.diagrams[pattern] ?: return
+    val ink = P.ink; val mute = P.mute; val acc = P.acc
+    Canvas(modifier.fillMaxWidth().height(120.dp)) {
+        val fw = size.width / frames.size; val sc = minOf(fw, size.height) / 100f
+        frames.forEachIndexed { fi, f ->
+            val ox = fi * fw + (fw - 100f * sc) / 2
+            fun p(x: Double, y: Double) = Offset(ox + x.toFloat() * sc, y.toFloat() * sc)
+            f.rects.forEach { r -> drawRect(mute, p(r[0], r[1]), Size(r[2].toFloat() * sc, r[3].toFloat() * sc), style = Stroke(2f)) }
+            f.lines.forEach { l -> drawLine(if (l[1] == 92.0 && l[3] == 92.0) mute else ink, p(l[0], l[1]), p(l[2], l[3]), strokeWidth = 3.5f, cap = StrokeCap.Round) }
+            f.circles.forEachIndexed { ci, c -> drawCircle(if (ci == 0) ink else acc, c[2].toFloat() * sc, p(c[0], c[1]), style = Stroke(if (ci == 0) 3.5f else 4f)) }
+            if (fi < frames.size - 1) { val ax = ox + 100f * sc + (fw - 100f * sc) / 2; drawLine(mute, Offset(ax - 8f, size.height / 2), Offset(ax + 8f, size.height / 2), 2f); drawLine(mute, Offset(ax + 2f, size.height / 2 - 6f), Offset(ax + 8f, size.height / 2), 2f); drawLine(mute, Offset(ax + 2f, size.height / 2 + 6f), Offset(ax + 8f, size.height / 2), 2f) }
+        }
+    }
+}
+
+/** How-to sheet: diagram, muscles, set-up, cues, the common mistake, a demo-video search, a swap and the user's own note. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun ExerciseSheet(s: Settings, e: ExerciseDef, onDismiss: () -> Unit) {
+    val g = Plans.guide[e.id]
+    val ctx = LocalContext.current; val app = App.instance
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = P.card) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
+            val shown = s.swaps[e.id] ?: g?.name ?: e.name ?: e.id
+            H2(shown, size = 24)
+            if (g == null) { Note("No guide for this one yet.", size = 13) }
+            else {
+                Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { g.muscles.take(4).forEach { Pill(it.uppercase(), P.mute) } }
+                if (s.swaps[e.id] == null) { Spacer(Modifier.height(8.dp)); Diagram(g.pattern) }
+                Spacer(Modifier.height(8.dp))
+                if (s.swaps[e.id] == null) {
+                    Label("Set-up"); Note(g.setup, color = P.ink, size = 14)
+                    Spacer(Modifier.height(8.dp)); Label("Cues")
+                    g.cues.forEachIndexed { i, c -> Row(Modifier.padding(top = 3.dp)) { MonoText("${i + 1}", color = P.acc, size = 13); Spacer(Modifier.width(10.dp)); Note(c, color = P.ink, size = 14) } }
+                    Spacer(Modifier.height(8.dp)); Label("Watch for"); Note(g.mistake, color = P.warn, size = 13)
+                }
+                Spacer(Modifier.height(10.dp))
+                Btn("Watch a demo ▸", small = true) { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode((s.swaps[e.id] ?: g.q) + " form")))) }
+                if (g.alts.isNotEmpty() && e.lift == null) {
+                    Spacer(Modifier.height(14.dp)); Label("Swap (same muscles, if the kit is busy)")
+                    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Chip(g.name, s.swaps[e.id] == null) { app.save { it.copy(swaps = it.swaps - e.id) } }
+                        g.alts.forEach { a -> Chip(a, s.swaps[e.id] == a) { app.save { it.copy(swaps = it.swaps + (e.id to a)) } } }
+                    }
+                    Note("Logs stay under the plan's exercise; the plan's loads don't apply to a swap.", size = 12)
+                } else if (e.lift != null) { Spacer(Modifier.height(10.dp)); Note("Main lift — it drives the plan's loads, so it can't be swapped.", size = 12) }
+            }
+            Spacer(Modifier.height(14.dp)); Label("Your note (seat height, grip, what worked)")
+            var note by remember { mutableStateOf(s.exNotes[e.id] ?: "") }
+            Field(note, { v -> note = v; app.save { it.copy(exNotes = if (v.isBlank()) it.exNotes - e.id else it.exNotes + (e.id to v)) } }, placeholder = "e.g. seat 4, neutral grip")
+        }
+    }
+}

@@ -1,0 +1,1179 @@
+{
+"sq": {
+"name": "Back squat",
+"muscles": [
+"quads",
+"glutes",
+"adductors",
+"core"
+],
+"pattern": "squat",
+"setup": "Bar on upper back, feet shoulder-width, toes slightly out. Big breath, brace.",
+"cues": [
+"Sit down between the knees, chest up",
+"Knees track over the toes",
+"Drive the floor away, exhale at the top"
+],
+"mistake": "Hips shooting up first and chest dropping forward.",
+"alts": [
+"Front squat",
+"Leg press",
+"Goblet squat"
+],
+"q": "Back squat"
+},
+"fs": {
+"name": "Front squat",
+"muscles": [
+"quads",
+"upper back",
+"core"
+],
+"pattern": "squat",
+"setup": "Bar on the front delts, elbows high, fingertips under the bar. Feet shoulder-width.",
+"cues": [
+"Elbows up the whole rep",
+"Stay as upright as you can",
+"Knees forward, heels down"
+],
+"mistake": "Elbows dropping so the bar rolls forward.",
+"alts": [
+"Back squat",
+"Goblet squat",
+"Safety-bar squat"
+],
+"q": "Front squat"
+},
+"dl": {
+"name": "Deadlift",
+"muscles": [
+"hamstrings",
+"glutes",
+"back",
+"grip"
+],
+"pattern": "deadlift",
+"setup": "Bar over mid-foot, shins to the bar, grip just outside the legs. Flat back, chest up.",
+"cues": [
+"Pull the slack out of the bar first",
+"Push the floor away, bar stays on the legs",
+"Lock out with the glutes, not the lower back"
+],
+"mistake": "Rounding the lower back off the floor.",
+"alts": [
+"Trap-bar deadlift",
+"Romanian deadlift",
+"Rack pull"
+],
+"q": "Deadlift"
+},
+"dl2": {
+"name": "Deadlift",
+"muscles": [
+"hamstrings",
+"glutes",
+"back",
+"grip"
+],
+"pattern": "deadlift",
+"setup": "Bar over mid-foot, shins to the bar, grip just outside the legs. Flat back, chest up.",
+"cues": [
+"Pull the slack out of the bar first",
+"Push the floor away, bar stays on the legs",
+"Lock out with the glutes, not the lower back"
+],
+"mistake": "Rounding the lower back off the floor.",
+"alts": [
+"Trap-bar deadlift",
+"Romanian deadlift",
+"Rack pull"
+],
+"q": "Deadlift"
+},
+"rdl": {
+"name": "Romanian deadlift",
+"muscles": [
+"hamstrings",
+"glutes",
+"lower back"
+],
+"pattern": "hinge",
+"setup": "Stand tall holding the bar, soft knees, shoulders back.",
+"cues": [
+"Push the hips back, bar slides down the thighs",
+"Stop when the hamstrings are loaded, not when the bar hits the floor",
+"Stand up by squeezing the glutes"
+],
+"mistake": "Bending the knees into a squat instead of hinging.",
+"alts": [
+"Stiff-leg deadlift",
+"Good morning",
+"Hamstring curl"
+],
+"q": "Romanian deadlift"
+},
+"pc": {
+"name": "Power clean",
+"muscles": [
+"whole body",
+"hamstrings",
+"traps"
+],
+"pattern": "clean",
+"setup": "Deadlift set-up with the hips a little higher, hook grip, bar close.",
+"cues": [
+"Smooth off the floor, then jump the bar up",
+"Fast elbows round and under",
+"Catch in a quarter squat, stand up"
+],
+"mistake": "Pulling with the arms early.",
+"alts": [
+"Hang power clean",
+"Kettlebell swing",
+"Trap-bar jump"
+],
+"q": "Power clean"
+},
+"pp": {
+"name": "Push press",
+"muscles": [
+"shoulders",
+"triceps",
+"legs"
+],
+"pattern": "pushpress",
+"setup": "Bar on the front delts, feet hip-width, elbows slightly in front.",
+"cues": [
+"Short dip straight down, torso stays vertical",
+"Drive hard with the legs then punch the bar up",
+"Lock out with the head through"
+],
+"mistake": "Dipping forward and turning it into a bench press.",
+"alts": [
+"Strict overhead press",
+"Landmine press",
+"DB push press"
+],
+"q": "Push press"
+},
+"bp": {
+"name": "Bench press",
+"muscles": [
+"chest",
+"triceps",
+"front delts"
+],
+"pattern": "bench",
+"setup": "Eyes under the bar, shoulder blades pulled back and down, feet planted. Grip a little wider than shoulders (close for close-grip).",
+"cues": [
+"Lower to the lower chest, elbows about 45°",
+"Pause or touch, then drive the feet and press",
+"Keep the shoulder blades pinned on the bench"
+],
+"mistake": "Flaring the elbows out to 90° and losing the arch.",
+"alts": [
+"DB bench press",
+"Floor press",
+"Machine chest press"
+],
+"q": "Bench press"
+},
+"sb": {
+"name": "Bench press",
+"muscles": [
+"chest",
+"triceps",
+"front delts"
+],
+"pattern": "bench",
+"setup": "Eyes under the bar, shoulder blades pulled back and down, feet planted. Grip a little wider than shoulders (close for close-grip).",
+"cues": [
+"Lower to the lower chest, elbows about 45°",
+"Pause or touch, then drive the feet and press",
+"Keep the shoulder blades pinned on the bench"
+],
+"mistake": "Flaring the elbows out to 90° and losing the arch.",
+"alts": [
+"DB bench press",
+"Floor press",
+"Machine chest press"
+],
+"q": "Bench press"
+},
+"pb": {
+"name": "Bench press",
+"muscles": [
+"chest",
+"triceps",
+"front delts"
+],
+"pattern": "bench",
+"setup": "Eyes under the bar, shoulder blades pulled back and down, feet planted. Grip a little wider than shoulders (close for close-grip).",
+"cues": [
+"Lower to the lower chest, elbows about 45°",
+"Pause or touch, then drive the feet and press",
+"Keep the shoulder blades pinned on the bench"
+],
+"mistake": "Flaring the elbows out to 90° and losing the arch.",
+"alts": [
+"DB bench press",
+"Floor press",
+"Machine chest press"
+],
+"q": "Bench press"
+},
+"cgb": {
+"name": "Bench press",
+"muscles": [
+"chest",
+"triceps",
+"front delts"
+],
+"pattern": "bench",
+"setup": "Eyes under the bar, shoulder blades pulled back and down, feet planted. Grip a little wider than shoulders (close for close-grip).",
+"cues": [
+"Lower to the lower chest, elbows about 45°",
+"Pause or touch, then drive the feet and press",
+"Keep the shoulder blades pinned on the bench"
+],
+"mistake": "Flaring the elbows out to 90° and losing the arch.",
+"alts": [
+"DB bench press",
+"Floor press",
+"Machine chest press"
+],
+"q": "Bench press"
+},
+"ohp": {
+"name": "Strict overhead press",
+"muscles": [
+"shoulders",
+"triceps",
+"upper back"
+],
+"pattern": "ohp",
+"setup": "Bar on the front delts, grip just outside shoulders, glutes and abs tight.",
+"cues": [
+"Press up and slightly back, bar close to the face",
+"Head through at the top, shoulders shrugged",
+"No leg drive — if it stalls, the rep is over"
+],
+"mistake": "Leaning back and arching the lower back.",
+"alts": [
+"Seated DB shoulder press",
+"Landmine press",
+"Push press"
+],
+"q": "Strict overhead press"
+},
+"pu": {
+"name": "Weighted pull-up",
+"muscles": [
+"lats",
+"biceps",
+"upper back"
+],
+"pattern": "pullup",
+"setup": "Overhand grip just wider than shoulders, dead hang, belt or DB between the feet.",
+"cues": [
+"Pull the elbows down to the ribs",
+"Chin clears the bar, chest to the bar if you can",
+"Lower all the way to a straight-arm hang"
+],
+"mistake": "Kipping or half reps from a bent arm.",
+"alts": [
+"Lat pulldown",
+"Assisted pull-up",
+"Chin-up"
+],
+"q": "Weighted pull-up"
+},
+"pu2": {
+"name": "Weighted pull-up",
+"muscles": [
+"lats",
+"biceps",
+"upper back"
+],
+"pattern": "pullup",
+"setup": "Overhand grip just wider than shoulders, dead hang, belt or DB between the feet.",
+"cues": [
+"Pull the elbows down to the ribs",
+"Chin clears the bar, chest to the bar if you can",
+"Lower all the way to a straight-arm hang"
+],
+"mistake": "Kipping or half reps from a bent arm.",
+"alts": [
+"Lat pulldown",
+"Assisted pull-up",
+"Chin-up"
+],
+"q": "Weighted pull-up"
+},
+"chin": {
+"name": "Weighted chin-up",
+"muscles": [
+"lats",
+"biceps"
+],
+"pattern": "pullup",
+"setup": "Underhand grip, shoulder-width, dead hang.",
+"cues": [
+"Drive the elbows down and back",
+"Chin over the bar, no reaching with the neck",
+"Full hang between reps"
+],
+"mistake": "Shrugging the shoulders up to the ears.",
+"alts": [
+"Pull-up",
+"Lat pulldown underhand",
+"Assisted chin-up"
+],
+"q": "Weighted chin-up"
+},
+"dip": {
+"name": "Weighted dips",
+"muscles": [
+"chest",
+"triceps",
+"front delts"
+],
+"pattern": "dip",
+"setup": "Arms locked on the bars, slight forward lean, feet crossed behind.",
+"cues": [
+"Lower until the upper arm is about parallel",
+"Elbows track back, not out",
+"Press up to a full lock-out"
+],
+"mistake": "Going too deep with the shoulders rolled forward.",
+"alts": [
+"Close-grip bench",
+"Machine dip",
+"Decline push-up"
+],
+"q": "Weighted dips"
+},
+"inc": {
+"name": "Incline DB press",
+"muscles": [
+"upper chest",
+"front delts",
+"triceps"
+],
+"pattern": "incline",
+"setup": "Bench at 30°, dumbbells at shoulder height, feet planted.",
+"cues": [
+"Lower to the outer chest with elbows at ~45°",
+"Press up and slightly in",
+"Keep the shoulder blades back"
+],
+"mistake": "Bench set too steep so it becomes a shoulder press.",
+"alts": [
+"Incline barbell bench",
+"Incline machine press",
+"Low-to-high cable fly"
+],
+"q": "Incline DB press"
+},
+"incb": {
+"name": "Incline barbell bench",
+"muscles": [
+"upper chest",
+"front delts",
+"triceps"
+],
+"pattern": "incline",
+"setup": "Bench at 30°, grip just wider than shoulders, shoulder blades pinned.",
+"cues": [
+"Lower to the upper chest",
+"Elbows under the bar",
+"Press back over the shoulders"
+],
+"mistake": "Bouncing the bar off the chest.",
+"alts": [
+"Incline DB press",
+"Incline machine press"
+],
+"q": "Incline barbell bench"
+},
+"sdp": {
+"name": "Seated DB shoulder press",
+"muscles": [
+"shoulders",
+"triceps"
+],
+"pattern": "ohp",
+"setup": "Back supported, dumbbells at ear height, palms forward.",
+"cues": [
+"Press up and slightly in, no clank at the top",
+"Lower to ear height under control",
+"Ribs down, don't arch"
+],
+"mistake": "Lowering only halfway.",
+"alts": [
+"Strict overhead press",
+"Machine shoulder press",
+"Landmine press"
+],
+"q": "Seated DB shoulder press"
+},
+"pend": {
+"name": "Pendlay row",
+"muscles": [
+"upper back",
+"lats",
+"rear delts"
+],
+"pattern": "row",
+"setup": "Torso parallel to the floor, bar on the floor each rep, overhand grip.",
+"cues": [
+"Pull explosively to the lower chest",
+"Torso stays still",
+"Reset on the floor every rep"
+],
+"mistake": "Standing up as you pull.",
+"alts": [
+"Chest-supported row",
+"Barbell row",
+"Seated cable row"
+],
+"q": "Pendlay row"
+},
+"row": {
+"name": "Chest-supported row",
+"muscles": [
+"upper back",
+"lats",
+"rear delts"
+],
+"pattern": "row",
+"setup": "Chest on the pad, arms hanging, neutral or overhand grip.",
+"cues": [
+"Pull the elbows back past the ribs",
+"Squeeze the shoulder blades for a count",
+"Full stretch at the bottom"
+],
+"mistake": "Lifting the chest off the pad.",
+"alts": [
+"Seated cable row",
+"Pendlay row",
+"Machine row"
+],
+"q": "Chest-supported row"
+},
+"csr": {
+"name": "Chest-supported row",
+"muscles": [
+"upper back",
+"lats",
+"rear delts"
+],
+"pattern": "row",
+"setup": "Chest on the pad, arms hanging, neutral or overhand grip.",
+"cues": [
+"Pull the elbows back past the ribs",
+"Squeeze the shoulder blades for a count",
+"Full stretch at the bottom"
+],
+"mistake": "Lifting the chest off the pad.",
+"alts": [
+"Seated cable row",
+"Pendlay row",
+"Machine row"
+],
+"q": "Chest-supported row"
+},
+"scr": {
+"name": "Seated cable row",
+"muscles": [
+"upper back",
+"lats",
+"biceps"
+],
+"pattern": "row",
+"setup": "Sit tall, slight knee bend, neutral grip.",
+"cues": [
+"Pull to the belly button, elbows close",
+"Chest up, don't rock back",
+"Let the shoulder blades glide forward on the return"
+],
+"mistake": "Using the lower back to swing the weight.",
+"alts": [
+"Chest-supported row",
+"Single-arm DB row",
+"Machine row"
+],
+"q": "Seated cable row"
+},
+"face": {
+"name": "Face pull",
+"muscles": [
+"rear delts",
+"rotator cuff",
+"upper back"
+],
+"pattern": "facepull",
+"setup": "Rope at face height, step back, thumbs toward you.",
+"cues": [
+"Pull to the forehead, elbows high and wide",
+"Finish with the hands beside the ears",
+"Light weight, slow return"
+],
+"mistake": "Pulling to the chin with the elbows low.",
+"alts": [
+"Rear delt fly",
+"Band pull-apart",
+"Reverse pec deck"
+],
+"q": "Face pull"
+},
+"rdf": {
+"name": "Rear delt fly",
+"muscles": [
+"rear delts",
+"upper back"
+],
+"pattern": "fly",
+"setup": "Hinge forward with light dumbbells hanging, slight elbow bend.",
+"cues": [
+"Lead with the elbows out to the sides",
+"Stop at shoulder height",
+"Lower slowly"
+],
+"mistake": "Swinging the torso.",
+"alts": [
+"Face pull",
+"Reverse pec deck",
+"Band pull-apart"
+],
+"q": "Rear delt fly"
+},
+"cfly": {
+"name": "Cable fly",
+"muscles": [
+"chest",
+"front delts"
+],
+"pattern": "fly",
+"setup": "Handles at chest height, one foot forward, slight elbow bend.",
+"cues": [
+"Hug a barrel — hands meet in front of the chest",
+"Elbow angle stays the same",
+"Feel the stretch on the way back"
+],
+"mistake": "Bending the elbows into a press.",
+"alts": [
+"DB fly",
+"Pec deck",
+"Push-up"
+],
+"q": "Cable fly"
+},
+"lat": {
+"name": "Cable lateral raise",
+"muscles": [
+"side delts"
+],
+"pattern": "lateral",
+"setup": "Cable low, stand side-on, handle in the far hand.",
+"cues": [
+"Raise the elbow to shoulder height",
+"Lead with the elbow, pinky slightly up",
+"Lower slowly, no swing"
+],
+"mistake": "Shrugging the trap up.",
+"alts": [
+"DB lateral raise",
+"Machine lateral raise"
+],
+"q": "Cable lateral raise"
+},
+"lat2": {
+"name": "Cable lateral raise",
+"muscles": [
+"side delts"
+],
+"pattern": "lateral",
+"setup": "Cable low, stand side-on, handle in the far hand.",
+"cues": [
+"Raise the elbow to shoulder height",
+"Lead with the elbow, pinky slightly up",
+"Lower slowly, no swing"
+],
+"mistake": "Shrugging the trap up.",
+"alts": [
+"DB lateral raise",
+"Machine lateral raise"
+],
+"q": "Cable lateral raise"
+},
+"dblat": {
+"name": "DB lateral raise",
+"muscles": [
+"side delts"
+],
+"pattern": "lateral",
+"setup": "Dumbbells at the sides, slight lean forward.",
+"cues": [
+"Raise out to shoulder height",
+"Elbow a touch higher than the wrist",
+"Control the way down"
+],
+"mistake": "Going too heavy and swinging.",
+"alts": [
+"Cable lateral raise",
+"Machine lateral raise"
+],
+"q": "DB lateral raise"
+},
+"curl": {
+"name": "EZ-bar curl",
+"muscles": [
+"biceps",
+"forearms"
+],
+"pattern": "curl",
+"setup": "Shoulder-width grip on the angled part, elbows at the sides.",
+"cues": [
+"Curl without the elbows drifting forward",
+"Squeeze at the top",
+"Lower under control to straight arms"
+],
+"mistake": "Swinging from the hips.",
+"alts": [
+"Barbell curl",
+"DB curl",
+"Cable curl"
+],
+"q": "EZ-bar curl"
+},
+"idbc": {
+"name": "Incline DB curl",
+"muscles": [
+"biceps (long head)"
+],
+"pattern": "curl",
+"setup": "Bench at 45–60°, arms hanging straight down behind you.",
+"cues": [
+"Curl with the upper arm staying back",
+"Full squeeze, then slow lower",
+"Don't let the shoulders roll forward"
+],
+"mistake": "Bringing the elbows forward.",
+"alts": [
+"DB curl",
+"Cable curl",
+"EZ-bar curl"
+],
+"q": "Incline DB curl"
+},
+"ham": {
+"name": "Hammer curl",
+"muscles": [
+"brachialis",
+"biceps",
+"forearms"
+],
+"pattern": "curl",
+"setup": "Dumbbells with palms facing each other.",
+"cues": [
+"Curl straight up, thumbs up",
+"Elbows pinned",
+"Slow lower"
+],
+"mistake": "Rocking the torso.",
+"alts": [
+"Cable rope curl",
+"Reverse curl"
+],
+"q": "Hammer curl"
+},
+"ham2": {
+"name": "Hammer curl",
+"muscles": [
+"brachialis",
+"biceps",
+"forearms"
+],
+"pattern": "curl",
+"setup": "Dumbbells with palms facing each other.",
+"cues": [
+"Curl straight up, thumbs up",
+"Elbows pinned",
+"Slow lower"
+],
+"mistake": "Rocking the torso.",
+"alts": [
+"Cable rope curl",
+"Reverse curl"
+],
+"q": "Hammer curl"
+},
+"skull": {
+"name": "Skull crushers",
+"muscles": [
+"triceps"
+],
+"pattern": "triceps",
+"setup": "Lie on a bench, EZ-bar over the forehead, upper arms vertical or slightly back.",
+"cues": [
+"Lower to just behind the head",
+"Upper arms stay still",
+"Extend without locking out hard"
+],
+"mistake": "Letting the elbows flare wide.",
+"alts": [
+"Overhead cable triceps extension",
+"Rope pushdown",
+"Close-grip bench"
+],
+"q": "Skull crushers"
+},
+"ohte": {
+"name": "Overhead cable triceps extension",
+"muscles": [
+"triceps (long head)"
+],
+"pattern": "triceps",
+"setup": "Rope on a low pulley, face away, elbows by the ears.",
+"cues": [
+"Extend fully overhead",
+"Elbows stay close",
+"Deep stretch at the bottom"
+],
+"mistake": "Moving the upper arms.",
+"alts": [
+"Skull crushers",
+"DB overhead extension",
+"Rope pushdown"
+],
+"q": "Overhead cable triceps extension"
+},
+"rope": {
+"name": "Rope pushdown",
+"muscles": [
+"triceps"
+],
+"pattern": "pushdown",
+"setup": "Elbows pinned to the sides, slight lean forward.",
+"cues": [
+"Push down and split the rope at the bottom",
+"Elbows don't move",
+"Control back to 90°"
+],
+"mistake": "Leaning on the weight with the shoulders.",
+"alts": [
+"Bar pushdown",
+"Skull crushers",
+"Dips"
+],
+"q": "Rope pushdown"
+},
+"bss": {
+"name": "Bulgarian split squat",
+"muscles": [
+"quads",
+"glutes"
+],
+"pattern": "lunge",
+"setup": "Rear foot on a bench, front foot a stride ahead, dumbbells at the sides.",
+"cues": [
+"Drop straight down, front knee over the foot",
+"Torso slightly forward for glutes, upright for quads",
+"Drive through the front heel"
+],
+"mistake": "Front foot too close to the bench.",
+"alts": [
+"Reverse lunge",
+"Walking lunges",
+"Leg press"
+],
+"q": "Bulgarian split squat"
+},
+"rlunge": {
+"name": "Reverse lunge",
+"muscles": [
+"quads",
+"glutes"
+],
+"pattern": "lunge",
+"setup": "Stand tall, dumbbells at the sides.",
+"cues": [
+"Step back and drop the back knee toward the floor",
+"Front shin stays near vertical",
+"Push through the front foot to stand"
+],
+"mistake": "Short steps that bang the knee into the floor.",
+"alts": [
+"Walking lunges",
+"Bulgarian split squat",
+"Step-up"
+],
+"q": "Reverse lunge"
+},
+"wl": {
+"name": "Walking lunges",
+"muscles": [
+"quads",
+"glutes",
+"balance"
+],
+"pattern": "lunge",
+"setup": "Dumbbells at the sides, chest up.",
+"cues": [
+"Long step, back knee to an inch off the floor",
+"Push through the front heel and step through",
+"Stay tall, no leaning"
+],
+"mistake": "Rushing with short choppy steps.",
+"alts": [
+"Reverse lunge",
+"Bulgarian split squat",
+"Step-up"
+],
+"q": "Walking lunges"
+},
+"hip": {
+"name": "Barbell hip thrust",
+"muscles": [
+"glutes",
+"hamstrings"
+],
+"pattern": "hipthrust",
+"setup": "Upper back on a bench, bar padded over the hips, feet flat with shins vertical at the top.",
+"cues": [
+"Drive through the heels, chin tucked",
+"Full lock-out with a hard squeeze",
+"Lower under control"
+],
+"mistake": "Over-arching the lower back at the top.",
+"alts": [
+"Glute bridge",
+"Machine hip thrust",
+"Romanian deadlift"
+],
+"q": "Barbell hip thrust"
+},
+"lext": {
+"name": "Leg extension",
+"muscles": [
+"quads"
+],
+"pattern": "legext",
+"setup": "Pad on the shins, knee in line with the pivot, back on the seat.",
+"cues": [
+"Extend to a full lock-out",
+"Hold the top for a count",
+"Lower slowly"
+],
+"mistake": "Slamming the stack on the way down.",
+"alts": [
+"Sissy squat",
+"Front squat",
+"Leg press"
+],
+"q": "Leg extension"
+},
+"lext2": {
+"name": "Leg extension",
+"muscles": [
+"quads"
+],
+"pattern": "legext",
+"setup": "Pad on the shins, knee in line with the pivot, back on the seat.",
+"cues": [
+"Extend to a full lock-out",
+"Hold the top for a count",
+"Lower slowly"
+],
+"mistake": "Slamming the stack on the way down.",
+"alts": [
+"Sissy squat",
+"Front squat",
+"Leg press"
+],
+"q": "Leg extension"
+},
+"shc": {
+"name": "Hamstring curl",
+"muscles": [
+"hamstrings"
+],
+"pattern": "legcurl",
+"setup": "Pad above the heels, hips pinned to the seat or bench.",
+"cues": [
+"Curl fully, toes pointed",
+"Pause at the squeeze",
+"Slow return, hips stay down"
+],
+"mistake": "Lifting the hips to cheat the weight up.",
+"alts": [
+"Nordic hamstring curl",
+"Romanian deadlift",
+"Glute-ham raise"
+],
+"q": "Hamstring curl"
+},
+"shc2": {
+"name": "Hamstring curl",
+"muscles": [
+"hamstrings"
+],
+"pattern": "legcurl",
+"setup": "Pad above the heels, hips pinned to the seat or bench.",
+"cues": [
+"Curl fully, toes pointed",
+"Pause at the squeeze",
+"Slow return, hips stay down"
+],
+"mistake": "Lifting the hips to cheat the weight up.",
+"alts": [
+"Nordic hamstring curl",
+"Romanian deadlift",
+"Glute-ham raise"
+],
+"q": "Hamstring curl"
+},
+"hcurl": {
+"name": "Hamstring curl",
+"muscles": [
+"hamstrings"
+],
+"pattern": "legcurl",
+"setup": "Pad above the heels, hips pinned to the seat or bench.",
+"cues": [
+"Curl fully, toes pointed",
+"Pause at the squeeze",
+"Slow return, hips stay down"
+],
+"mistake": "Lifting the hips to cheat the weight up.",
+"alts": [
+"Nordic hamstring curl",
+"Romanian deadlift",
+"Glute-ham raise"
+],
+"q": "Hamstring curl"
+},
+"calf": {
+"name": "Standing calf raise",
+"muscles": [
+"calves"
+],
+"pattern": "calf",
+"setup": "Balls of the feet on a step, heels hanging.",
+"cues": [
+"Deep stretch at the bottom",
+"Up onto the big toe, pause",
+"Slow on the way down"
+],
+"mistake": "Bouncing out of the bottom.",
+"alts": [
+"Seated calf raise",
+"Leg-press calf raise"
+],
+"q": "Standing calf raise"
+},
+"farm": {
+"name": "Farmer's carry",
+"muscles": [
+"grip",
+"traps",
+"core"
+],
+"pattern": "carry",
+"setup": "Heavy dumbbells or handles, stand tall.",
+"cues": [
+"Shoulders back, ribs down",
+"Walk with short fast steps",
+"Don't let the weights swing"
+],
+"mistake": "Leaning to one side.",
+"alts": [
+"Suitcase carry",
+"Trap-bar carry"
+],
+"q": "Farmer's carry"
+},
+"sled": {
+"name": "Sled push",
+"muscles": [
+"quads",
+"glutes",
+"conditioning"
+],
+"pattern": "sled",
+"setup": "Arms straight or bent on the high handles, lean in.",
+"cues": [
+"Drive with the whole foot, long strides",
+"Hips low, back flat",
+"Keep moving — pace, not sprint"
+],
+"mistake": "Standing too upright.",
+"alts": [
+"Prowler",
+"Bike sprints",
+"Hill sprints"
+],
+"q": "Sled push"
+},
+"box": {
+"name": "Box jump",
+"muscles": [
+"power",
+"quads",
+"glutes"
+],
+"pattern": "jump",
+"setup": "Stand a short step from a box you can land on softly.",
+"cues": [
+"Arm swing, then jump",
+"Land quietly in a quarter squat",
+"Step down, never jump down"
+],
+"mistake": "Pulling the knees up to a high box and landing deep.",
+"alts": [
+"Broad jump",
+"Vertical jump",
+"Jump squat"
+],
+"q": "Box jump"
+},
+"broad": {
+"name": "Broad jump",
+"muscles": [
+"power",
+"glutes",
+"hamstrings"
+],
+"pattern": "jump",
+"setup": "Feet hip-width, arms back.",
+"cues": [
+"Load the hips, swing the arms",
+"Jump out, not up",
+"Stick the landing softly"
+],
+"mistake": "Landing stiff-legged.",
+"alts": [
+"Box jump",
+"Jump squat"
+],
+"q": "Broad jump"
+},
+"nordic": {
+"name": "Nordic hamstring curl",
+"muscles": [
+"hamstrings"
+],
+"pattern": "nordic",
+"setup": "Kneel with the ankles held or under a bar, hips extended.",
+"cues": [
+"Lower as slowly as you can",
+"Hips stay straight — no folding",
+"Catch with the hands, push back up"
+],
+"mistake": "Bending at the hips to make it easier.",
+"alts": [
+"Hamstring curl",
+"Romanian deadlift"
+],
+"q": "Nordic hamstring curl"
+},
+"dbug": {
+"name": "Dead bug",
+"muscles": [
+"core"
+],
+"pattern": "deadbug",
+"setup": "On your back, arms up, knees over the hips.",
+"cues": [
+"Lower back pressed into the floor",
+"Extend opposite arm and leg slowly",
+"Exhale as you reach"
+],
+"mistake": "Lower back lifting off the floor.",
+"alts": [
+"Plank",
+"Bird dog"
+],
+"q": "Dead bug"
+},
+"splank": {
+"name": "Side plank",
+"muscles": [
+"obliques",
+"core"
+],
+"pattern": "plank",
+"setup": "Elbow under the shoulder, feet stacked.",
+"cues": [
+"Hips high and in line",
+"Push the floor away",
+"Breathe"
+],
+"mistake": "Hips sagging.",
+"alts": [
+"Plank",
+"Pallof press"
+],
+"q": "Side plank"
+},
+"strides": {
+"name": "Strides",
+"muscles": [
+"running form"
+],
+"pattern": "strides",
+"setup": "After the easy run: 4–6 × 20 s fast and relaxed on flat ground.",
+"cues": [
+"Build to ~90% over the first 5 s",
+"Tall, quick feet, relaxed arms",
+"Walk back fully between each"
+],
+"mistake": "Sprinting flat out and straining.",
+"alts": [
+"Hill strides"
+],
+"q": "Strides"
+},
+"mob": {
+"name": "Mobility",
+"muscles": [
+"hips",
+"ankles",
+"thoracic"
+],
+"pattern": "mobility",
+"setup": "8–10 minutes: deep squat hold, hip flexor stretch, couch stretch, ankle rocks, thoracic rotations.",
+"cues": [
+"Slow breathing, 30–60 s each",
+"Work the tight side more",
+"No pain, just stretch"
+],
+"mistake": "Rushing through it.",
+"alts": [
+"Yoga flow"
+],
+"q": "Mobility"
+},
+"cp": {
+"name": "Clean pull",
+"muscles": [
+"hamstrings",
+"traps",
+"back"
+],
+"pattern": "clean",
+"setup": "Clean set-up, bar close.",
+"cues": [
+"Push the floor away, then extend hard",
+"Shrug at the top, arms stay straight",
+"Reset each rep"
+],
+"mistake": "Bending the arms early.",
+"alts": [
+"Power clean",
+"Deadlift"
+],
+"q": "Clean pull"
+}
+}

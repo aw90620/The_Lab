@@ -40,7 +40,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     val app = App.instance; val dao = app.db.dao(); val ctx = LocalContext.current
     val plan = s.plan; val def = plan.day(day)
     val cfgs = s.liftConfigs
-    val resolved = remember(week, day, s) { def.exercises.map { Plans.resolve(plan, it, week, cfgs, s.deloadWeek) } }
+    val resolved = remember(week, day, s) { def.exercises.map { resolveEx(s, plan, it, week) } }
     val groups = remember(resolved) { groups(resolved.map { it.name }) }
     val sets by dao.sets(plan.id, s.cycle, week, day.name).collectAsStateWithLifecycle(emptyList())
     val prevSets by dao.sets(plan.id, s.cycle, week - 1, day.name).collectAsStateWithLifecycle(emptyList())
@@ -59,6 +59,8 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     val endAt by RestTimer.endAt.collectAsStateWithLifecycle()
     val restLabel by RestTimer.label.collectAsStateWithLifecycle()
     plateKg?.let { PlateSheet(it) { plateKg = null } }
+    var guideFor by remember { mutableStateOf<ExerciseDef?>(null) }
+    guideFor?.let { ExerciseSheet(s, it) { guideFor = null } }
     // Keep the screen on while the workout is open.
     val view = androidx.compose.ui.platform.LocalView.current
     DisposableEffect(s.keepScreenOn) { view.keepScreenOn = s.keepScreenOn; onDispose { view.keepScreenOn = false } }
@@ -100,7 +102,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                 val e = def.exercises[i]; val r = resolved[i]; val tk: Double? = r.targetKg
                 val bwLift = e.lift == "pu" || e.lift == "chin"
                 if (gpos > 0) { Spacer(Modifier.height(14.dp)); Divider(); Spacer(Modifier.height(10.dp)) }
-                H1(r.name, size = if (isSuperset) 26 else 34)
+                Row(Modifier.fillMaxWidth().clickable { guideFor = e }, verticalAlignment = Alignment.CenterVertically) { Box(Modifier.weight(1f)) { H1(r.name, size = if (isSuperset) 26 else 34) }; Pill("HOW", P.mute) }
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (tk != null) Box(Modifier.weight(1.2f).clickable { if (!bwLift) plateKg = tk }) { Stat((if (bwLift) "+" else "") + tk.kg(), if (r.pctLabel != null) "kg · ${r.pctLabel!!.lowercase()}" else if (!bwLift) "kg · tap for plates" else "kg added", Modifier, P.acc) }
                     Stat("${r.sets}×${r.reps}", "sets × ${if (e.isMainLift) "reps" else e.repLabel}", Modifier.weight(1f))
@@ -108,6 +110,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                 }
                 if (r.effort.isNotBlank()) { Spacer(Modifier.height(6.dp)); MonoText("Effort: ${r.effort}", color = P.ink, size = 12) }
                 if (e.note.isNotEmpty()) { Spacer(Modifier.height(6.dp)); Note(e.note, size = 13) }
+                s.exNotes[e.id]?.let { Spacer(Modifier.height(4.dp)); MonoText("YOUR NOTE · $it", color = P.ink, size = 11) }
                 if (r.skipped) { Spacer(Modifier.height(12.dp)); Note("Skipped this week. Move on.", color = P.warn, size = 14) }
                 if (prs.contains(e.id)) { Spacer(Modifier.height(6.dp)); Pill("NEW PR · BEST ESTIMATED 1RM", P.ok) }
 

@@ -61,6 +61,29 @@ fun ProgressScreen(s: Settings) {
             }
         }
 
+        // Sets per muscle this week, from the exercise guide's muscle tags (first two muscles of each exercise count).
+        run {
+            val thisWeek = s.today().week.coerceIn(1, 6)
+            val counts = linkedMapOf<String, Int>()
+            allSets.filter { it.week == thisWeek && it.done && !it.exerciseId.startsWith("wu:") }.forEach { log ->
+                Plans.guide[log.exerciseId]?.muscles?.take(2)?.forEach { m -> counts[m] = (counts[m] ?: 0) + 1 }
+            }
+            if (counts.isNotEmpty()) {
+                H2("Sets by muscle · W$thisWeek", modifier = Modifier.padding(top = 22.dp))
+                Card {
+                    val max = counts.values.max().coerceAtLeast(1)
+                    counts.entries.sortedByDescending { it.value }.take(10).forEach { (m, n) ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                            MonoText(m.uppercase(), size = 11, modifier = Modifier.width(110.dp))
+                            Box(Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(P.inset)) { Box(Modifier.fillMaxWidth(n.toFloat() / max).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(if (n >= 10) P.ok else if (n >= 6) P.acc else P.warn)) }
+                            Spacer(Modifier.width(10.dp)); MonoText("$n", color = P.ink, size = 12)
+                        }
+                    }
+                    Note("10–20 hard sets a week per muscle is the usual growth range; under 6 is maintenance.", size = 12)
+                }
+            }
+        }
+
         H2("Estimated 1RM (kg)", modifier = Modifier.padding(top = 22.dp))
         Card {
             Row(Modifier.horizontalScroll(rememberScrollState())) {

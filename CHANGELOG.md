@@ -1,3 +1,9 @@
+## v1.14
+- Exercise guide: tap any exercise name (or HOW in the workout) for a start→finish diagram, muscles, set-up, three cues, the common mistake, a demo-video search
+- Swap an accessory for an alternative when the kit is busy (main lifts stay); your own note per exercise shows every time
+- Progress: sets per muscle this week
+- Both platforms
+
 ## v1.13
 - Today condensed: the day's blocks in order + one Start button; Fuel shows only the day's calories and macros (tap for logging and the meal plan); run card and week stats removed
 - Start opens a guided day: run (targets + log + Run done) → lift (workout mode) → conditioning/finisher → recovery, resuming at the first unfinished block, ending on a day summary

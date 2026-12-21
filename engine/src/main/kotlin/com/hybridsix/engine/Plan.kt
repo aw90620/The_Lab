@@ -110,6 +110,8 @@ data class FoodDef(val id: String, val name: String, val serving: String, val pr
 }
 
 @Serializable data class Tips(val proteinRescue: String, val carbAddOns: String)
+@Serializable data class ExerciseGuide(val name: String, val muscles: List<String>, val pattern: String, val setup: String, val cues: List<String>, val mistake: String, val alts: List<String> = emptyList(), val q: String = "")
+@Serializable data class DiagramFrame(val lines: List<List<Double>> = emptyList(), val circles: List<List<Double>> = emptyList(), val rects: List<List<Double>> = emptyList())
 @Serializable data class SupplementDef(val name: String, val dose: String, val `when`: String, val evidence: String)
 @Serializable data class FoodsFile(val foods: List<FoodDef>, val tips: Tips, val supplements: List<SupplementDef>)
 @Serializable data class MealsFile(val trainingTime: String, val meals: List<MealShare>)
@@ -124,6 +126,10 @@ object Plans {
 
     val foods: FoodsFile by lazy { json.decodeFromString(FoodsFile.serializer(), res("/plan/foods.json")) }
     val meals: MealsFile by lazy { json.decodeFromString(MealsFile.serializer(), res("/plan/meals.json")) }
+    /** How-to guide per exercise id (muscles, set-up, cues, common mistake, alternatives, a search phrase for a demo video). */
+    val guide: Map<String, ExerciseGuide> by lazy { json.decodeFromString(kotlinx.serialization.builtins.MapSerializer(kotlinx.serialization.builtins.serializer(), ExerciseGuide.serializer()), res("/plan/exercises.json")) }
+    /** Two-frame stick figures per movement pattern, as lines / circles / rects in a 100×100 box. */
+    val diagrams: Map<String, List<DiagramFrame>> by lazy { json.decodeFromString(kotlinx.serialization.builtins.MapSerializer(kotlinx.serialization.builtins.serializer(), kotlinx.serialization.builtins.ListSerializer(DiagramFrame.serializer())), res("/plan/diagrams.json")) }
 
     /** Resolve an exercise's name, sets, target reps and kg target for a week. */
     data class Resolved(val name: String, val sets: Int, val reps: String, val targetReps: Int?, val targetKg: Double?, val pctLabel: String?, val rest: Int, val effort: String = "", val skipped: Boolean = false, val test: Boolean = false)

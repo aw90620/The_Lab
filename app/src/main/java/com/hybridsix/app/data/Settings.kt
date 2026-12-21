@@ -71,6 +71,10 @@ data class Settings(
     val restBeeps: Boolean = true,
     val remindCheckIn: Boolean = false,
     val remindSupplements: Boolean = false,
+    /** Exercise id → chosen alternative name (shown in place of the plan's exercise; logs stay under the same id). */
+    val swaps: Map<String, String> = emptyMap(),
+    /** Exercise id → the user's own note (seat height, grip, what worked), shown every time. */
+    val exNotes: Map<String, String> = emptyMap(),
 ) {
     val plan: Programme get() = Plans.get(planId)
     val weekTiers: Map<Weekday, Tier> get() = tierOverride ?: plan.weekTiers

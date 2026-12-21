@@ -37,7 +37,7 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
     val entries by dao.entries(dateStr).collectAsStateWithLifecycle(emptyList())
     val session = sessions.firstOrNull { it.week == week && it.day == day.name }
     val cfgs = s.liftConfigs
-    val resolved = def.exercises.map { Plans.resolve(plan, it, week, cfgs, s.deloadWeek) }
+    val resolved = def.exercises.map { resolveEx(s, plan, it, week) }
     val active = resolved.filter { !it.skipped }
     val totalSets = active.sumOf { it.sets }; val doneSets = sets.count { it.done }
     val restTotal = resolved.sumOf { it.rest * (it.sets - 1).coerceAtLeast(0) }
