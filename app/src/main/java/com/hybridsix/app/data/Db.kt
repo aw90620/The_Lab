@@ -13,7 +13,10 @@ data class SetLog(
     val cycle: Int, val week: Int, val day: String, val exerciseId: String, val setIndex: Int,
     val kg: String = "", val reps: String = "", val done: Boolean = false, val ts: Long = 0,
     @ColumnInfo(defaultValue = "athx") val plan: String = "athx",
+    /** Reps in reserve as logged, "" if not. */
+    @ColumnInfo(defaultValue = "") val rir: String = "",
 ) {
+    val isWarmup get() = exerciseId.startsWith("wu:")
     companion object {
         fun id(plan: String, cycle: Int, week: Int, day: String, ex: String, i: Int) = "$plan|$cycle|$week|$day|$ex|$i"
     }
@@ -126,7 +129,7 @@ interface LogDao {
 
 @Database(
     entities = [SetLog::class, SessionLog::class, RecoveryTick::class, Food::class, FoodEntry::class, CheckInRow::class, TimeTrial::class],
-    version = 2, exportSchema = false,
+    version = 3, exportSchema = false,
 )
 abstract class AppDb : RoomDatabase() {
     abstract fun dao(): LogDao
@@ -138,7 +141,10 @@ abstract class AppDb : RoomDatabase() {
                 }
             }
         }
+        private val M2_3 = object : androidx.room.migration.Migration(2, 3) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) { db.execSQL("ALTER TABLE set_log ADD COLUMN rir TEXT NOT NULL DEFAULT ''") }
+        }
         fun build(context: Context): AppDb =
-            Room.databaseBuilder(context, AppDb::class.java, "hybridsix.db").addMigrations(M1_2).fallbackToDestructiveMigration().build()
+            Room.databaseBuilder(context, AppDb::class.java, "hybridsix.db").addMigrations(M1_2, M2_3).fallbackToDestructiveMigration().build()
     }
 }

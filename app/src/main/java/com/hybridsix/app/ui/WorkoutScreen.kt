@@ -1,5 +1,11 @@
 package com.hybridsix.app.ui
 
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,125 +22,157 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hybridsix.app.App
 import com.hybridsix.app.RestTimer
 import com.hybridsix.app.data.*
 import com.hybridsix.engine.*
 import kotlinx.coroutines.delay
+import java.io.File
 
-/** Workout mode: one exercise at a time, big target, ticks, and a full-width rest countdown between sets. */
+/**
+ * Workout mode: one exercise (or one superset group) at a time, warm-up ramp, big target, ticks with RIR,
+ * a full-width rest countdown between sets, and a summary card at the end.
+ */
 @Composable
 fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     val app = App.instance; val dao = app.db.dao(); val ctx = LocalContext.current
     val plan = s.plan; val def = plan.day(day)
     val cfgs = s.liftConfigs
     val resolved = remember(week, day, s) { def.exercises.map { Plans.resolve(plan, it, week, cfgs, s.deloadWeek) } }
+    val groups = remember(resolved) { groups(resolved.map { it.name }) }
     val sets by dao.sets(plan.id, s.cycle, week, day.name).collectAsStateWithLifecycle(emptyList())
     val prevSets by dao.sets(plan.id, s.cycle, week - 1, day.name).collectAsStateWithLifecycle(emptyList())
     val allSets by dao.allSets(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
-    var plateKg by remember { mutableStateOf<Double?>(null) }
-    var pr by remember { mutableStateOf<String?>(null) }
-    val clock = SessionClock(sets)
     val sessions by dao.sessions(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
     val session = sessions.firstOrNull { it.week == week && it.day == day.name } ?: SessionLog(SessionLog.id(plan.id, s.cycle, week, day.name), s.cycle, week, day.name, plan = plan.id)
     val setMap = sets.associateBy { it.id }
-    // Start on the first exercise with sets still to do.
-    var idx by remember { mutableStateOf(def.exercises.indices.firstOrNull { i -> !resolved[i].skipped && sets.count { it.exerciseId == def.exercises[i].id && it.done } < resolved[i].sets } ?: 0) }
+    fun doneCount(i: Int) = sets.count { it.exerciseId == def.exercises[i].id && it.done }
+    var gi by remember { mutableStateOf(groups.indices.firstOrNull { g -> groups[g].any { i -> !resolved[i].skipped && doneCount(i) < resolved[i].sets } } ?: 0) }
     var finished by remember { mutableStateOf(false) }
+    var plateKg by remember { mutableStateOf<Double?>(null) }
+    val prs = remember { mutableStateListOf<String>() }
+    var showWarmup by remember { mutableStateOf(setOf<String>()) }
+    val clock = SessionClock(sets)
     BackHandler { onExit() }
     val endAt by RestTimer.endAt.collectAsStateWithLifecycle()
     val restLabel by RestTimer.label.collectAsStateWithLifecycle()
-
     plateKg?.let { PlateSheet(it) { plateKg = null } }
+
     Column(Modifier.fillMaxSize().background(P.bg).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column { MonoText("${day.full()} · W$week" + (clock?.let { " · $it" } ?: ""), size = 11); H2(def.title, size = 22) }
             Btn("Exit", small = true) { onExit() }
         }
-        // Progress dots
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            resolved.forEachIndexed { i, r ->
-                val d = sets.count { it.exerciseId == def.exercises[i].id && it.done }
-                Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(if (i == idx) P.acc else if (d >= r.sets) P.ok else P.line))
+            groups.forEachIndexed { g, idxs ->
+                val all = idxs.all { i -> resolved[i].skipped || doneCount(i) >= resolved[i].sets }
+                Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(if (g == gi) P.acc else if (all) P.ok else P.line))
             }
         }
 
         if (def.exercises.isEmpty() || finished) {
-            Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                H1(if (def.exercises.isEmpty()) "Conditioning day" else "Lifting done", size = 36)
-                Spacer(Modifier.height(8.dp)); Note(def.conditioningFor(week), size = 14)
-                def.finisherFor(week)?.let { f -> Spacer(Modifier.height(8.dp)); Note("Finisher · ${def.finisher}: $f", color = P.ink, size = 14); Note(def.finisherNote, size = 13) }
-                Spacer(Modifier.height(20.dp))
-                Btn(if (session.done) "Session done ✓" else "Mark session done", primary = !session.done, on = session.done) { app.io { dao.upsert(session.copy(done = !session.done)) } }
-                Spacer(Modifier.height(10.dp)); Btn("Back to Today", small = true) { onExit() }
-            }
+            SummaryView(s, def, week, sets, prs, session, clock) { onExit() }
             return@Column
         }
 
-        val e = def.exercises[idx]; val r = resolved[idx]
-        val tk: Double? = r.targetKg
+        val idxs = groups[gi]
+        val isSuperset = idxs.size > 1
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Spacer(Modifier.height(14.dp))
-            MonoText("EXERCISE ${idx + 1} OF ${resolved.size}", size = 11)
-            H1(r.name, size = 34)
-            Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (tk != null) Box(Modifier.weight(1.2f).clickable { if (e.lift != "pu" && e.lift != "chin") plateKg = tk }) { Stat((if (e.lift == "pu") "+" else "") + tk.kg(), if (r.pctLabel != null) "kg · ${r.pctLabel!!.lowercase()}" else if (e.lift != "pu" && e.lift != "chin") "kg · tap for plates" else "kg added", Modifier, P.acc) }
-                Stat("${r.sets}×${r.reps}", "sets × ${if (e.isMainLift) "reps" else e.repLabel}", Modifier.weight(1f))
-                Stat(if (r.rest > 0) Running.formatTime(r.rest) else "—", "rest", Modifier.weight(1f), P.run)
-            }
-            if (r.effort.isNotBlank()) { Spacer(Modifier.height(6.dp)); MonoText("Effort: ${r.effort}", color = P.ink, size = 12) }
-            if (e.note.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Note(e.note, size = 13) }
-            if (r.skipped) { Spacer(Modifier.height(12.dp)); Note("Skipped this week. Move on.", color = P.warn, size = 14) }
-            val lastAll = (0 until r.sets).mapNotNull { lastTime(prevSets, e.id, it) }
-            if (lastAll.isNotEmpty()) { Spacer(Modifier.height(6.dp)); MonoText("Last week: " + lastAll.joinToString(" · "), size = 11) }
-            pr?.let { if (it == e.id) { Spacer(Modifier.height(6.dp)); Pill("NEW PR · BEST ESTIMATED 1RM", P.ok) } }
-            Spacer(Modifier.height(10.dp))
-            for (i in 0 until (if (r.skipped) 0 else r.sets)) {
-                val id = SetLog.id(plan.id, s.cycle, week, day.name, e.id, i)
-                val log = setMap[id] ?: SetLog(id, s.cycle, week, day.name, e.id, i, plan = plan.id)
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    MonoText("${i + 1}", size = 12)
-                    if (!e.noLoad) { Field(log.kg, { v -> app.io { dao.upsert(log.copy(kg = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), placeholder = tk?.kg() ?: "kg", decimal = true, center = true, okBorder = log.done); MonoText("kg", size = 12, weight = FontWeight.Normal) }
-                    Field(log.reps, { v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), placeholder = r.targetReps?.toString() ?: "", numeric = true, center = true, okBorder = log.done)
-                    MonoText(if (e.isMainLift) "reps" else e.repLabel, size = 12, weight = FontWeight.Normal)
-                    CheckBtn(log.done) {
-                        val nowDone = !log.done
-                        var n = log.copy(done = nowDone, ts = System.currentTimeMillis())
-                        if (nowDone) {
-                            if (n.kg.isBlank() && tk != null && !e.noLoad) n = n.copy(kg = tk.kg())
-                            if (n.reps.isBlank() && r.targetReps != null) n = n.copy(reps = r.targetReps.toString())
-                            if (e.isMainLift && isPr(allSets.filter { it.id != n.id }, e.id, n.kg.d(), n.reps.i() ?: 0)) { pr = e.id; buzz(ctx, 120) }
-                            val last = i == r.sets - 1
-                            if (s.restTimerOn && r.rest > 0) RestTimer.start(ctx, r.rest, if (last) "next exercise" else "${r.name} set ${i + 2}")
+            MonoText(if (isSuperset) "SUPERSET ${supersetKey(resolved[idxs[0]].name)} · ${gi + 1} OF ${groups.size} · ALTERNATE SETS" else "EXERCISE ${gi + 1} OF ${groups.size}", size = 11)
+            idxs.forEachIndexed { gpos, i ->
+                val e = def.exercises[i]; val r = resolved[i]; val tk: Double? = r.targetKg
+                val bwLift = e.lift == "pu" || e.lift == "chin"
+                if (gpos > 0) { Spacer(Modifier.height(14.dp)); Divider(); Spacer(Modifier.height(10.dp)) }
+                H1(r.name, size = if (isSuperset) 26 else 34)
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (tk != null) Box(Modifier.weight(1.2f).clickable { if (!bwLift) plateKg = tk }) { Stat((if (bwLift) "+" else "") + tk.kg(), if (r.pctLabel != null) "kg · ${r.pctLabel!!.lowercase()}" else if (!bwLift) "kg · tap for plates" else "kg added", Modifier, P.acc) }
+                    Stat("${r.sets}×${r.reps}", "sets × ${if (e.isMainLift) "reps" else e.repLabel}", Modifier.weight(1f))
+                    Stat(if (r.rest > 0) Running.formatTime(r.rest) else "—", "rest", Modifier.weight(1f), P.run)
+                }
+                if (r.effort.isNotBlank()) { Spacer(Modifier.height(6.dp)); MonoText("Effort: ${r.effort}", color = P.ink, size = 12) }
+                if (e.note.isNotEmpty()) { Spacer(Modifier.height(6.dp)); Note(e.note, size = 13) }
+                if (r.skipped) { Spacer(Modifier.height(12.dp)); Note("Skipped this week. Move on.", color = P.warn, size = 14) }
+                val lastAll = (0 until r.sets).mapNotNull { lastTime(prevSets, e.id, it) }
+                if (lastAll.isNotEmpty()) { Spacer(Modifier.height(6.dp)); MonoText("Last week: " + lastAll.joinToString(" · "), size = 11) }
+                val tr = targetRir(r.effort)
+                if (tr != null && week > 1) {
+                    val low = prevSets.filter { it.exerciseId == e.id && it.done && (it.rir.i() ?: 99) < tr }
+                    if (low.isNotEmpty()) { Spacer(Modifier.height(6.dp)); Note("Last week you logged RIR below $tr on ${low.size} set${if (low.size > 1) "s" else ""}: repeat the load this week.", color = P.warn, size = 13) }
+                }
+                if (prs.contains(e.id)) { Spacer(Modifier.height(6.dp)); Pill("NEW PR · BEST ESTIMATED 1RM", P.ok) }
+
+                // Warm-up ramp
+                if (e.isMainLift && tk != null && !r.skipped) {
+                    Spacer(Modifier.height(8.dp))
+                    val open = e.id in showWarmup
+                    Row(Modifier.fillMaxWidth().clickable { showWarmup = if (open) showWarmup - e.id else showWarmup + e.id }, verticalAlignment = Alignment.CenterVertically) {
+                        MonoText(if (open) "▾ WARM-UP" else "▸ WARM-UP RAMP", color = P.ink, size = 11)
+                    }
+                    if (open) warmups(tk, bwLift).forEachIndexed { wi, w ->
+                        val id = SetLog.id(plan.id, s.cycle, week, day.name, "wu:" + e.id, wi)
+                        val log = setMap[id] ?: SetLog(id, s.cycle, week, day.name, "wu:" + e.id, wi, plan = plan.id)
+                        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            MonoText("w${wi + 1}", size = 11)
+                            Note((w.kg?.let { "${it.kg()} kg" } ?: "bodyweight") + " × ${w.reps}", color = P.ink, size = 14)
+                            MonoText(w.label, size = 11)
+                            Spacer(Modifier.weight(1f))
+                            CheckBtn(log.done) { app.io { dao.upsert(log.copy(done = !log.done, kg = w.kg?.kg() ?: "", reps = w.reps.toString(), ts = System.currentTimeMillis())) } }
                         }
-                        app.io { dao.upsert(n) }
+                    }
+                }
+
+                Spacer(Modifier.height(6.dp))
+                for (i2 in 0 until (if (r.skipped) 0 else r.sets)) {
+                    val id = SetLog.id(plan.id, s.cycle, week, day.name, e.id, i2)
+                    val log = setMap[id] ?: SetLog(id, s.cycle, week, day.name, e.id, i2, plan = plan.id)
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        MonoText("${i2 + 1}", size = 12)
+                        if (!e.noLoad) { Field(log.kg, { v -> app.io { dao.upsert(log.copy(kg = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), placeholder = tk?.kg() ?: "kg", decimal = true, center = true, okBorder = log.done); MonoText("kg", size = 11, weight = FontWeight.Normal) }
+                        Field(log.reps, { v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } }, Modifier.weight(0.8f), placeholder = r.targetReps?.toString() ?: "", numeric = true, center = true, okBorder = log.done)
+                        MonoText(if (e.isMainLift) "reps" else e.repLabel, size = 11, weight = FontWeight.Normal)
+                        Field(log.rir, { v -> app.io { dao.upsert(log.copy(rir = v)) } }, Modifier.width(44.dp), placeholder = tr?.toString() ?: "", numeric = true, center = true, okBorder = log.done)
+                        MonoText("RIR", size = 11, weight = FontWeight.Normal)
+                        CheckBtn(log.done) {
+                            val nowDone = !log.done
+                            var n = log.copy(done = nowDone, ts = System.currentTimeMillis())
+                            if (nowDone) {
+                                if (n.kg.isBlank() && tk != null && !e.noLoad) n = n.copy(kg = tk.kg())
+                                if (n.reps.isBlank() && r.targetReps != null) n = n.copy(reps = r.targetReps.toString())
+                                if (e.isMainLift && isPr(allSets.filter { it.id != n.id && !it.isWarmup }, e.id, n.kg.d(), n.reps.i() ?: 0)) { if (!prs.contains(e.id)) prs += e.id; buzz(ctx, 120) }
+                                val last = i2 == r.sets - 1
+                                val next = if (isSuperset && gpos < idxs.size - 1) resolved[idxs[gpos + 1]].name.take(28) else if (isSuperset && !last) resolved[idxs[0]].name.take(28) + " set ${i2 + 2}" else if (last) "next exercise" else "${r.name.take(28)} set ${i2 + 2}"
+                                if (s.restTimerOn && r.rest > 0) RestTimer.start(ctx, r.rest, next)
+                            }
+                            app.io { dao.upsert(n) }
+                        }
                     }
                 }
             }
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Btn("‹ Previous", small = true, enabled = idx > 0) { idx-- }
-                if (idx < resolved.size - 1) Btn("Next exercise ›", primary = true, small = true) { idx++ }
+                Btn("‹ Previous", small = true, enabled = gi > 0) { gi-- }
+                if (gi < groups.size - 1) Btn("Next ›", primary = true, small = true) { gi++ }
                 else Btn("Finish lifting", primary = true, small = true) { finished = true }
             }
             Spacer(Modifier.height(16.dp))
         }
 
-        // Rest panel
         val end = endAt
         if (end != null) {
             var now by remember { mutableStateOf(System.currentTimeMillis()) }
             LaunchedEffect(end) { while (true) { now = System.currentTimeMillis(); delay(200) } }
             val left = ((end - now) / 1000).coerceAtLeast(0)
             LaunchedEffect(left == 0L) { if (left == 0L) buzz(ctx) }
-            val total = r.rest.coerceAtLeast(1)
+            val total = idxs.maxOf { resolved[it].rest }.coerceAtLeast(1)
             Column(Modifier.fillMaxWidth().background(P.ink).padding(16.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column {
                         MonoText(if (left == 0L) "REST OVER" else "REST", color = P.bg.copy(alpha = 0.7f), size = 11)
                         Text(Running.formatTime(left.toInt()), fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 56.sp, color = if (left == 0L) P.acc else P.bg, lineHeight = 56.sp)
-                        MonoText(restLabel, color = P.bg.copy(alpha = 0.7f), size = 11)
+                        MonoText("then: $restLabel", color = P.bg.copy(alpha = 0.7f), size = 11)
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Btn("+30 s", small = true, inverse = true) { RestTimer.start(ctx, (left + 30).toInt(), restLabel) }
@@ -145,4 +183,75 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
             }
         }
     }
+}
+
+fun summarise(sets: List<SetLog>, prs: List<String>, def: DayDef, clock: String?): Summary {
+    val work = sets.filter { it.done && !it.isWarmup }
+    val vol = work.sumOf { (it.kg.d() ?: 0.0) * (it.reps.i() ?: 0) }
+    val mins = clock?.let { Running.parseTime(it) }?.div(60) ?: 0
+    val best = work.groupBy { it.exerciseId }.mapNotNull { (ex, ss) ->
+        val name = def.exercises.firstOrNull { it.id == ex }?.let { it.name ?: ex } ?: ex
+        val top = ss.maxByOrNull { (it.kg.d() ?: 0.0) * 1000 + (it.reps.i() ?: 0) } ?: return@mapNotNull null
+        name + ": " + (if (top.kg.isNotBlank()) "${top.kg} kg × " else "") + top.reps + " (${ss.size} sets)"
+    }
+    val prNames = prs.mapNotNull { id -> def.exercises.firstOrNull { it.id == id }?.name ?: id }
+    return Summary(mins, work.size, roundHalfUp(vol), prNames, best)
+}
+
+@Composable
+private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>, prs: List<String>, session: SessionLog, clock: String?, onExit: () -> Unit) {
+    val app = App.instance; val dao = app.db.dao(); val ctx = LocalContext.current
+    val plan = s.plan
+    val sum = summarise(sets, prs, def, clock)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        H1(if (def.exercises.isEmpty()) "Conditioning day" else "Lifting done", size = 36)
+        if (def.exercises.isNotEmpty()) {
+            Card(accent = P.ok) {
+                H3("${def.title} · W$week", size = 20)
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Stat("${sum.minutes}", "min", Modifier.weight(1f)); Stat("${sum.sets}", "sets", Modifier.weight(1f)); Stat("${sum.volumeKg}", "kg lifted", Modifier.weight(1f), P.acc)
+                }
+                if (sum.prs.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Pill("${sum.prs.size} PR${if (sum.prs.size > 1) "S" else ""}: ${sum.prs.joinToString(", ").uppercase()}", P.ok) }
+                Spacer(Modifier.height(8.dp))
+                sum.bestLines.forEach { Note(it, color = P.ink, size = 13) }
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Btn("Share as image", small = true) { runCatching { shareSummary(ctx, "${def.title} · Week $week", sum, plan.name) } }
+                    Btn("Share text", small = true) {
+                        val txt = "The Wolf · ${plan.name}\n${def.title} · Week $week\n${sum.minutes} min · ${sum.sets} sets · ${sum.volumeKg} kg lifted" + (if (sum.prs.isNotEmpty()) "\nPR: ${sum.prs.joinToString(", ")}" else "") + "\n" + sum.bestLines.joinToString("\n")
+                        ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, txt), "Share workout"))
+                    }
+                }
+            }
+        }
+        val cond = def.conditioningFor(week)
+        if (cond.isNotBlank()) Card(accent = P.run) { H3(if (def.title == "Engine") "Engine" else "Conditioning", size = 20); Note(cond, size = 14) }
+        def.finisherFor(week)?.let { f -> Card(accent = P.warn) { H3("Finisher · ${def.finisher}", size = 20); Note("$f. ${def.finisherNote}", size = 13) } }
+        Spacer(Modifier.height(16.dp))
+        Btn(if (session.done) "Session done ✓" else "Mark session done", primary = !session.done, on = session.done, modifier = Modifier.fillMaxWidth()) { app.io { dao.upsert(session.copy(done = !session.done)) } }
+        Spacer(Modifier.height(10.dp)); Btn("Back to Today", small = true, modifier = Modifier.fillMaxWidth()) { onExit() }
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+/** Draws the summary card to a PNG and opens the share sheet. */
+fun shareSummary(ctx: Context, title: String, sum: Summary, planName: String) {
+    val w = 1080; val h = 1350
+    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val c = Canvas(bmp)
+    c.drawColor(0xFF0F1316.toInt())
+    val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    fun text(t: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean = true) { p.color = color; p.textSize = size; p.typeface = Typeface.create(Typeface.DEFAULT, if (bold) Typeface.BOLD else Typeface.NORMAL); c.drawText(t, x, y, p) }
+    val acc = 0xFFFF5B45.toInt(); val ink = 0xFFE8ECEA.toInt(); val mute = 0xFF8A969E.toInt()
+    text("THE WOLF", 80f, 150f, 64f, acc); text(planName.uppercase(), 80f, 200f, 32f, mute)
+    text(title.uppercase(), 80f, 330f, 76f, ink)
+    val stats = listOf("${sum.minutes}" to "MIN", "${sum.sets}" to "SETS", "${sum.volumeKg}" to "KG LIFTED")
+    stats.forEachIndexed { i, (v, l) -> val x = 80f + i * 320f; text(v, x, 520f, 120f, if (i == 2) acc else ink); text(l, x, 570f, 30f, mute) }
+    var y = 700f
+    if (sum.prs.isNotEmpty()) { text("PR: " + sum.prs.joinToString(", ").uppercase(), 80f, y, 40f, 0xFF62C48C.toInt()); y += 80f }
+    sum.bestLines.take(9).forEach { text(it, 80f, y, 36f, ink, bold = false); y += 56f }
+    text("The Wolf · ${java.time.LocalDate.now()}", 80f, h - 80f, 28f, mute, bold = false)
+    val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
+    val f = File(dir, "wolf-workout.png"); f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
+    ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Share workout"))
 }

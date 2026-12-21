@@ -1,3 +1,10 @@
+## v1.4
+- Warm-up ramp per main lift (bar, 40/60/80%) with its own ticks, excluded from totals
+- RIR per set in workout mode and Train; the plan's RIR target shows as the placeholder, and a set below target last week triggers the repeat-the-load hint
+- Superset groups: A1/A2 (and tri-sets) shown together, sets alternate, rest label says what's next
+- Workout summary on finish: time, sets, kg lifted, PRs, best set per exercise; share as image or text
+- Progress: tap any lift for its estimated-1RM chart against the target line, plus volume per week
+
 ## v1.3
 - Launcher icon: the wolf (adaptive + round + legacy); wolf mark in the top bar
 - Navigation moved to a top-left menu with a dropdown of the sections; bottom bar removed

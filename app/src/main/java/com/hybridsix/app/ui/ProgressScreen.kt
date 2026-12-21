@@ -2,6 +2,7 @@ package com.hybridsix.app.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -46,6 +47,7 @@ fun ProgressScreen(s: Settings) {
     val entries = allCheckIns.map { it.toEntry() }.sortedBy { it.week }
     val suggestions = CheckIn.suggest(entries, s.goalMode, s.targetWeight, floor)
     val latestRow = checkIns.filter { it.avgWeight.d() != null }.maxByOrNull { it.week }
+    var openLift by remember { mutableStateOf<String?>(null) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
         H2("Sessions done")
@@ -64,7 +66,7 @@ fun ProgressScreen(s: Settings) {
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 Column {
                     Row { Cell("Lift", 150, head = true); (1..6).forEach { Cell("W$it", 58, head = true) }; Cell("Change", 70, head = true) }
-                    RM_LIFTS.forEach { (k, ids) ->
+                    (plan.lifts.map { it.id to (if (it.id == "dl") listOf("dl", "dl2") else listOf(it.id)) }).forEach { (k, ids) ->
                         val vals = (1..6).map { w ->
                             val logged = allSets.filter { it.week == w && it.exerciseId in ids }.map { LoggedSet(it.kg.d(), it.reps.i() ?: 0, it.done) }
                             Lifting.estimated1RM(logged, if (k == "pu") bw else null)
@@ -72,15 +74,31 @@ fun ProgressScreen(s: Settings) {
                         val present = vals.filterNotNull()
                         val ch = if (present.size >= 2 && present.first() != present.last()) Lifting.percentChange(present.first(), present.last()) else null
                         Divider()
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Cell(if (k == "pu") "Pull-up (bw + added)" else plan.lift(k).name, 150)
+                        Row(Modifier.clickable { openLift = if (openLift == k) null else k }, verticalAlignment = Alignment.CenterVertically) {
+                            Cell((if (openLift == k) "▾ " else "▸ ") + (if (k == "pu") "Pull-up (bw + added)" else plan.lift(k).name), 150)
                             vals.forEach { v -> Box(Modifier.width(58.dp).padding(4.dp)) { MonoText(v?.let { "%.1f".format(it) } ?: "", color = P.ink, size = 13) } }
                             Box(Modifier.width(70.dp).padding(4.dp)) { MonoText(ch?.let { (if (it > 0) "+" else "") + "%.1f%%".format(it) } ?: "", color = if (ch == null) P.mute else if (ch > 0) P.ok else P.acc, size = 14, weight = FontWeight.Medium) }
                         }
                     }
                 }
             }
-            Note("Best completed set each week, Epley: load × (1 + reps ÷ 30). Fills in from your logged sets.", size = 12)
+            Note("Best completed set each week, Epley: load × (1 + reps ÷ 30). Tap a lift for its chart.", size = 12)
+        }
+        openLift?.let { k ->
+            val ids = if (k == "dl") listOf("dl", "dl2") else listOf(k)
+            val rm = (1..6).map { w -> Lifting.estimated1RM(allSets.filter { it.week == w && it.exerciseId in ids }.map { LoggedSet(it.kg.d(), it.reps.i() ?: 0, it.done) }, if (k == "pu") bw else null) }
+            val vol = (1..6).map { w -> allSets.filter { it.week == w && it.exerciseId in ids && it.done }.sumOf { (it.kg.d() ?: 0.0) * (it.reps.i() ?: 0) } }
+            val target = (1..6).map { w -> plan.target(s.liftConfig(k), w, s.deloadWeek) }
+            Card(accent = P.acc) {
+                H3(plan.lift(k).name, size = 20)
+                Spacer(Modifier.height(6.dp)); MonoText("ESTIMATED 1RM (DOTS) VS TARGET LOAD (DASHED), KG", size = 10)
+                LiftChart(rm, target)
+                Spacer(Modifier.height(10.dp)); MonoText("VOLUME PER WEEK, KG LIFTED", size = 10)
+                val mx = vol.maxOrNull()?.takeIf { it > 0 } ?: 1.0
+                Row(Modifier.fillMaxWidth().height(70.dp).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+                    vol.forEachIndexed { i, v -> Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { MonoText(if (v > 0) "${roundHalfUp(v)}" else "", size = 9); Box(Modifier.fillMaxWidth().height((56 * v / mx).dp.coerceAtLeast(if (v > 0) 3.dp else 0.dp)).clip(RoundedCornerShape(3.dp)).background(P.run)); MonoText("W${i + 1}", size = 9) } }
+                }
+            }
         }
 
         H2("Bodyweight", modifier = Modifier.padding(top = 22.dp))
@@ -205,4 +223,21 @@ private fun BodyweightChart(pts: List<Pair<Int, Double>>, target: Double, cycle:
     Row(Modifier.fillMaxWidth().padding(start = 36.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         MonoText("W${pts.first().first}", size = 10); MonoText("target ${target.kg()} kg (dashed)", size = 10); MonoText("W${maxOf(pts.last().first, pts.first().first + 5)}", size = 10)
     }
+}
+
+@Composable
+private fun LiftChart(rm: List<Double?>, target: List<Double>) {
+    val ink = P.ink; val acc = P.acc; val line = P.line
+    val all = rm.filterNotNull() + target
+    val lo = (all.minOrNull() ?: 0.0) - 5; val hi = (all.maxOrNull() ?: 100.0) + 5
+    Canvas(Modifier.fillMaxWidth().height(120.dp)) {
+        val w = size.width; val h = size.height; val padL = 8f; val padB = 4f
+        fun x(i: Int) = padL + i / 5f * (w - padL - 8f)
+        fun y(v: Double) = ((hi - v) / (hi - lo)).toFloat() * (h - padB)
+        drawLine(line, Offset(padL, h - padB), Offset(w, h - padB), 2f)
+        for (i in 1 until 6) drawLine(acc, Offset(x(i - 1), y(target[i - 1])), Offset(x(i), y(target[i])), 3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
+        var prev: Pair<Int, Double>? = null
+        rm.forEachIndexed { i, v -> if (v != null) { prev?.let { drawLine(ink, Offset(x(it.first), y(it.second)), Offset(x(i), y(v)), 4f, cap = StrokeCap.Round) }; drawCircle(ink, 7f, Offset(x(i), y(v))); prev = i to v } }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { (1..6).forEach { MonoText("W$it", size = 9) } }
 }

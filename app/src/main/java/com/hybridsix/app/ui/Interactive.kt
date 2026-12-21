@@ -80,3 +80,32 @@ fun SessionClock(sets: List<SetLog>): String? {
     LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) } }
     return Running.formatTime(((now - start) / 1000).toInt().coerceAtLeast(0))
 }
+
+/** Warm-up ramp for a working load: bar, then 40 / 60 / 80 %, rounded to 2.5 kg. Pull-ups and chin-ups ramp by reps at bodyweight. */
+data class WarmupSet(val kg: Double?, val reps: Int, val label: String)
+fun warmups(target: Double, bodyweightLift: Boolean, bar: Double = 20.0): List<WarmupSet> {
+    if (bodyweightLift) return listOf(WarmupSet(null, 5, "bodyweight"), WarmupSet(null, 3, "bodyweight"), WarmupSet(Lifting.roundToStep(target * 0.5, 1.25), 2, "50%"))
+    if (target <= bar + 10) return listOf(WarmupSet(bar, 8, "bar"))
+    val out = mutableListOf(WarmupSet(bar, 8, "bar"))
+    listOf(0.4 to 6, 0.6 to 4, 0.8 to 2).forEach { (p, r) -> val k = Lifting.roundToStep(target * p, 2.5); if (k > bar && k < target) out += WarmupSet(k, r, "${(p * 100).toInt()}%") }
+    return out
+}
+
+/** Target RIR parsed from an effort string such as "2 RIR" or "1–2 RIR"; null for RPE/controlled. */
+fun targetRir(effort: String): Int? = Regex("(\\d)(?:–\\d)? RIR").find(effort)?.groupValues?.get(1)?.toIntOrNull()
+
+/** Superset letter from a name such as "A1 Close-grip bench" → "A". */
+fun supersetKey(name: String): String? = Regex("^([A-D])[1-3] ").find(name)?.groupValues?.get(1)
+
+/** Consecutive exercises sharing a superset letter form one group; others stand alone. */
+fun groups(names: List<String>): List<List<Int>> {
+    val out = mutableListOf<MutableList<Int>>()
+    names.forEachIndexed { i, n ->
+        val k = supersetKey(n)
+        val last = out.lastOrNull()
+        if (k != null && last != null && supersetKey(names[last.last()]) == k) last += i else out += mutableListOf(i)
+    }
+    return out
+}
+
+data class Summary(val minutes: Int, val sets: Int, val volumeKg: Int, val prs: List<String>, val bestLines: List<String>)

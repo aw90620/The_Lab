@@ -69,7 +69,7 @@ object Xlsx {
     /** Build every sheet from the current cycle's logs. */
     suspend fun build(dao: LogDao, s: Settings): List<Sheet> {
         val c = s.cycle; val plan = s.plan; val pid = plan.id
-        val sets = dao.allSetsOnce().filter { it.cycle == c && it.plan == pid }; val sessions = dao.allSessionsOnce().filter { it.cycle == c && it.plan == pid }
+        val sets = dao.allSetsOnce().filter { it.cycle == c && it.plan == pid && !it.isWarmup }; val sessions = dao.allSessionsOnce().filter { it.cycle == c && it.plan == pid }
         val ticks = dao.allRecoveryOnce().filter { it.cycle == c && it.plan == pid }; val checks = dao.allCheckInsOnce().filter { it.plan == pid }
         val tt = dao.allTimeTrialsOnce().firstOrNull { it.cycle == c && it.plan == pid }; val entries = dao.allEntriesOnce()
         val cfgs = s.liftConfigs; val out = mutableListOf<Sheet>()

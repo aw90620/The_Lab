@@ -152,6 +152,7 @@ fun TrainScreen(s: Settings) {
                             }
                             Field(log.reps, { v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } }, Modifier.weight(1f), placeholder = r.targetReps?.toString() ?: "", numeric = true, center = true, okBorder = log.done)
                             MonoText(repLabel, size = 12, weight = FontWeight.Normal)
+                            if (e.isMainLift) { Field(log.rir, { v -> app.io { dao.upsert(log.copy(rir = v)) } }, Modifier.width(40.dp), placeholder = targetRir(r.effort)?.toString() ?: "", numeric = true, center = true, okBorder = log.done); MonoText("RIR", size = 11, weight = FontWeight.Normal) }
                             CheckBtn(log.done) {
                                 val nowDone = !log.done
                                 var n = log.copy(done = nowDone, ts = System.currentTimeMillis())
