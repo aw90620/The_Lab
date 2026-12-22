@@ -233,7 +233,6 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
             Btn("›", small = true, enabled = gi < groups.size - 1) { gi++ }
         }
 
-        val end = endAt
     }
 }
 

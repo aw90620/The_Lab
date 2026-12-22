@@ -1,3 +1,12 @@
+## v1.20
+- Workout mode: set table above the fold; warm-up, effort and notes fold under DETAILS; swipe left/right between exercises
+- Bottom bar in thumb reach: ‹ · one big "Set N done ✓ · kg × reps" that logs the next set (supersets alternate) · ›; rest banner sits above it
+- Today → Start goes straight into the workout when the lift is first
+- Fuel: instant search with inline servings and one-tap Add; "Log the whole day as planned" when nothing's logged
+- Quick check-in: one tap with weight (Health Connect when connected), week's sleep, protein from the log, neutral energy/soreness
+- Haptic profile: tap / set / PR / rest over, with a Setup toggle
+- Both platforms
+
 ## v1.19
 - Fix: the workout reopened on exercise 1 after a set was done from the lock screen or the app was reopened — it now resumes at the first unfinished exercise (and the day flow at the first unfinished block)
 - Rest timer rebuilt as one source of truth: survives the app being killed, shows "Rest over · Go" in the app instead of vanishing, 3-2-1 beeps and buzz fire by alarm so they work with the screen off, +30 s keeps the lock-screen Set done chain, display matches the notification to the second
