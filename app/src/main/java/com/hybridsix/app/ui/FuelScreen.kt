@@ -101,6 +101,29 @@ fun FuelScreen(s: Settings) {
                 Btn(if (showAdd) "Close" else "+ Add food", primary = !showAdd, small = true) { showAdd = !showAdd }
             }
             if (showAdd) { Spacer(Modifier.height(10.dp)); AddFood(foods, dateStr) { showAdd = false } }
+            // Instant search: type, set servings inline, one tap to add. No screens.
+            var q by remember { mutableStateOf("") }
+            val qty = remember { mutableStateMapOf<String, Double>() }
+            Spacer(Modifier.height(8.dp))
+            Field(q, { q = it }, placeholder = "Search foods…  e.g. oats", mono = false)
+            if (q.isNotBlank()) {
+                foods.filter { it.name.contains(q, ignoreCase = true) }.take(8).forEach { f ->
+                    val n = qty[f.id] ?: 1.0
+                    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(Modifier.weight(1f)) { Note(f.name, color = P.ink, size = 14); MonoText("${f.serving} · ${roundHalfUp((4 * (f.protein + f.carbs) + 9 * f.fat) * n)} kcal · P ${roundHalfUp(f.protein * n)}", size = 11) }
+                        Btn("−", small = true) { qty[f.id] = (n - 0.5).coerceAtLeast(0.5) }
+                        MonoText(n.kg(), color = P.ink, size = 13)
+                        Btn("+", small = true) { qty[f.id] = n + 0.5 }
+                        Btn("Add", primary = true, small = true) { app.io { dao.insert(FoodEntry(date = dateStr, foodId = f.id, name = f.name, servings = n, protein = f.protein, carbs = f.carbs, fat = f.fat, ts = System.currentTimeMillis())) }; q = "" }
+                    }
+                }
+                if (foods.none { it.name.contains(q, ignoreCase = true) }) Note("Nothing called \"$q\". + Add food → scan or type it once.", size = 12)
+            }
+            // Nothing logged yet: the plan is one tap away.
+            if (entries.isEmpty() && q.isBlank()) {
+                Spacer(Modifier.height(8.dp))
+                Btn("Log the whole day as planned (${meals.size} meals)", primary = true, small = true) { app.io { dao.insertEntries(meals.map { m -> FoodEntry(date = dateStr, foodId = "meal:" + m.id, name = m.name + " (as planned)", servings = 1.0, protein = m.macros.protein.toDouble(), carbs = m.macros.carbs.toDouble(), fat = m.macros.fat.toDouble(), ts = System.currentTimeMillis()) }) } }
+            }
             // Recent: the last foods logged, one tap to repeat at the same servings. Copy yesterday when the day repeats.
             val recentAll by dao.entriesBetween(LocalDate.parse(dateStr).minusDays(14).toString(), dateStr).collectAsStateWithLifecycle(emptyList())
             val recent = recentAll.filter { it.date != dateStr && !it.foodId.startsWith("meal:") }.sortedByDescending { it.ts }.distinctBy { it.foodId }.take(8)

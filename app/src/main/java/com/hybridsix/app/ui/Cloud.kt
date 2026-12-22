@@ -77,17 +77,19 @@ private val HC_PERMS = setOf(
     HealthPermission.getReadPermission(ExerciseSessionRecord::class), HealthPermission.getReadPermission(DistanceRecord::class), HealthPermission.getReadPermission(HeartRateRecord::class),
 )
 
-data class HealthSnap(val sleepH: Double?, val hrv: Double?, val hrvBase: Double?, val rhr: Int?, val rhrBase: Int?, val weightKg: Double?)
+data class HealthSnap(val sleepH: Double?, val hrv: Double?, val hrvBase: Double?, val rhr: Int?, val rhrBase: Int?, val weightKg: Double?, val sleepAvg: Double?)
 
 /** Reads last night's sleep, the latest HRV and resting HR with 28-day baselines, and the latest weight. */
 suspend fun readHealth(ctx: Context): HealthSnap {
     val c = HealthConnectClient.getOrCreate(ctx); val now = Instant.now()
-    val sleep = c.readRecords(ReadRecordsRequest(SleepSessionRecord::class, TimeRangeFilter.between(now.minus(36, ChronoUnit.HOURS), now))).records.maxByOrNull { it.endTime }
+    val sleeps = c.readRecords(ReadRecordsRequest(SleepSessionRecord::class, TimeRangeFilter.between(now.minus(7, ChronoUnit.DAYS), now))).records
+    val sleep = sleeps.filter { it.endTime.isAfter(now.minus(36, ChronoUnit.HOURS)) }.maxByOrNull { it.endTime }
     val sleepH = sleep?.let { ChronoUnit.MINUTES.between(it.startTime, it.endTime) / 60.0 }?.takeIf { it in 1.0..16.0 }
+    val sleepAvg = sleeps.map { ChronoUnit.MINUTES.between(it.startTime, it.endTime) / 60.0 }.filter { it in 1.0..16.0 }.takeIf { it.isNotEmpty() }?.average()
     val hrvs = c.readRecords(ReadRecordsRequest(HeartRateVariabilityRmssdRecord::class, TimeRangeFilter.between(now.minus(28, ChronoUnit.DAYS), now))).records.sortedBy { it.time }
     val rhrs = c.readRecords(ReadRecordsRequest(RestingHeartRateRecord::class, TimeRangeFilter.between(now.minus(28, ChronoUnit.DAYS), now))).records.sortedBy { it.time }
     val weight = c.readRecords(ReadRecordsRequest(WeightRecord::class, TimeRangeFilter.between(now.minus(7, ChronoUnit.DAYS), now))).records.maxByOrNull { it.time }?.weight?.inKilograms
-    return HealthSnap(sleepH, hrvs.lastOrNull()?.heartRateVariabilityMillis, hrvs.takeIf { it.size >= 3 }?.map { it.heartRateVariabilityMillis }?.average(), rhrs.lastOrNull()?.beatsPerMinute?.toInt(), rhrs.takeIf { it.size >= 3 }?.map { it.beatsPerMinute.toDouble() }?.average()?.toInt(), weight)
+    return HealthSnap(sleepH, hrvs.lastOrNull()?.heartRateVariabilityMillis, hrvs.takeIf { it.size >= 3 }?.map { it.heartRateVariabilityMillis }?.average(), rhrs.lastOrNull()?.beatsPerMinute?.toInt(), rhrs.takeIf { it.size >= 3 }?.map { it.beatsPerMinute.toDouble() }?.average()?.toInt(), weight, sleepAvg)
 }
 
 /** Runs recorded by the watch in the last 14 days, as activities (distance and average HR aggregated over each session). */
@@ -106,7 +108,7 @@ suspend fun readHealthRuns(ctx: Context): List<com.hybridsix.engine.Activity> {
 suspend fun refreshHealth(ctx: Context) {
     val app = App.instance; val s = app.settings.current()
     if (!s.healthOn || HealthConnectClient.getSdkStatus(ctx) != HealthConnectClient.SDK_AVAILABLE) return
-    runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthAt = System.currentTimeMillis()) } }
+    runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthWeight = h.weightKg, healthSleepAvg = h.sleepAvg, healthAt = System.currentTimeMillis()) } }
     runCatching { val runs = readHealthRuns(ctx).filter { it.distanceKm > 0.3 }; if (runs.isNotEmpty()) applyRuns(app.settings.current(), app.db.dao(), runs, "health") }
 }
 
@@ -118,7 +120,7 @@ fun HealthCard(s: Settings, soreness: Int?) {
     val status = remember { HealthConnectClient.getSdkStatus(ctx) }
     var msg by remember { mutableStateOf("") }
     val ask = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
-        if (granted.containsAll(HC_PERMS)) { app.save { it.copy(healthOn = true) }; app.io { runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthOn = true, healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthAt = System.currentTimeMillis()) }; val runs = readHealthRuns(ctx).filter { it.distanceKm > 0.3 }; val (n, _) = if (runs.isEmpty()) 0 to emptyList<String>() else applyRuns(app.settings.current(), app.db.dao(), runs, "health"); msg = "Connected. Sleep ${h.sleepH?.let { "%.1f h".format(it) } ?: "–"}, resting HR ${h.rhr ?: "–"}, HRV ${h.hrv?.let { "%.0f".format(it) } ?: "–"}; $n run${if (n == 1) "" else "s"} from the last 14 days logged." }.onFailure { msg = "Couldn't read: ${it.message}" } } }
+        if (granted.containsAll(HC_PERMS)) { app.save { it.copy(healthOn = true) }; app.io { runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthOn = true, healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthWeight = h.weightKg, healthSleepAvg = h.sleepAvg, healthAt = System.currentTimeMillis()) }; val runs = readHealthRuns(ctx).filter { it.distanceKm > 0.3 }; val (n, _) = if (runs.isEmpty()) 0 to emptyList<String>() else applyRuns(app.settings.current(), app.db.dao(), runs, "health"); msg = "Connected. Sleep ${h.sleepH?.let { "%.1f h".format(it) } ?: "–"}, resting HR ${h.rhr ?: "–"}, HRV ${h.hrv?.let { "%.0f".format(it) } ?: "–"}; $n run${if (n == 1) "" else "s"} from the last 14 days logged." }.onFailure { msg = "Couldn't read: ${it.message}" } } }
         else msg = "Permissions not granted — nothing read."
     }
     H2("Readiness", modifier = Modifier.padding(top = 22.dp))

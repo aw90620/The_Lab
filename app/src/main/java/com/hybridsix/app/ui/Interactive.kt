@@ -128,3 +128,17 @@ fun CountdownCues(left: Long, enabled: Boolean) {
         last = left
     }
 }
+
+/** Haptic profile: distinct patterns so you know what happened without looking. Off in Setup → haptics. */
+enum class Haptic { TAP, SET, PR, REST_OVER }
+fun haptic(ctx: Context, s: com.hybridsix.app.data.Settings, kind: Haptic) {
+    if (!s.haptics) return
+    val v = if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(VibratorManager::class.java)?.defaultVibrator else @Suppress("DEPRECATION") ctx.getSystemService(android.os.Vibrator::class.java)
+    val fx = when (kind) {
+        Haptic.TAP -> VibrationEffect.createOneShot(15, 80)
+        Haptic.SET -> VibrationEffect.createOneShot(40, VibrationEffect.DEFAULT_AMPLITUDE)
+        Haptic.PR -> VibrationEffect.createWaveform(longArrayOf(0, 60, 60, 60, 60, 180), -1)
+        Haptic.REST_OVER -> VibrationEffect.createWaveform(longArrayOf(0, 120, 80, 120, 80, 200), -1)
+    }
+    runCatching { v?.vibrate(fx) }
+}

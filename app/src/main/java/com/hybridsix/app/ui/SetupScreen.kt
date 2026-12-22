@@ -139,6 +139,7 @@ fun SetupScreen(s: Settings) {
             Toggle("Auto-advance to the next exercise when rest ends", s.autoAdvance) { save { it.copy(autoAdvance = !it.autoAdvance) } }
             Toggle("Keep the screen on during a workout", s.keepScreenOn) { save { it.copy(keepScreenOn = !it.keepScreenOn) } }
             Toggle("Beeps at 3-2-1 and go", s.restBeeps) { save { it.copy(restBeeps = !it.restBeeps) } }
+            Toggle("Haptics: set done · PR · rest over", s.haptics) { save { it.copy(haptics = !it.haptics) } }
             Note("The rest notification counts down on the lock screen with a \"Set done\" button that logs the next set at target and starts the next rest.", size = 12)
             Toggle("Sunday check-in reminder", s.remindCheckIn) { save { it.copy(remindCheckIn = !it.remindCheckIn) } }
             Toggle("Supplement reminders (creatine daily, caffeine Tue/Thu)", s.remindSupplements) { save { it.copy(remindSupplements = !it.remindSupplements) } }

@@ -69,6 +69,8 @@ data class Settings(
     val autoAdvance: Boolean = true,
     val keepScreenOn: Boolean = true,
     val restBeeps: Boolean = true,
+    /** Vibration patterns for set done / PR / rest over. */
+    val haptics: Boolean = true,
     val remindCheckIn: Boolean = false,
     val remindSupplements: Boolean = false,
     /** Exercise id → chosen alternative name (shown in place of the plan's exercise; logs stay under the same id). */
@@ -87,6 +89,9 @@ data class Settings(
     val healthRhr: Int? = null,
     val healthRhrBase: Int? = null,
     val healthAt: Long = 0,
+    /** Latest weight and the week's average sleep from Health Connect, for the check-in. */
+    val healthWeight: Double? = null,
+    val healthSleepAvg: Double? = null,
 ) {
     val plan: Programme get() = Plans.get(planId)
     val weekTiers: Map<Weekday, Tier> get() = tierOverride ?: plan.weekTiers

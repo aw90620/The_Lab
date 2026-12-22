@@ -211,6 +211,15 @@ fun ProgressScreen(s: Settings) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
                     H3("W$w"); MonoText("$n/6 sessions · ${ws.format(DateTimeFormatter.ofPattern("d MMM"))}–${we.format(DateTimeFormatter.ofPattern("d MMM"))}", size = 12)
                 }
+                // Quick check-in: everything the phone already knows, one tap. Edit the boxes below if you'd rather.
+                if (row.avgWeight.isBlank() && w == todayWeek) {
+                    val qw = s.healthWeight ?: s.bodyweight; val qs = s.healthSleepAvg ?: s.healthSleepH
+                    Spacer(Modifier.height(8.dp))
+                    Btn("Quick check-in: ${qw.kg()} kg · sleep ${qs?.let { "%.1f h".format(it) } ?: "–"} · energy 3 · soreness 2" + (avgP?.let { " · protein %.0f g".format(it) } ?: ""), primary = true, small = true) {
+                        save { it.copy(avgWeight = qw.kg(), avgSleep = qs?.let { x -> "%.1f".format(x) } ?: it.avgSleep, energy = it.energy.ifBlank { "3" }, soreness = it.soreness.ifBlank { "2" }, avgProtein = it.avgProtein.ifBlank { avgP?.let { x -> "%.0f".format(x) } ?: "" }) }
+                    }
+                    Note(if (s.healthWeight != null) "Weight from Health Connect." else "Weight is your setup value — type this week's average if it differs.", size = 11)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
                     Labeled("Avg bodyweight (kg)", Modifier.weight(1f)) { Field(row.avgWeight, { v -> save { it.copy(avgWeight = v) } }, decimal = true) }
                     Labeled("Avg sleep (h)", Modifier.weight(1f)) { Field(row.avgSleep, { v -> save { it.copy(avgSleep = v) } }, decimal = true) }

@@ -42,7 +42,7 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     val doneSets = sets.count { it.done }
     val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session.done, session.runLogged(), session.condLogged())
     var step by rememberSaveable(plan.id, week, day) { mutableStateOf(-1) }
-    LaunchedEffect(setsLoaded != null && sessionsLoaded != null) { if (step < 0 && setsLoaded != null && sessionsLoaded != null) step = blocks.indexOfFirst { !it.done }.let { if (it < 0) blocks.size else it } }
+    LaunchedEffect(setsLoaded != null && sessionsLoaded != null) { if (step < 0 && setsLoaded != null && sessionsLoaded != null) { step = blocks.indexOfFirst { !it.done }.let { if (it < 0) blocks.size else it }; if (blocks.getOrNull(step)?.kind == "lift") liftOpen = true } }
     if (step < 0) { Box(Modifier.fillMaxSize().background(P.bg)); return }
     var liftOpen by rememberSaveable { mutableStateOf(false) }
     var guideFor by remember { mutableStateOf<ExerciseDef?>(null) }
