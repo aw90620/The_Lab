@@ -33,14 +33,17 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     val app = App.instance; val dao = app.db.dao()
     val plan = s.plan; val def = plan.day(day)
     val resolved = remember(week, day, s) { def.exercises.map { resolveEx(s, plan, it, week) } }
-    val sets by dao.sets(plan.id, s.cycle, week, day.name).collectAsStateWithLifecycle(emptyList())
-    val sessions by dao.sessions(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
+    val setsLoaded by dao.sets(plan.id, s.cycle, week, day.name).collectAsStateWithLifecycle(null)
+    val sessionsLoaded by dao.sessions(plan.id, s.cycle).collectAsStateWithLifecycle(null)
+    val sets = setsLoaded ?: emptyList(); val sessions = sessionsLoaded ?: emptyList()
     val session = sessions.firstOrNull { it.week == week && it.day == day.name } ?: SessionLog(SessionLog.id(plan.id, s.cycle, week, day.name), s.cycle, week, day.name, plan = plan.id)
     fun save(f: (SessionLog) -> SessionLog) = app.io { dao.upsert(f(session)) }
     val totalSets = resolved.filter { !it.skipped }.sumOf { it.sets }
     val doneSets = sets.count { it.done }
     val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session.done, session.runLogged(), session.condLogged())
-    var step by rememberSaveable { mutableStateOf(blocks.indexOfFirst { !it.done }.let { if (it < 0) blocks.size else it }) }
+    var step by rememberSaveable(plan.id, week, day) { mutableStateOf(-1) }
+    LaunchedEffect(setsLoaded != null && sessionsLoaded != null) { if (step < 0 && setsLoaded != null && sessionsLoaded != null) step = blocks.indexOfFirst { !it.done }.let { if (it < 0) blocks.size else it } }
+    if (step < 0) { Box(Modifier.fillMaxSize().background(P.bg)); return }
     var liftOpen by rememberSaveable { mutableStateOf(false) }
     var guideFor by remember { mutableStateOf<ExerciseDef?>(null) }
     guideFor?.let { ExerciseSheet(s, it) { guideFor = null } }

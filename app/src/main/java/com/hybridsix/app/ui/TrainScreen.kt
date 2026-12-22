@@ -26,7 +26,7 @@ import kotlinx.coroutines.delay
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun TrainScreen(s: Settings) {
+fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }) {
     val app = App.instance; val dao = app.db.dao(); val ctx = LocalContext.current
     val today = remember(s.startDate) { s.today() }
     var week by rememberSaveable { mutableStateOf(today.week) }
@@ -97,6 +97,8 @@ fun TrainScreen(s: Settings) {
                     MonoText("Fuel: ${tier.label()}", size = 11)
                 }
             }
+            // Any day can be run as the guided session, not just today — for a day moved or made up later.
+            if (day != Weekday.SUN) { Spacer(Modifier.height(8.dp)); Btn("Start this session", primary = true, small = true) { onStart(week, day) } }
 
             if (day == Weekday.SUN) {
                 Card {
@@ -253,10 +255,9 @@ fun RestBar() {
     val ctx = LocalContext.current
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(end) { while (true) { now = System.currentTimeMillis(); delay(250) } }
-    val left = ((end - now) / 1000).coerceAtLeast(0)
+    val left = kotlin.math.ceil((end - now) / 1000.0).toLong().coerceAtLeast(0)
     LaunchedEffect(left == 0L) { if (left == 0L) buzz(ctx) }
     val st by App.instance.settings.flow.collectAsStateWithLifecycle(initialValue = null)
-    CountdownCues(left, st?.restBeeps ?: true)
     Row(
         Modifier.fillMaxWidth().background(P.acc).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
@@ -266,7 +267,7 @@ fun RestBar() {
             MonoText(if (left == 0L) "Rest over · $label" else "Rest · $label", color = P.accInk.copy(alpha = 0.7f), size = 11)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Btn("+30 s", small = true, dark = true) { RestTimer.start(ctx, (left + 30).toInt(), label) }
+            Btn("+30 s", small = true, dark = true) { RestTimer.extend(ctx, 30) }
             Btn("Skip", small = true, dark = true) { RestTimer.cancel(ctx) }
         }
     }

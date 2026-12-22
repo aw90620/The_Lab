@@ -47,8 +47,9 @@ const T0 = today(); ui.w = T0.week; ui.d = E.DAYS.indexOf(T0.day);
 /* ---------- Rest timer ---------- */
 const rest = { end: null, label: '', total: 0, last: -1 };
 let audio = null; const beep = (f, ms, g = 0.2) => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); const o = audio.createOscillator(), v = audio.createGain(); o.frequency.value = f; v.gain.value = g; o.connect(v); v.connect(audio.destination); o.start(); o.stop(audio.currentTime + ms / 1000); } catch (e) {} };
-function startRest(sec, label) { rest.end = Date.now() + sec * 1000; rest.label = label; rest.total = sec; rest.last = -1; if (audio && audio.state === 'suspended') audio.resume(); renderRest(); }
-function cancelRest() { rest.end = null; renderRest(); }
+function startRest(sec, label) { rest.end = Date.now() + sec * 1000; rest.label = label; rest.total = sec; rest.last = -1; if (audio && audio.state === 'suspended') audio.resume(); try { localStorage.setItem('wolf-rest', JSON.stringify({ end: rest.end, label, total: sec })); } catch (e) {} renderRest(); }
+try { const r = JSON.parse(localStorage.getItem('wolf-rest') || 'null'); if (r && r.end > Date.now() - 600000) { rest.end = r.end; rest.label = r.label; rest.total = r.total; rest.last = -1; } } catch (e) {}
+function cancelRest() { rest.end = null; try { localStorage.removeItem('wolf-rest'); } catch (e) {} renderRest(); }
 setInterval(() => { if (rest.end != null) renderRest(); }, 250);
 function renderRest() {
   const el = $('#rest'); if (rest.end == null) { el.innerHTML = ''; return; }
@@ -210,6 +211,7 @@ function trainView() {
   h += `<div class="sb" style="margin-top:12px"><div><h1 class="h1" style="font-size:38px">${DAYF[ui.d]}</h1><p class="note ink">${esc(def.title)}. ${esc(def.subtitle)}${def.duration ? ' ' + esc(def.duration) + '.' : ''}</p>${p.deloadWeek === w ? '<p class="note" style="color:var(--warn)">Deload week: fewer sets, ~90% loads, shorter runs and finishers.</p>' : ''}${p.testWeek === w ? '<p class="note" style="color:var(--acc)">Test week: Monday 5 km time trial, Thursday heavy singles.</p>' : ''}</div><div style="text-align:right"><span class="pill" style="color:${def.load === 'HARD' ? 'var(--acc)' : def.load === 'MODERATE' ? 'var(--warn)' : 'var(--ok)'}">${esc(def.tag)}</span><div class="mono" style="margin-top:4px">Fuel: ${E.label(tier)}</div></div></div>`;
   const ses = getSes(w, day);
   if (day === 'SUN') { h += `<div class="card">${def.recovery.map((it, i) => { const on = !!S.recovery[`${p.id}|${S.cfg.cycle}|${w}|${i}`]; return `<div class="tick">${chk(on, 'recov', `data-i="${i}"`)}<p><b>${esc(it[0])}</b><small>${esc(it[1])}</small></p></div>`; }).join('')}</div><div class="sb" style="margin-top:16px"><span></span><button class="btn ${ses.done ? 'on' : 'pri'}" data-act="sessdone" data-w="${w}" data-d="${day}">${ses.done ? 'Session done' : 'Mark session done'}</button></div>`; return h; }
+  if (day !== 'SUN') h += `<button class="btn pri sm" style="margin-top:8px" data-act="dayflow" data-w="${w}" data-d="${day}">Start this session</button>`;
   if (def.why) h += `<div class="mono ink" style="margin-top:8px" data-act="why">${ui.why ? '▾ WHY THIS DAY' : '▸ WHY THIS DAY'}</div>${ui.why ? `<p class="note">${esc(def.why)}</p>` : ''}`;
   let totalS = 0, done = 0;
   def.exercises.forEach(e => { const r = resolve(p, e, w, cfgs, num(S.cfg.deload, null));
@@ -242,7 +244,8 @@ function workoutView() {
   h += `<div class="prog" style="margin:8px 0 0">${groups.map((g, k) => `<i class="${k === ui.gi ? 'cur' : g.every(i => res[i].skipped || dc(i) >= res[i].sets) ? 'done' : ''}"></i>`).join('')}</div>`;
   if (!def.exercises.length || ui.finished) return h + summaryView(def, w, res);
   const idxs = groups[ui.gi], ss = idxs.length > 1;
-  h += `<div class="mono" style="margin-top:14px">${ss ? `SUPERSET ${E.supersetKey(res[idxs[0]].name)} · ${ui.gi + 1} OF ${groups.length} · ALTERNATE SETS` : `EXERCISE ${ui.gi + 1} OF ${groups.length}`}</div>`;
+  h += `<div class="sb" style="margin-top:14px" data-act="jumplist"><div class="mono">${ss ? `SUPERSET ${E.supersetKey(res[idxs[0]].name)} · ${ui.gi + 1} OF ${groups.length} · ALTERNATE SETS` : `EXERCISE ${ui.gi + 1} OF ${groups.length}`}</div><div class="mono">${ui.jump ? '▾ LIST' : '▸ LIST'}</div></div>`;
+  if (ui.jump) h += `<div class="card">${groups.map((g, k) => { const done = g.reduce((a, i) => a + dc(i), 0), tot = g.reduce((a, i) => a + (res[i].skipped ? 0 : res[i].sets), 0); return `<div class="sb" style="padding:5px 0" data-act="jumpto" data-v="${k}"><div style="display:flex;align-items:center;gap:10px">${stepDot(k, tot > 0 && done >= tot)}<span class="note" style="margin:0;color:${k === ui.gi ? 'var(--acc)' : 'var(--ink)'}">${esc(g.map(i => res[i].name).join(' + '))}</span></div><span class="mono">${done}/${tot}</span></div>`; }).join('')}</div>`;
   idxs.forEach((i, gpos) => { const e = def.exercises[i], r = res[i], tk = r.targetKg, bwL = e.lift === 'pu' || e.lift === 'chin';
     if (gpos) h += '<hr style="border:0;border-top:1px solid var(--line);margin:14px 0 10px">';
     h += `<div class="sb" style="align-items:center" data-act="guide" data-id="${e.id}"><h1 class="h1" style="font-size:${ss ? 26 : 34}px">${esc(r.name)}</h1><span class="mono">HOW ?</span></div><div class="kv three" style="margin-top:10px">${tk != null ? `<div class="acc" ${!bwL ? `data-act="plates" data-kg="${tk}"` : ''}><b>${bwL ? '+' : ''}${kg(tk)}</b><span>${r.pctLabel ? 'kg · ' + r.pctLabel.toLowerCase() : !bwL ? 'kg · tap for plates' : 'kg added'}</span></div>` : ''}<div><b>${r.sets}×${esc(r.reps)}</b><span>sets × ${esc(e.lift ? 'reps' : e.repLabel)}</span></div><div class="run"><b>${r.rest > 0 ? E.formatTime(r.rest) : '—'}</b><span>rest</span></div></div>`;
@@ -551,6 +554,8 @@ document.addEventListener('click', ev => {
   if (a === 'runsics') { const t = today(); const w = Math.min(6, Math.max(1, t.week)); const p = plan(); const mon = new Date(t.st); mon.setDate(mon.getDate() + (w - 1) * 7); const ev = []; E.DAYS.forEach((d, i) => { const def = p.days.find(x => x.day === d); const ri = runInfo(def, w); if (!ri) return; const dt = new Date(mon); dt.setDate(dt.getDate() + i); const ymd = iso(dt).replace(/-/g, ''); ev.push({ uid: `${p.id}-${S.cfg.cycle}-${w}-${d}`, startLocal: ymd + 'T180000', minutes: 60, title: 'Run · ' + ri.title, description: ri.text + '\n' + ri.stats.map(x => x.join(' ')).join(' · ') + (ri.warmup ? '\n' + ri.warmup : '') }); }); if (!ev.length) { ui.garminMsg = 'No runs this week.'; return render(); } download(new Blob([Garmin.ics(ev)], { type: 'text/calendar' }), `wolf-runs-w${w}.ics`); return; }
   if (a === 'lookup') { const c = document.getElementById('scancode'); stopScan(); return lookupBarcode(c && c.value); }
   if (a === 'scan') { return startScan(); } if (a === 'stopscan') { stopScan(); return render(); }
+  if (a === 'jumplist') { ui.jump = !ui.jump; return render(); }
+  if (a === 'jumpto') { ui.gi = +v; ui.jump = false; render(); return window.scrollTo(0, 0); }
   if (a === 'guide') { ui.guide = el.dataset.id; return render(); } if (a === 'closeguide') { if (t.closest('[data-stop]')) return; ui.guide = null; return render(); }
   if (a === 'swap') { S.cfg.swaps = S.cfg.swaps || {}; if (v) S.cfg.swaps[el.dataset.id] = v; else delete S.cfg.swaps[el.dataset.id]; persist(); return render(); }
   if (a === 'plates') { ui.plate = +el.dataset.kg; return render(); } if (a === 'closesheet') { if (t.closest('[data-stop]')) return; ui.plate = null; return render(); } if (a === 'bar') { ui.bar = +v; return render(); }

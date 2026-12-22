@@ -26,35 +26,79 @@ data class NextSet(
     val label get() = "$name set ${setIndex + 1}"
 }
 
-/** Countdown between sets. The UI counts down from [endAt]; an exact alarm posts a notification when it ends. */
+/**
+ * Countdown between sets — one source of truth. [endAt] is the absolute end time; the in-app banner, the notification
+ * chronometer and the alarms all derive from it, so they can't drift. State is persisted so it survives the process
+ * being killed mid-rest, and the banner stays up at 0 ("Rest over · Go") until the next set or Skip clears it.
+ * Two exact alarms: one 3 s before the end for the beeps (works with the screen off), one at the end for the alert.
+ */
 object RestTimer {
     val endAt = MutableStateFlow<Long?>(null)
     val label = MutableStateFlow("")
     val next = MutableStateFlow<NextSet?>(null)
+    /** Total seconds of the current rest, for the progress bar. */
+    val total = MutableStateFlow(0)
     private val json = Json { ignoreUnknownKeys = true }
     const val NOTIF_ID = 1001
     const val ACTION_SET_DONE = "com.hybridsix.app.SET_DONE"
     const val ACTION_SKIP = "com.hybridsix.app.SKIP_REST"
+    const val ACTION_CUE = "com.hybridsix.app.REST_CUE"
+    private const val PREFS = "rest_timer"
 
-    fun start(context: Context, seconds: Int, label: String, nextSet: NextSet? = null) {
-        val end = System.currentTimeMillis() + seconds * 1000L
-        endAt.value = end; this.label.value = label; next.value = nextSet
+    fun start(context: Context, seconds: Int, label: String, nextSet: NextSet? = null) = startAt(context, System.currentTimeMillis() + seconds * 1000L, seconds, label, nextSet)
+
+    /** Adds seconds to the running rest and keeps the "Set done" chain. */
+    fun extend(context: Context, seconds: Int) {
+        val end = (endAt.value ?: System.currentTimeMillis()).coerceAtLeast(System.currentTimeMillis()) + seconds * 1000L
+        startAt(context, end, total.value + seconds, label.value, next.value)
+    }
+
+    private fun startAt(context: Context, end: Long, totalSec: Int, label: String, nextSet: NextSet?) {
+        endAt.value = end; this.label.value = label; next.value = nextSet; total.value = totalSec
+        persist(context)
         val am = context.getSystemService(AlarmManager::class.java)
-        val pi = alarmIntent(context)
-        am.cancel(pi)
+        val pi = alarmIntent(context); val cue = cueIntent(context)
+        am.cancel(pi); am.cancel(cue)
         val canExact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
-        if (canExact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, end, pi) else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, end, pi)
+        if (canExact) { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, end, pi); if (end - System.currentTimeMillis() > 4000) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, end - 3000, cue) }
+        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, end, pi)
         showCountdown(context, end, label, nextSet)
     }
 
     fun cancel(context: Context) {
-        endAt.value = null; next.value = null
-        context.getSystemService(AlarmManager::class.java).cancel(alarmIntent(context))
+        endAt.value = null; next.value = null; total.value = 0
+        persist(context)
+        val am = context.getSystemService(AlarmManager::class.java); am.cancel(alarmIntent(context)); am.cancel(cueIntent(context))
         context.getSystemService(NotificationManager::class.java).cancel(NOTIF_ID)
+    }
+
+    /** Called once from App.onCreate: brings a rest that was running when the process died back onto the screen. */
+    fun restore(context: Context) {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val end = p.getLong("end", 0L); if (end <= 0L) return
+        if (end < System.currentTimeMillis() - 10 * 60 * 1000L) { p.edit().clear().apply(); return }   // stale: forget it
+        endAt.value = end; label.value = p.getString("label", "") ?: ""; total.value = p.getInt("total", 0); next.value = decode(p.getString("next", null))
+    }
+    private fun persist(context: Context) {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        val end = endAt.value
+        if (end == null) p.clear() else p.putLong("end", end).putString("label", label.value).putInt("total", total.value).putString("next", next.value?.let { json.encodeToString(NextSet.serializer(), it) })
+        p.apply()
+    }
+
+    /** Short beeps that work with the screen off (3-2-1), plus a buzz. */
+    fun cue(context: Context, beeps: Int = 3) {
+        runCatching {
+            val tg = android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 80)
+            CoroutineScope(Dispatchers.Default).launch { repeat(beeps) { tg.startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 120); kotlinx.coroutines.delay(1000) }; tg.release() }
+        }
+        runCatching { val v = context.getSystemService(android.os.Vibrator::class.java); v.vibrate(android.os.VibrationEffect.createOneShot(40, 120)) }
     }
 
     private fun alarmIntent(context: Context): PendingIntent =
         PendingIntent.getBroadcast(context, 1, Intent(context, RestTimerReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    private fun cueIntent(context: Context): PendingIntent =
+        PendingIntent.getBroadcast(context, 2, Intent(context, RestTimerReceiver::class.java).setAction(ACTION_CUE), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     private fun action(context: Context, action: String, nextSet: NextSet?): PendingIntent {
         val i = Intent(context, RestTimerReceiver::class.java).setAction(action)
@@ -97,6 +141,7 @@ class RestTimerReceiver : BroadcastReceiver() {
         val app = context.applicationContext as App
         when (intent.action) {
             RestTimer.ACTION_SKIP -> RestTimer.cancel(context)
+            RestTimer.ACTION_CUE -> { val beeps = runCatching { kotlinx.coroutines.runBlocking { app.settings.current().restBeeps } }.getOrDefault(true); if (beeps) RestTimer.cue(context) }
             RestTimer.ACTION_SET_DONE -> {
                 val n = RestTimer.decode(intent.getStringExtra("next")) ?: return
                 val pending = goAsync()
@@ -110,9 +155,9 @@ class RestTimerReceiver : BroadcastReceiver() {
                     } finally { pending.finish() }
                 }
             }
-            else -> { // alarm: rest ended
-                RestTimer.endAt.value = null
+            else -> { // alarm: rest ended. Keep endAt so the in-app banner shows "Rest over · Go"; the next tick or Skip clears it.
                 RestTimer.showRestOver(context, RestTimer.label.value, RestTimer.next.value)
+                runCatching { val v = context.getSystemService(android.os.Vibrator::class.java); v.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 120, 80, 120, 80, 200), -1)) }
             }
         }
     }

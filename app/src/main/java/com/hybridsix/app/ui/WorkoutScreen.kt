@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,15 +43,19 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     val cfgs = s.liftConfigs
     val resolved = remember(week, day, s) { def.exercises.map { resolveEx(s, plan, it, week) } }
     val groups = remember(resolved) { groups(resolved.map { it.name }) }
-    val sets by dao.sets(plan.id, s.cycle, week, day.name).collectAsStateWithLifecycle(emptyList())
+    val setsLoaded by dao.sets(plan.id, s.cycle, week, day.name).collectAsStateWithLifecycle(null)
+    val sets = setsLoaded ?: emptyList()
     val prevSets by dao.sets(plan.id, s.cycle, week - 1, day.name).collectAsStateWithLifecycle(emptyList())
     val allSets by dao.allSets(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
     val sessions by dao.sessions(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
     val session = sessions.firstOrNull { it.week == week && it.day == day.name } ?: SessionLog(SessionLog.id(plan.id, s.cycle, week, day.name), s.cycle, week, day.name, plan = plan.id)
     val setMap = sets.associateBy { it.id }
     fun doneCount(i: Int) = sets.count { it.exerciseId == def.exercises[i].id && it.done }
-    var gi by remember { mutableStateOf(groups.indices.firstOrNull { g -> groups[g].any { i -> !resolved[i].skipped && doneCount(i) < resolved[i].sets } } ?: 0) }
-    var finished by remember { mutableStateOf(false) }
+    // The exercise in view. −1 until the sets have loaded, then the first unfinished group; survives rotation and re-opening.
+    var gi by rememberSaveable(plan.id, week, day) { mutableStateOf(-1) }
+    var finished by rememberSaveable(plan.id, week, day) { mutableStateOf(false) }
+    LaunchedEffect(setsLoaded != null) { if (gi < 0 && setsLoaded != null) gi = groups.indices.firstOrNull { g -> groups[g].any { i -> !resolved[i].skipped && doneCount(i) < resolved[i].sets } } ?: (groups.size - 1).coerceAtLeast(0) }
+    if (gi < 0) { Box(Modifier.fillMaxSize().background(P.bg)); return }
     var plateKg by remember { mutableStateOf<Double?>(null) }
     val prs = remember { mutableStateListOf<String>() }
     var showWarmup by remember { mutableStateOf(setOf<String>()) }
@@ -97,7 +102,21 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
         val isSuperset = idxs.size > 1
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Spacer(Modifier.height(14.dp))
-            MonoText(if (isSuperset) "SUPERSET ${supersetKey(resolved[idxs[0]].name)} · ${gi + 1} OF ${groups.size} · ALTERNATE SETS" else "EXERCISE ${gi + 1} OF ${groups.size}", size = 11)
+            // Tap the header for the list of exercises and jump anywhere.
+            var jump by remember { mutableStateOf(false) }
+            Row(Modifier.fillMaxWidth().clickable { jump = !jump }, horizontalArrangement = Arrangement.SpaceBetween) {
+                MonoText(if (isSuperset) "SUPERSET ${supersetKey(resolved[idxs[0]].name)} · ${gi + 1} OF ${groups.size} · ALTERNATE SETS" else "EXERCISE ${gi + 1} OF ${groups.size}", size = 11)
+                MonoText(if (jump) "▾ LIST" else "▸ LIST", size = 11)
+            }
+            if (jump) Card {
+                groups.forEachIndexed { g, gIdx ->
+                    val done = gIdx.sumOf { doneCount(it) }; val tot = gIdx.sumOf { if (resolved[it].skipped) 0 else resolved[it].sets }
+                    Row(Modifier.fillMaxWidth().clickable { gi = g; jump = false }.padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically) { StepDot(g, tot > 0 && done >= tot); Spacer(Modifier.width(10.dp)); Note(gIdx.joinToString(" + ") { resolved[it].name }, color = if (g == gi) P.acc else P.ink, size = 14) }
+                        MonoText("$done/$tot", size = 11)
+                    }
+                }
+            }
             idxs.forEachIndexed { gpos, i ->
                 val e = def.exercises[i]; val r = resolved[i]; val tk: Double? = r.targetKg
                 val bwLift = e.lift == "pu" || e.lift == "chin"
@@ -186,10 +205,9 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
         if (end != null) {
             var now by remember { mutableStateOf(System.currentTimeMillis()) }
             LaunchedEffect(end) { while (true) { now = System.currentTimeMillis(); delay(200) } }
-            val left = ((end - now) / 1000).coerceAtLeast(0)
-            LaunchedEffect(left == 0L) { if (left == 0L) buzz(ctx) }
-            CountdownCues(left, s.restBeeps)
-            val total = idxs.maxOf { resolved[it].rest }.coerceAtLeast(1)
+            val left = kotlin.math.ceil((end - now) / 1000.0).toLong().coerceAtLeast(0)
+            val restTotal by RestTimer.total.collectAsStateWithLifecycle()
+            val total = restTotal.coerceAtLeast(1)
             Column(Modifier.fillMaxWidth().background(P.acc).padding(16.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column {
@@ -198,7 +216,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                         MonoText("then: $restLabel", color = P.accInk.copy(alpha = 0.7f), size = 11)
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Btn("+30 s", small = true, dark = true) { RestTimer.start(ctx, (left + 30).toInt(), restLabel) }
+                        Btn("+30 s", small = true, dark = true) { RestTimer.extend(ctx, 30) }
                         Btn(if (left == 0L) "Go" else "Skip", small = true, dark = true) { RestTimer.cancel(ctx) }
                     }
                 }

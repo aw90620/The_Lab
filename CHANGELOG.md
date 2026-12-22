@@ -1,3 +1,10 @@
+## v1.19
+- Fix: the workout reopened on exercise 1 after a set was done from the lock screen or the app was reopened — it now resumes at the first unfinished exercise (and the day flow at the first unfinished block)
+- Rest timer rebuilt as one source of truth: survives the app being killed, shows "Rest over · Go" in the app instead of vanishing, 3-2-1 beeps and buzz fire by alarm so they work with the screen off, +30 s keeps the lock-screen Set done chain, display matches the notification to the second
+- Workout: tap the EXERCISE n OF m header for the list and jump anywhere
+- Train: "Start this session" on any day, so a moved or made-up day gets the guided flow too
+- Web: rest timer survives a reload; same jump list and Start button
+
 ## v1.18
 - Garmin runs arrive automatically on Android through Health Connect (exercise sessions with distance and average HR), each time the app opens; hand-logged runs are never overwritten. File import stays as the fallback and for iPhone
 

@@ -101,7 +101,7 @@ fun Shell(s: Settings) {
         Box(Modifier.weight(1f)) {
             when (tab) {
                 Tab.TODAY -> TodayScreen(s, onOpen = { tab = it }, onStartWorkout = { wk, d -> workoutKey = "$wk|${d.name}" })
-                Tab.TRAIN -> TrainScreen(s)
+                Tab.TRAIN -> TrainScreen(s, onStart = { wk, d -> workoutKey = "$wk|${d.name}" })
                 Tab.FUEL -> FuelScreen(s)
                 Tab.PROG -> ProgressScreen(s)
                 Tab.SETUP -> SetupScreen(s)

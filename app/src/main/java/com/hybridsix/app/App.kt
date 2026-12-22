@@ -18,6 +18,7 @@ class App : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
+        RestTimer.restore(this)
         super.onCreate()
         instance = this
         db = AppDb.build(this)
