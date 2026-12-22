@@ -201,6 +201,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
             }
             Spacer(Modifier.height(90.dp))
         }
+        val end = endAt
         if (end != null) {
             var now by remember { mutableStateOf(System.currentTimeMillis()) }
             LaunchedEffect(end) { while (true) { now = System.currentTimeMillis(); delay(200) } }
