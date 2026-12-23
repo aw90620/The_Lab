@@ -1,3 +1,12 @@
+## v1.21
+- Edit any day: reorder, remove accessories, add from the 45-exercise library or make your own (sets, reps or seconds, rest, muscles, diagram); main lifts stay. Logs and guide work for your exercises too
+- Interval verdicts: Garmin laps (FIT/TCX file, or Health Connect laps) are scored rep by rep against the pace band — 4:18 ✓ 4:27 ✓ 4:41 ↓ — with a one-line read ("rep 1 too fast, then faded")
+- Ease off today: one tap on a low-readiness day drops a set per accessory and swaps the hard run for easy; undo any time
+- Timed sets ("45 s"): the big button runs the clock and logs the set itself
+- lb display option (plan and logs stay in kg); race predictor (10 k / half / marathon from your 5 k); sleep debt on the readiness card
+- Fix: web Progress had lost the sets-by-muscle chart
+- Both platforms
+
 ## v1.20
 - Workout mode: set table above the fold; warm-up, effort and notes fold under DETAILS; swipe left/right between exercises
 - Bottom bar in thumb reach: ‹ · one big "Set N done ✓ · kg × reps" that logs the next set (supersets alternate) · ›; rest banner sits above it
