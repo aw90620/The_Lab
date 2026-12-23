@@ -79,8 +79,7 @@ fun PhotosSection(s: Settings, latestWeight: Double?) {
                 camera.launch(FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f))
             }
         }
-
-        else {
+        if (photos.isNotEmpty()) {
             // Compare: first vs latest unless two are picked.
             val left = photos.firstOrNull { it.id == a } ?: photos.first(); val right = photos.firstOrNull { it.id == b } ?: photos.last()
             if (photos.size >= 2 && left.id != right.id) {
