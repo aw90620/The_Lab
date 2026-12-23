@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.stateDescription
@@ -110,9 +111,12 @@ fun Btn(text: String, primary: Boolean = false, on: Boolean = false, small: Bool
 
 @Composable
 fun CheckBtn(done: Boolean, size: Int = 48, onClick: () -> Unit) {
+    // Spring pop when it turns green — the one bit of motion you feel every set.
+    val scale by androidx.compose.animation.core.animateFloatAsState(if (done) 1f else 0.96f, androidx.compose.animation.core.spring(dampingRatio = 0.35f, stiffness = 900f), label = "tick")
+    val bg by androidx.compose.animation.animateColorAsState(if (done) P.ok else P.bg, label = "tickbg")
     Box(
-        Modifier.size(size.dp).clip(RoundedCornerShape(8.dp)).semantics { role = androidx.compose.ui.semantics.Role.Checkbox; stateDescription = if (done) "done" else "not done" }
-            .background(if (done) P.ok else P.bg)
+        Modifier.size(size.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(RoundedCornerShape(8.dp)).semantics { role = androidx.compose.ui.semantics.Role.Checkbox; stateDescription = if (done) "done" else "not done" }
+            .background(bg)
             .border(1.5.dp, if (done) P.ok else P.line, RoundedCornerShape(8.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,

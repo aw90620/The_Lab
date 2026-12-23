@@ -18,7 +18,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hybridsix.app.App
 import com.hybridsix.app.Tab
+import com.hybridsix.app.data.SessionLog
 import com.hybridsix.app.data.*
+import com.hybridsix.engine.Tier
 import com.hybridsix.engine.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -49,8 +51,12 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
     val meals = Meals.plan(target, rest = tier == Tier.REST)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
+        val trainDays = plan.days.filter { it.tier != Tier.REST }.map { it.day.name }
+        val weekDone = sessions.count { it.week == week && it.done && it.day in trainDays }
+        val streak = remember(sessions) { streakWeeks(sessions, trainDays, week) }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Column { H1("Today", size = 30); MonoText(plan.name, size = 11) }
+            if (today.started && !today.complete) WeekRing(weekDone, trainDays.size, streak)
             Column(horizontalAlignment = Alignment.End) {
                 MonoText(LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d MMM")), color = P.ink, size = 12)
                 MonoText(when { !today.started -> "Starts ${s.start.format(DateTimeFormatter.ofPattern("d MMM"))}"; today.complete -> "Cycle complete"; else -> "Week $week of ${plan.weeks}" }, size = 11)
@@ -83,7 +89,7 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
             val eased = s.isEased()
             Row(Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { onOpen(Tab.PROG) }, verticalAlignment = Alignment.CenterVertically) {
                 Pill(if (eased) "EASED TODAY" else "READINESS ${r.score} · ${r.label.uppercase()}", if (eased) P.run else if (r.score >= 75) P.ok else if (r.score >= 55) P.warn else P.acc)
-                Spacer(Modifier.width(8.dp)); Note(if (eased) "One set fewer per accessory; the hard run is an easy run." else r.advice, size = 12, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp)); Note(if (eased) "One set fewer per accessory; the hard run is an easy run." else r.advice + "  ·  from " + (if (r.parts.isEmpty()) "nothing yet" else r.parts.joinToString(", ") { it.first.lowercase() }), size = 12, modifier = Modifier.weight(1f))
             }
             if (r.score < 55 || eased) { val d = java.time.LocalDate.now().toString(); Btn(if (eased) "Undo ease-off" else "Ease off today", small = true, primary = !eased) { app.save { it.copy(easeDays = if (eased) it.easeDays - d else it.easeDays + d) } }; Spacer(Modifier.height(8.dp)) }
         }
@@ -145,6 +151,34 @@ fun Stat(value: String, label: String, modifier: Modifier = Modifier, color: and
 private fun Macro(label: String, v: Int, t: Int, color: androidx.compose.ui.graphics.Color, modifier: Modifier) {
     Column(modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { MonoText(label, color = P.ink, size = 11); MonoText("$v/$t", size = 11) }
-        Box(Modifier.fillMaxWidth().height(6.dp).padding(top = 2.dp).clip(RoundedCornerShape(3.dp)).background(P.inset)) { Box(Modifier.fillMaxWidth(if (t == 0) 0f else (v.toFloat() / t).coerceIn(0f, 1f)).fillMaxHeight().background(color)) }
+        val f by androidx.compose.animation.core.animateFloatAsState(if (t == 0) 0f else (v.toFloat() / t).coerceIn(0f, 1f), androidx.compose.animation.core.tween(500), label = "macro")
+        Box(Modifier.fillMaxWidth().height(6.dp).padding(top = 2.dp).clip(RoundedCornerShape(3.dp)).background(P.inset)) { Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(color)) }
+    }
+}
+
+
+/** Consecutive weeks (ending with the current or previous one) where every training day was finished. */
+fun streakWeeks(sessions: List<SessionLog>, trainDays: List<String>, week: Int): Int {
+    fun full(w: Int) = trainDays.all { d -> sessions.any { it.week == w && it.day == d && it.done } }
+    var n = 0; var w = if (full(week)) week else week - 1
+    while (w >= 1 && full(w)) { n++; w-- }
+    return n
+}
+
+/** Sessions done this week as a ring, with the streak of full weeks under it. Animates on every change. */
+@Composable
+fun WeekRing(done: Int, total: Int, streak: Int) {
+    val frac by androidx.compose.animation.core.animateFloatAsState(if (total == 0) 0f else done.toFloat() / total, androidx.compose.animation.core.tween(700), label = "ring")
+    val acc = P.acc; val inset = P.inset; val ok = P.ok
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                val stroke = 6.dp.toPx()
+                drawArc(inset, 0f, 360f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke))
+                drawArc(if (frac >= 1f) ok else acc, -90f, 360f * frac, false, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+            }
+            MonoText("$done/$total", color = P.ink, size = 11)
+        }
+        if (streak > 0) MonoText("🔥 $streak wk", size = 10)
     }
 }

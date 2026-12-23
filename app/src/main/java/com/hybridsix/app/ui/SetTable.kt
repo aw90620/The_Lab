@@ -1,6 +1,7 @@
 package com.hybridsix.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -53,7 +54,8 @@ fun SetTable(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.width(COL_SET), contentAlignment = Alignment.Center) { MonoText("${r.index + 1}", color = P.ink, size = 14) }
-            Box(Modifier.weight(1f)) { MonoText(r.previous ?: "—", size = 12) }
+            // Tap last time's numbers to copy them into this set.
+            Box(Modifier.weight(1f).clickable(enabled = r.previous != null && !log.done) { r.previous?.let { pv -> val m = Regex("^([\\d.]+)\\s*×\\s*(\\S+)").find(pv); if (m != null) { onKg(log, m.groupValues[1]); onReps(log, m.groupValues[2]) } else onReps(log, pv.trim()) } }) { MonoText(r.previous ?: "—", size = 12, color = if (r.previous != null && !log.done) P.ink else P.mute) }
             if (showKg) Box(Modifier.width(COL_KG)) { Field(toDisplay(log.kg), { onKg(log, fromDisplay(it)) }, placeholder = kgPlaceholder, decimal = true, center = true, okBorder = log.done) }
             Spacer(Modifier.width(6.dp))
             Box(Modifier.width(COL_REPS)) { Field(log.reps, { onReps(log, it) }, placeholder = repsPlaceholder, numeric = repsNumeric, center = true, okBorder = log.done) }

@@ -37,7 +37,7 @@ import com.hybridsix.app.data.Settings
 import com.hybridsix.app.ui.*
 import com.hybridsix.engine.Weekday
 
-enum class Tab(val label: String) { TODAY("Today"), TRAIN("Train"), FUEL("Fuel"), PROG("Progress"), SETUP("Setup") }
+enum class Tab(val label: String) { TODAY("Today"), TRAIN("Train"), FUEL("Fuel"), PROG("Progress"), LIB("Library"), SETUP("Setup") }
 
 class MainActivity : ComponentActivity() {
     override fun onStart() { super.onStart(); App.instance.io { com.hybridsix.app.ui.refreshHealth(this@MainActivity); com.hybridsix.app.widget.WolfWidget.refresh(this@MainActivity) } }
@@ -133,6 +133,7 @@ fun Shell(s: Settings) {
                 Tab.TRAIN -> TrainScreen(s, onStart = { wk, d -> workoutKey = "$wk|${d.name}" })
                 Tab.FUEL -> FuelScreen(s)
                 Tab.PROG -> ProgressScreen(s)
+                Tab.LIB -> LibraryScreen(s)
                 Tab.SETUP -> SetupScreen(s)
             }
         }

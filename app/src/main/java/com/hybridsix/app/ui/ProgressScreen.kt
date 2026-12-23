@@ -10,6 +10,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -298,23 +300,43 @@ private fun BodyweightChart(pts: List<Pair<Int, Double>>, target: Double, cycle:
     val ink = P.ink; val acc = P.acc; val line = P.line; val run = P.run
     val minW = pts.first().first; val maxW = maxOf(pts.last().first, minW + 5)
     val lo = minOf(target, pts.minOf { it.second }) - 1; val hi = maxOf(target, pts.maxOf { it.second }) + 1
-    Canvas(Modifier.fillMaxWidth().height(140.dp)) {
+    var sel by remember { mutableStateOf(-1) }
+    val reveal by androidx.compose.animation.core.animateFloatAsState(1f, androidx.compose.animation.core.tween(900), label = "bw")
+    val sm = Adapt.smooth(pts.map { it.second })
+    Box {
+    Canvas(Modifier.fillMaxWidth().height(150.dp).pointerInput(pts) { detectTapGestures { o -> val padL = 36f; val i = pts.indices.minByOrNull { kotlin.math.abs(padL + (pts[it].first - minW).toFloat() / (maxW - minW) * (size.width - padL - 8f) - o.x) } ?: -1; sel = if (sel == i) -1 else i } }) {
         val w = size.width; val h = size.height; val padL = 36f; val padB = 18f
         fun x(wk: Int) = padL + (wk - minW).toFloat() / (maxW - minW) * (w - padL - 8f)
         fun y(kg: Double) = ((hi - kg) / (hi - lo)).toFloat() * (h - padB)
         drawLine(line, Offset(padL, 0f), Offset(padL, h - padB), 2f)
         drawLine(line, Offset(padL, h - padB), Offset(w, h - padB), 2f)
         drawLine(acc, Offset(padL, y(target)), Offset(w, y(target)), 3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)))
-        for (i in 1 until pts.size) drawLine(run, Offset(x(pts[i - 1].first), y(pts[i - 1].second)), Offset(x(pts[i].first), y(pts[i].second)), 5f, cap = StrokeCap.Round)
-        // Smoothed trend on top of the raw weekly averages.
-        val sm = Adapt.smooth(pts.map { it.second })
-        for (i in 1 until pts.size) drawLine(acc, Offset(x(pts[i - 1].first), y(sm[i - 1])), Offset(x(pts[i].first), y(sm[i])), 4f)
-        pts.forEach { drawCircle(ink, 7f, Offset(x(it.first), y(it.second))) }
+        // Area under the smoothed trend, faded — gives the line weight.
+        val path = smoothPath(pts.map { Offset(x(it.first), y(sm[pts.indexOf(it)])) })
+        val fill = androidx.compose.ui.graphics.Path().apply { addPath(path); lineTo(x(pts.last().first), h - padB); lineTo(x(pts.first().first), h - padB); close() }
+        drawPath(fill, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(acc.copy(alpha = 0.35f), acc.copy(alpha = 0f)), endY = h - padB))
+        for (i in 1 until pts.size) drawLine(run.copy(alpha = 0.6f), Offset(x(pts[i - 1].first), y(pts[i - 1].second)), Offset(x(pts[i].first), y(pts[i].second)), 3f, cap = StrokeCap.Round)
+        drawPath(path, acc, style = androidx.compose.ui.graphics.drawscope.Stroke(5f, cap = StrokeCap.Round))
+        pts.forEachIndexed { i, it -> drawCircle(if (i == sel) acc else ink, if (i == sel) 10f else 7f, Offset(x(it.first), y(it.second))) }
         for (wk in minW..maxW) drawCircle(line, 3f, Offset(x(wk), h - padB))
     }
-    Row(Modifier.fillMaxWidth().padding(start = 36.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        MonoText("W${pts.first().first}", size = 10); MonoText("target ${target.kg()} kg (dashed)", size = 10); MonoText("W${maxOf(pts.last().first, pts.first().first + 5)}", size = 10)
+    if (sel >= 0) Box(Modifier.align(Alignment.TopEnd).padding(end = 8.dp)) { Pill("W${pts[sel].first} · ${pts[sel].second.kg()} kg · trend ${sm[sel].kg()}", P.acc) }
     }
+    Row(Modifier.fillMaxWidth().padding(start = 36.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        MonoText("W${pts.first().first}", size = 10); MonoText("target ${target.kg()} kg (dashed) · tap a point", size = 10); MonoText("W${maxOf(pts.last().first, pts.first().first + 5)}", size = 10)
+    }
+}
+
+/** Catmull-Rom through the points, as a cubic path. */
+fun smoothPath(p: List<Offset>): androidx.compose.ui.graphics.Path {
+    val path = androidx.compose.ui.graphics.Path()
+    if (p.isEmpty()) return path
+    path.moveTo(p[0].x, p[0].y)
+    for (i in 0 until p.size - 1) {
+        val p0 = p[maxOf(i - 1, 0)]; val p1 = p[i]; val p2 = p[i + 1]; val p3 = p[minOf(i + 2, p.size - 1)]
+        path.cubicTo(p1.x + (p2.x - p0.x) / 6f, p1.y + (p2.y - p0.y) / 6f, p2.x - (p3.x - p1.x) / 6f, p2.y - (p3.y - p1.y) / 6f, p2.x, p2.y)
+    }
+    return path
 }
 
 @Composable
@@ -322,14 +344,24 @@ private fun LiftChart(rm: List<Double?>, target: List<Double>) {
     val ink = P.ink; val acc = P.acc; val line = P.line
     val all = rm.filterNotNull() + target
     val lo = (all.minOrNull() ?: 0.0) - 5; val hi = (all.maxOrNull() ?: 100.0) + 5
-    Canvas(Modifier.fillMaxWidth().height(120.dp)) {
+    var sel by remember { mutableStateOf(-1) }
+    Box {
+    Canvas(Modifier.fillMaxWidth().height(120.dp).pointerInput(rm) { detectTapGestures { o -> val i = (0 until 6).minByOrNull { kotlin.math.abs(8f + it / 5f * (size.width - 16f) - o.x) } ?: -1; sel = if (sel == i || rm.getOrNull(i) == null) -1 else i } }) {
         val w = size.width; val h = size.height; val padL = 8f; val padB = 4f
         fun x(i: Int) = padL + i / 5f * (w - padL - 8f)
         fun y(v: Double) = ((hi - v) / (hi - lo)).toFloat() * (h - padB)
         drawLine(line, Offset(padL, h - padB), Offset(w, h - padB), 2f)
         for (i in 1 until 6) drawLine(acc, Offset(x(i - 1), y(target[i - 1])), Offset(x(i), y(target[i])), 3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
-        var prev: Pair<Int, Double>? = null
-        rm.forEachIndexed { i, v -> if (v != null) { prev?.let { drawLine(ink, Offset(x(it.first), y(it.second)), Offset(x(i), y(v)), 4f, cap = StrokeCap.Round) }; drawCircle(ink, 7f, Offset(x(i), y(v))); prev = i to v } }
+        val have = rm.mapIndexedNotNull { i, v -> v?.let { Offset(x(i), y(it)) } }
+        if (have.size >= 2) {
+            val path = smoothPath(have)
+            val fill = androidx.compose.ui.graphics.Path().apply { addPath(path); lineTo(have.last().x, h - padB); lineTo(have.first().x, h - padB); close() }
+            drawPath(fill, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(ink.copy(alpha = 0.25f), ink.copy(alpha = 0f)), endY = h - padB))
+            drawPath(path, ink, style = androidx.compose.ui.graphics.drawscope.Stroke(4f, cap = StrokeCap.Round))
+        }
+        rm.forEachIndexed { i, v -> if (v != null) drawCircle(if (i == sel) acc else ink, if (i == sel) 10f else 7f, Offset(x(i), y(v))) }
+    }
+    if (sel >= 0) Box(Modifier.align(Alignment.TopEnd).padding(end = 8.dp)) { Pill("W${sel + 1} · e1RM ${rm[sel]!!.kg()} · plan ${target[sel].kg()}", P.acc) }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { (1..6).forEach { MonoText("W$it", size = 9) } }
 }

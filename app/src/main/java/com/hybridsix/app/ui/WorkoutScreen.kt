@@ -164,7 +164,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                     Stat(if (r.rest > 0) Running.formatTime(r.rest) else "—", "rest", Modifier.weight(1f), P.run)
                 }
                 if (r.skipped) { Spacer(Modifier.height(12.dp)); Note("Skipped this week. Move on.", color = P.warn, size = 14) }
-                if (prs.contains(e.id)) { Spacer(Modifier.height(6.dp)); Pill("NEW PR · BEST ESTIMATED 1RM", P.ok) }
+                androidx.compose.animation.AnimatedVisibility(prs.contains(e.id), enter = androidx.compose.animation.scaleIn(androidx.compose.animation.core.spring(dampingRatio = 0.4f)) + androidx.compose.animation.fadeIn()) { Column { Spacer(Modifier.height(8.dp)); PrBanner() } }
                 if (!r.skipped) {
                     val rows = (0 until r.sets).map { i2 -> val id = SetLog.id(plan.id, s.cycle, week, day.name, e.id, i2); SetRow(i2, setMap[id] ?: SetLog(id, s.cycle, week, day.name, e.id, i2, plan = plan.id), lastTime(prevSets, e.id, i2)) }
                     val miss = r.targetReps?.let { tr -> rows.filter { it.log.done }.maxByOrNull { it.index }?.let { last -> val reps = last.log.reps.i(); val kgUsed = last.log.kg.d() ?: tk; if (reps != null && reps > 0 && reps < tr && kgUsed != null && rows.any { !it.log.done }) Triple(last.index + 1, tr - reps, Adapt.nextSetLoad(kgUsed, tr - reps)!!) else null } }
@@ -349,4 +349,19 @@ fun shareSummary(ctx: Context, s: Settings, title: String, week: Int, sum: Summa
     val f = File(dir, "wolf-workout.png"); f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
     ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Share workout"))
+}
+
+
+/** The PR moment: a pulsing gold card. Shown the instant the set that beats your best is ticked. */
+@Composable
+fun PrBanner() {
+    val inf = androidx.compose.animation.core.rememberInfiniteTransition(label = "pr")
+    val glow by inf.animateFloat(0.55f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(700), androidx.compose.animation.core.RepeatMode.Reverse), label = "glow")
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.ok.copy(alpha = glow)).padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        androidx.compose.material3.Text("🏆", fontSize = 22.sp)
+        Column { androidx.compose.material3.Text("NEW PR", fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = Color.White, lineHeight = 18.sp); MonoText("Best estimated 1RM on this lift", color = Color.White.copy(alpha = 0.85f), size = 11) }
+    }
 }

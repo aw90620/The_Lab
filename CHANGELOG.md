@@ -1,3 +1,12 @@
+## v1.36 — Feel
+- Ticks spring, macro bars and the week ring animate, the rest banner slides in with a progress line.
+- A PR gets its moment: pulsing gold "NEW PR" card the instant the set is ticked.
+- Tap last time's numbers in the PREVIOUS column to fill the set.
+- Today header: week ring (sessions done / planned) and streak of full weeks.
+- New Library section: every exercise with diagram, muscles, search and muscle filter — tap for the guide.
+- Charts: smooth curves, gradient fill, tap a point for its value.
+- Readiness line now says which inputs it was built from.
+
 ## v1.35
 - Share any past session: a Share button on the Train tab for any day with logged sets, and "Share this session" on the history calendar's day detail; the card carries that day's date
 - Both platforms

@@ -252,16 +252,26 @@ fun Weekday.full() = when (this) {
 @Composable
 fun RestBar() {
     val endAt by RestTimer.endAt.collectAsStateWithLifecycle()
+    androidx.compose.animation.AnimatedVisibility(visible = endAt != null, enter = androidx.compose.animation.slideInVertically { it } + androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.slideOutVertically { it } + androidx.compose.animation.fadeOut()) {
+        RestBarBody(endAt ?: 0L)
+    }
+}
+
+@Composable
+private fun RestBarBody(end: Long) {
     val label by RestTimer.label.collectAsStateWithLifecycle()
-    val end = endAt ?: return
+    val total by RestTimer.total.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(end) { while (true) { now = System.currentTimeMillis(); delay(250) } }
     val left = kotlin.math.ceil((end - now) / 1000.0).toLong().coerceAtLeast(0)
     LaunchedEffect(left == 0L) { if (left == 0L) buzz(ctx) }
     val st by App.instance.settings.flow.collectAsStateWithLifecycle(initialValue = null)
+    Column(Modifier.fillMaxWidth().background(P.acc)) {
+    val frac = if (total <= 0) 0f else (1f - left.toFloat() / total).coerceIn(0f, 1f)
+    Box(Modifier.fillMaxWidth().height(3.dp).background(P.accInk.copy(alpha = 0.2f))) { Box(Modifier.fillMaxWidth(frac).fillMaxHeight().background(P.accInk)) }
     Row(
-        Modifier.fillMaxWidth().background(P.acc).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column {
@@ -272,5 +282,6 @@ fun RestBar() {
             Btn("+30 s", small = true, dark = true) { RestTimer.extend(ctx, 30) }
             Btn("Skip", small = true, dark = true) { RestTimer.cancel(ctx) }
         }
+    }
     }
 }
