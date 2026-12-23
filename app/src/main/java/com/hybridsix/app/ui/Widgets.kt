@@ -44,8 +44,8 @@ fun H1(text: String, color: Color = P.ink, size: Int = 26) =
 @Composable
 fun H2(text: String, size: Int = 24, modifier: Modifier = Modifier, key: String? = null) {
     if (key == null) { Text(text.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = size.sp, color = P.ink, lineHeight = (size * 1.0).sp, modifier = modifier); return }
-    val s by App.instance.settings.collectAsStateWithLifecycle()
-    val off = key in s.collapsed
+    val s by App.instance.settings.flow.collectAsStateWithLifecycle(initialValue = null)
+    val off = key in (s?.collapsed ?: emptySet())
     val rot by androidx.compose.animation.core.animateFloatAsState(if (off) -90f else 0f, label = "chev")
     Row(modifier.fillMaxWidth().layoutId("sec:$key").clickable { App.instance.save { st -> st.copy(collapsed = if (key in st.collapsed) st.collapsed - key else st.collapsed + key) } }, verticalAlignment = Alignment.CenterVertically) {
         Text(text.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = size.sp, color = P.ink, lineHeight = (size * 1.0).sp, modifier = Modifier.weight(1f))
@@ -59,8 +59,8 @@ fun H2(text: String, size: Int = 24, modifier: Modifier = Modifier, key: String?
  */
 @Composable
 fun SectionColumn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val s by App.instance.settings.collectAsStateWithLifecycle()
-    val collapsed = s.collapsed
+    val s by App.instance.settings.flow.collectAsStateWithLifecycle(initialValue = null)
+    val collapsed = s?.collapsed ?: emptySet()
     androidx.compose.ui.layout.Layout(content, modifier) { measurables, constraints ->
         val c = constraints.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity, minWidth = 0)
         var hidden = false

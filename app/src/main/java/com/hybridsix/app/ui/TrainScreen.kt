@@ -117,7 +117,7 @@ fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }) {
                 }
                 Spacer(Modifier.height(16.dp))
                 SessionBar(null, session) { saveSession { it.copy(done = !it.done) } }
-                return@Column
+                return@SectionColumn
             }
 
             if (def.why.isNotBlank()) { var why by remember { mutableStateOf(false) }; MonoText(if (why) "▾ WHY THIS DAY" else "▸ WHY THIS DAY", color = P.ink, size = 11, modifier = Modifier.clickable { why = !why }); if (why) Note(def.why, size = 13) }
