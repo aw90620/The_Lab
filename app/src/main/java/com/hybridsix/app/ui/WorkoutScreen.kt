@@ -60,7 +60,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     fun doneCount(i: Int) = sets.count { it.exerciseId == s.exercises(def)[i].id && it.done }
     // The exercise in view. −1 until the sets have loaded, then the first unfinished group; survives rotation and re-opening.
     var gi by rememberSaveable(plan.id, week, day) { mutableStateOf(-1) }
-    var finished by rememberSaveable(plan.id, week, day) { mutableStateOf(false) }
+    var finished by remember { mutableStateOf(false) }
     LaunchedEffect(setsLoaded != null) { if (gi < 0 && setsLoaded != null) gi = groups.indices.firstOrNull { g -> groups[g].any { i -> !resolved[i].skipped && doneCount(i) < resolved[i].sets } } ?: (groups.size - 1).coerceAtLeast(0) }
     if (gi < 0) { Box(Modifier.fillMaxSize().background(P.bg)); return }
     var plateKg by remember { mutableStateOf<Double?>(null) }
@@ -78,8 +78,11 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     DisposableEffect(s.keepScreenOn) { view.keepScreenOn = s.keepScreenOn; onDispose { view.keepScreenOn = false } }
     // Auto-advance: when every set in the current group is done and the rest timer ends, move on.
     val groupDone = groups.getOrNull(gi)?.all { i -> resolved[i].skipped || doneCount(i) >= resolved[i].sets } == true
-    LaunchedEffect(groupDone, endAt) {
-        if (s.autoAdvance && groupDone && !finished && s.exercises(def).isNotEmpty()) {
+    // Auto-advance only after a tick in this visit — reopening a done session to edit must not bounce back to the summary.
+    var tickedHere by remember { mutableStateOf(false) }
+    LaunchedEffect(groupDone, endAt, tickedHere) {
+        if (s.autoAdvance && groupDone && tickedHere && !finished && s.exercises(def).isNotEmpty()) {
+            tickedHere = false
             val end = endAt
             if (end != null) delay((end - System.currentTimeMillis()).coerceAtLeast(0)) else delay(1200)
             if (gi < groups.size - 1) gi++ else { RestTimer.cancel(ctx); finished = true }
@@ -101,9 +104,11 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
         }
 
         if (s.exercises(def).isEmpty() || finished) {
-            SummaryView(s, def, week, sets, prs, session, clock) { onExit() }
+            SummaryView(s, def, week, sets, prs, session, clock, onEdit = { finished = false }, onReopen = { finished = false; app.io { dao.upsert(session.copy(done = false)) } }) { onExit() }
             return@Column
         }
+        // A session already marked done stays fully editable; one tap back to its summary.
+        if (session.done) Row(Modifier.fillMaxWidth().background(P.card).clickable { finished = true }.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) { MonoText("SESSION DONE · EDITING", color = P.ok, size = 11); MonoText("SUMMARY ›", size = 11) }
 
         val idxs = groups[gi]
         val isSuperset = idxs.size > 1
@@ -113,6 +118,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
             val i2 = log.setIndex; val nowDone = !log.done
             var n = log.copy(done = nowDone, ts = System.currentTimeMillis())
             if (nowDone) {
+                tickedHere = true
                 haptic(ctx, s, Haptic.SET)
                 if (n.kg.isBlank() && tk != null && !e.noLoad) n = n.copy(kg = tk.kg())
                 if (n.reps.isBlank() && r.targetReps != null) n = n.copy(reps = r.targetReps.toString())
@@ -270,7 +276,7 @@ fun summarise(s: Settings, sets: List<SetLog>, prs: List<String>, def: DayDef, c
 }
 
 @Composable
-private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>, prs: List<String>, session: SessionLog, clock: String?, onExit: () -> Unit) {
+private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>, prs: List<String>, session: SessionLog, clock: String?, onEdit: () -> Unit = {}, onReopen: () -> Unit = {}, onExit: () -> Unit) {
     val app = App.instance; val dao = app.db.dao(); val ctx = LocalContext.current
     val plan = s.plan
     val sum = summarise(s, sets, prs, def, clock)
@@ -301,6 +307,9 @@ private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>,
         Btn("Share", primary = true, modifier = Modifier.fillMaxWidth()) { runCatching { shareSummary(ctx, s, def.title, week, sum) } }
         Spacer(Modifier.height(8.dp))
         Btn("Done", modifier = Modifier.fillMaxWidth()) { onExit() }
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Btn("Edit sets", small = true) { onEdit() }; Btn("Not finished yet", small = true) { onReopen() } }
+        Note("Edit keeps the session marked done. Not finished yet reopens it so Today shows it as in progress.", size = 11)
         Spacer(Modifier.height(16.dp))
     }
 }

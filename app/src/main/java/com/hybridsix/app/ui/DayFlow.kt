@@ -72,6 +72,7 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                 H1("All done.", size = 34)
                 Card { blocks.forEachIndexed { i, b -> Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { StepDot(i, true); Spacer(Modifier.width(12.dp)); Column { Note(b.title, color = P.ink, size = 15); Note(b.detail, size = 12) } } } }
                 Spacer(Modifier.height(10.dp)); Btn("Back to Today", primary = true) { onExit() }
+                if (s.exercises(def).isNotEmpty()) { Spacer(Modifier.height(8.dp)); Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Btn("Edit the lifting", small = true) { step = blocks.indexOfFirst { it.kind == "lift" }.coerceAtLeast(0); liftOpen = true }; Btn("Reopen the day", small = true) { save { it.copy(done = false) }; step = 0 } } }
                 return@Column
             }
             MonoText("STEP ${step + 1} OF ${blocks.size}" + (cur.minutes?.let { " · ~$it MIN" } ?: ""), size = 11)
@@ -102,8 +103,9 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                         s.exercises(def).forEachIndexed { i, e -> val r = resolved[i]; if (!r.skipped) Row(Modifier.fillMaxWidth().clickable { guideFor = e }.padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) { Note(r.name, color = P.ink, size = 15); MonoText((r.targetKg?.let { (if (e.lift == "pu" || e.lift == "chin") "+" else "") + it.kg() + " kg · " } ?: "") + "${r.sets}×${r.reps}", color = P.ink, size = 13) } }
                     }
                     Spacer(Modifier.height(4.dp))
-                    Btn(if (doneSets > 0) "Continue lifting" else "Start lifting", primary = true, modifier = Modifier.fillMaxWidth()) { liftOpen = true }
-                    if (doneSets > 0) { Spacer(Modifier.height(8.dp)); Btn("Lifting done · next", small = true) { if (!session.done) save { it.copy(done = true) }; step++ } }
+                    Btn(if (session.done) "Open the lifting (done)" else if (doneSets > 0) "Continue lifting" else "Start lifting", primary = true, modifier = Modifier.fillMaxWidth()) { liftOpen = true }
+                    if (doneSets > 0 && !session.done) { Spacer(Modifier.height(8.dp)); Btn("Lifting done · next", small = true) { save { it.copy(done = true) }; step++ } }
+                    if (session.done) { Spacer(Modifier.height(8.dp)); Btn("Next ›", small = true) { step++ } }
                 }
                 "conditioning", "finisher" -> {
                     val text = if (cur.kind == "finisher") def.finisherFor(week) ?: "" else def.conditioningFor(week)

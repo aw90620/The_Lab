@@ -109,7 +109,7 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
             }
             Spacer(Modifier.height(10.dp))
             val allDone = blocks.isNotEmpty() && blocks.all { it.done }
-            Btn(if (allDone) "Day done ✓" else if (blocks.any { it.done }) "Continue" else "Start", primary = !allDone, on = allDone, modifier = Modifier.fillMaxWidth()) { onStartWorkout(week, day) }
+            Btn(if (allDone) "Day done ✓ · review or edit" else if (blocks.any { it.done }) "Continue" else "Start", primary = !allDone, on = allDone, modifier = Modifier.fillMaxWidth()) { onStartWorkout(week, day) }
         }
 
         // Fuel: the numbers only. Tap for the Fuel tab.

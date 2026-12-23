@@ -1,3 +1,8 @@
+## v1.29
+- Done sessions stay editable: the summary has Edit sets (keeps it done) and Not finished yet (reopens it); reopening a done workout lands on the exercises with a SESSION DONE · EDITING banner and one tap back to the summary; the day's All done screen offers Edit the lifting and Reopen the day; Today's button reads "Day done ✓ · review or edit"
+- Auto-advance no longer fires when you reopen a finished exercise to edit it
+- Both platforms
+
 ## v1.28
 - Ignited wolf redone: burning eyes with halo and flare, faint ember rim-light on the fur contours, drifting sparks, heat haze — the photo's detail kept intact
 
