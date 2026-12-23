@@ -1,3 +1,7 @@
+## v1.30
+- Light mode: a white wolf (from the same photo) is the default avatar and brand mark; a sun/moon button next to the profile switches light/dark in one tap
+- Both platforms
+
 ## v1.29
 - Done sessions stay editable: the summary has Edit sets (keeps it done) and Not finished yet (reopens it); reopening a done workout lands on the exercises with a SESSION DONE · EDITING banner and one tap back to the summary; the day's All done screen offers Edit the lifting and Reopen the day; Today's button reads "Day done ✓ · review or edit"
 - Auto-advance no longer fires when you reopen a finished exercise to edit it

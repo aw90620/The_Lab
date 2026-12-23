@@ -120,7 +120,8 @@ function tick(w, day, e, r, i, opts = {}) {
 }
 
 /* ---------- Profile ---------- */
-const avatarSrc = () => S.cfg.avatar || 'icons/wolf.png';
+const isLight = () => { const t = S.cfg.theme; return t === 'light' || (t === 'system' && !matchMedia('(prefers-color-scheme: dark)').matches); };
+const avatarSrc = () => S.cfg.avatar || (isLight() ? 'icons/wolf_white.png' : 'icons/wolf.png');
 const profileEditor = () => `<div class="row c"><img class="avatar big" src="${avatarSrc()}" alt="" style="flex:0 0 72px"><div><label class="lbl">Your name</label><input class="t" data-p="cfg.name" placeholder="e.g. Alex" value="${esc(S.cfg.name)}"><div style="display:flex;gap:8px;margin-top:8px"><label class="btn sm" style="cursor:pointer">Choose photo<input type="file" accept="image/*" id="avatarFile" hidden></label>${S.cfg.avatar ? '<button class="btn sm" data-act="wolfavatar">Use the wolf</button>' : ''}</div></div></div>`;
 function setAvatar(file) { const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 1024; const s = Math.min(img.width, img.height); c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 1024, 1024); S.cfg.avatar = c.toDataURL('image/jpeg', 0.85); persist(); render(); }; img.src = r.result; }; r.readAsDataURL(file); }
 
@@ -516,7 +517,7 @@ function render() {
   if (!S.cfg.onboarded) { top.hidden = true; v.innerHTML = ui.pick === undefined || ui.onb !== true ? welcome() : onboarding(); }
   else if (ui.workout) { top.hidden = true; v.innerHTML = workoutView(); wake(S.cfg.keepOn); }
   else if (ui.flow) { top.hidden = true; v.innerHTML = dayView(); wake(false); }
-  else { top.hidden = false; wake(false); v.innerHTML = { today: todayView, train: trainView, fuel: fuelView, prog: progView, setup: setupView }[ui.tab](); $('#menuLabel').textContent = TABS.find(t => t[0] === ui.tab)[1]; $('#profName').textContent = (S.cfg.name || 'Profile').toUpperCase(); $('#profImg').src = avatarSrc(); $('#dd').innerHTML = TABS.map(t => `<button class="${t[0] === ui.tab ? 'on' : ''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join(''); }
+  else { top.hidden = false; wake(false); v.innerHTML = { today: todayView, train: trainView, fuel: fuelView, prog: progView, setup: setupView }[ui.tab](); $('#menuLabel').textContent = TABS.find(t => t[0] === ui.tab)[1]; $('#profName').textContent = (S.cfg.name || 'Profile').toUpperCase(); $('#profImg').src = avatarSrc(); const tb = $('#themeBtn'); if (tb) tb.textContent = isLight() ? '☾' : '☀'; $('#dd').innerHTML = TABS.map(t => `<button class="${t[0] === ui.tab ? 'on' : ''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join(''); }
   $('#sheet').innerHTML = plateSheet() + guideSheet(); drawCharts();
   if (fp) { const n = document.querySelector(`[data-p="${fp}"],[data-ck="${fp}"],[data-ses="${fp}"],#${CSS.escape(fp)}`); if (n && n.tagName === 'INPUT') { n.focus(); try { n.setSelectionRange(sel, sel); } catch (e) {} } }
 }
@@ -683,6 +684,7 @@ document.addEventListener('click', ev => {
   if (a === 'helplift') { ui.helpLift = v; return render(); } if (a === 'usestart') { S.cfg.lifts[el.dataset.id] = { ...liftCfg(el.dataset.id), start: +v }; persist(); return render(); }
   if (a === 'settier') { S.cfg.tierOverride = { ...weekTiers(), [el.dataset.d]: el.dataset.t }; persist(); return render(); } if (a === 'resettiers') { S.cfg.tierOverride = null; persist(); return render(); }
   if (a === 'wolfavatar') { S.cfg.avatar = ''; persist(); return render(); }
+  if (a === 'themetoggle') { S.cfg.theme = isLight() ? 'dark' : 'light'; persist(); applyTheme(); return render(); }
   if (a === 'theme') { S.cfg.theme = v; persist(); return render(); } if (a === 'toggle') { S.cfg[el.dataset.key] = !S.cfg[el.dataset.key]; persist(); return render(); }
   if (a === 'export') { download(makeXlsx(), 'The Wolf log.xlsx'); ui.msg = 'Spreadsheet downloaded.'; return render(); }
   if (a === 'savejson') { download(new Blob([JSON.stringify(S)], { type: 'application/json' }), 'The Wolf backup.json'); ui.msg = 'Backup downloaded.'; return render(); }

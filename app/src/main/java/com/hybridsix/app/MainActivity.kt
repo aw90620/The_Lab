@@ -3,6 +3,8 @@ package com.hybridsix.app
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import android.content.Intent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -116,6 +118,9 @@ fun Shell(s: Settings) {
                 }
             }
             Spacer(Modifier.weight(1f))
+            // Sun / moon: one tap between light and dark.
+            val light = s.theme == "light"
+            Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).clickable { app.save { it.copy(theme = if (light) "dark" else "light") } }.semantics { contentDescription = if (light) "Switch to dark mode" else "Switch to light mode" }, contentAlignment = Alignment.Center) { Text(if (light) "☾" else "☀", fontSize = 20.sp, color = P.ink) }
             Row(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).clickable { tab = Tab.SETUP }.padding(start = 10.dp, top = 2.dp, bottom = 2.dp, end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(s.profileName.uppercase().ifBlank { "PROFILE" }, fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, letterSpacing = 1.sp, color = P.mute)
                 Spacer(Modifier.width(8.dp))

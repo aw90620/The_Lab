@@ -40,7 +40,7 @@ fun Avatar(s: Settings, size: Int, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val bmp = remember(s.avatarFile) { s.avatarFile.takeIf { it.isNotBlank() }?.let { File(ctx.filesDir, it) }?.takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) } }
     if (bmp != null) Image(bmp.asImageBitmap(), contentDescription = s.profileName, contentScale = ContentScale.Crop, modifier = modifier.size(size.dp).clip(CircleShape))
-    else Image(painterResource(R.drawable.wolf), contentDescription = s.profileName, contentScale = ContentScale.Crop, modifier = modifier.size(size.dp).clip(CircleShape))
+    else Image(painterResource(if (s.theme == "light") R.drawable.wolf_white else R.drawable.wolf), contentDescription = s.profileName, contentScale = ContentScale.Crop, modifier = modifier.size(size.dp).clip(CircleShape))
 }
 
 /** Name and photo editor, used in onboarding and Setup. */
