@@ -1,5 +1,9 @@
 # The Lab — changelog
 
+## v1.52 — Health Connect fix
+- Activities from Health Connect were silently dropped when the calories permission (new in v1.50) hadn't been granted. Calories are now read separately, so the activity always comes through; the Readiness card offers "Allow calories" when that permission is missing.
+- Refresh now says how many activities it pulled, or that there were none to pull.
+
 ## v1.51 — Replacements are time, not reps
 - Replace the run with Stairmaster / bike / row / SkiErg and the step becomes a time card: the run's minutes at a steady heart rate (Zone 2 shown), logged as minutes + avg HR — no pace targets, no "reps / times" box. Rest = run skipped.
 - The watch fills it: importing the Garmin activity (or Health Connect on Android) on a replaced day logs the minutes, HR and distance automatically; a "From the watch" button does the same from the session card.

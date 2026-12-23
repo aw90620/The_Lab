@@ -101,21 +101,23 @@ suspend fun readHealthRuns(ctx: Context): List<com.hybridsix.engine.Activity> {
     return sessions.mapNotNull { ses ->
         val isRun = ses.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_RUNNING || ses.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL
         val sport = when (ses.exerciseType) { ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL -> "running"; ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING, ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING -> "strength"; ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING -> "hiit"; ExerciseSessionRecord.EXERCISE_TYPE_ROWING, ExerciseSessionRecord.EXERCISE_TYPE_ROWING_MACHINE -> "rowing"; ExerciseSessionRecord.EXERCISE_TYPE_BIKING, ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY -> "cycling"; ExerciseSessionRecord.EXERCISE_TYPE_WALKING -> "walking"; else -> "training" }
-        val agg = runCatching { c.aggregate(AggregateRequest(setOf(DistanceRecord.DISTANCE_TOTAL, HeartRateRecord.BPM_AVG, HeartRateRecord.BPM_MAX, TotalCaloriesBurnedRecord.ENERGY_TOTAL), TimeRangeFilter.between(ses.startTime, ses.endTime))) }.getOrNull() ?: return@mapNotNull null
+        // Core numbers first; calories separately, because a connection made before v1.50 hasn't granted that permission yet and must not lose the activity.
+        val agg = runCatching { c.aggregate(AggregateRequest(setOf(DistanceRecord.DISTANCE_TOTAL, HeartRateRecord.BPM_AVG, HeartRateRecord.BPM_MAX), TimeRangeFilter.between(ses.startTime, ses.endTime))) }.getOrNull() ?: return@mapNotNull null
+        val kcal = runCatching { c.aggregate(AggregateRequest(setOf(TotalCaloriesBurnedRecord.ENERGY_TOTAL), TimeRangeFilter.between(ses.startTime, ses.endTime)))[TotalCaloriesBurnedRecord.ENERGY_TOTAL]?.inKilocalories?.toInt() }.getOrNull()?.takeIf { it > 0 }
         val km = agg[DistanceRecord.DISTANCE_TOTAL]?.inKilometers ?: 0.0
         if (isRun && km <= 0.0) return@mapNotNull null
         val laps = ses.laps.mapNotNull { l -> val d = l.length?.inKilometers ?: return@mapNotNull null; com.hybridsix.engine.Lap(d, ChronoUnit.SECONDS.between(l.startTime, l.endTime).toInt(), null) }
         com.hybridsix.engine.Activity(ses.startTime.epochSecond, sport, km, ChronoUnit.SECONDS.between(ses.startTime, ses.endTime).toInt(), agg[HeartRateRecord.BPM_AVG]?.toInt(), ses.title ?: "", laps,
-            calories = agg[TotalCaloriesBurnedRecord.ENERGY_TOTAL]?.inKilocalories?.toInt()?.takeIf { it > 0 }, maxHr = agg[HeartRateRecord.BPM_MAX]?.toInt())
+            calories = kcal, maxHr = agg[HeartRateRecord.BPM_MAX]?.toInt())
     }
 }
 
 /** Refreshes the Health Connect snapshot into Settings and pulls new runs into the log, if connected. Quiet on any failure. */
-suspend fun refreshHealth(ctx: Context) {
+suspend fun refreshHealth(ctx: Context): Int {
     val app = App.instance; val s = app.settings.current()
-    if (!s.healthOn || HealthConnectClient.getSdkStatus(ctx) != HealthConnectClient.SDK_AVAILABLE) return
+    if (!s.healthOn || HealthConnectClient.getSdkStatus(ctx) != HealthConnectClient.SDK_AVAILABLE) return 0
     runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthWeight = h.weightKg, healthSleepAvg = h.sleepAvg, healthAt = System.currentTimeMillis()) } }
-    runCatching { val runs = readHealthRuns(ctx).filter { !it.isRun || it.distanceKm > 0.3 }; if (runs.isNotEmpty()) applyRuns(app.settings.current(), app.db.dao(), runs, "health") }
+    return runCatching { val runs = readHealthRuns(ctx).filter { !it.isRun || it.distanceKm > 0.3 }; if (runs.isNotEmpty()) applyRuns(app.settings.current(), app.db.dao(), runs, "health").first else 0 }.getOrDefault(0)
 }
 
 fun readiness(s: Settings, soreness: Int?): Readiness.Score {
@@ -156,7 +158,10 @@ fun HealthCard(s: Settings, soreness: Int?) {
             status == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> Note("Health Connect needs updating in the Play Store.", size = 12)
             !s.healthOn -> { Btn("Connect Health Connect", primary = true, small = true) { ask.launch(HC_PERMS) }; Note("One-time setup on the phone: Garmin Connect app → More → Settings → Health Connect → turn on, and allow it to write sleep, heart rate, HRV and activities. Then this reads sleep, HRV, resting HR and your runs from there every time the app opens — no exporting.", size = 12) }
             else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Btn("Refresh", small = true) { app.io { runCatching { refreshHealth(ctx); msg = "Updated." }.onFailure { msg = "Couldn't read: ${it.message}" } } }
+                Btn("Refresh", small = true) { app.io { runCatching { val n = refreshHealth(ctx); msg = if (n > 0) "Updated · $n activit${if (n == 1) "y" else "ies"} from the watch." else "Updated · no new activities in Health Connect (open Garmin Connect to sync first)." }.onFailure { msg = "Couldn't read: ${it.message}" } } }
+                var needCal by remember { mutableStateOf(false) }
+                LaunchedEffect(s.healthAt) { needCal = runCatching { HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class) !in HealthConnectClient.getOrCreate(ctx).permissionController.getGrantedPermissions() }.getOrDefault(false) }
+                if (needCal) Btn("Allow calories", small = true) { ask.launch(HC_PERMS) }
                 Btn("Disconnect", small = true) { app.save { it.copy(healthOn = false, healthSleepH = null, healthHrv = null, healthHrvBase = null, healthRhr = null, healthRhrBase = null) } }
             }
         }
