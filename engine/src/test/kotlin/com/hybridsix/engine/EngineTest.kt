@@ -197,12 +197,22 @@ class PlanTest {
     }
 
     @Test fun bothPlansLoadWithTiers() {
-        assertEquals(listOf("athx", "fullbody"), Plans.all.map { it.id })
+        assertEquals(listOf("athx", "fullbody", "hyrox"), Plans.all.map { it.id })
         val fb = Plans.get("fullbody")
         assertEquals(7, fb.days.size); assertEquals(2, fb.runsPerWeek); assertEquals(3, fb.liftDays)
         assertEquals(Tier.VERY_HIGH, fb.weekTiers.getValue(Weekday.MON)); assertEquals(Tier.MODERATE, fb.weekTiers.getValue(Weekday.WED))
         assertEquals(NutritionConfig.DEFAULT_WEEK, Plans.get("athx").weekTiers)
         Plans.all.forEach { p -> p.days.forEach { d -> d.exercises.forEach { e -> assertTrue(e.rest >= 0); if (e.lift != null) p.lift(e.lift!!); e.schedule?.let { assertEquals(6, it.size) } } } }
+    }
+
+    @Test fun hyroxPlanBuildsUp() {
+        val h = Plans.get("hyrox")
+        assertEquals(6, h.weeks); assertEquals(3, h.runsPerWeek); assertEquals(2, h.liftDays)
+        val tue = h.day(Weekday.TUE); assertTrue(tue.runByWeek[0].startsWith("6 × 600 m")); assertTrue(tue.runByWeek[4].startsWith("4 × 1000 m"))
+        val wed = h.day(Weekday.WED); assertTrue(wed.conditioningByWeek[0].contains("600 m")); assertTrue(wed.conditioningByWeek[4].contains("1000 m"))
+        h.days.forEach { d -> d.exercises.forEach { e -> e.id.let { id -> assertTrue(Plans.guide.containsKey(id) || e.lift != null, "guide for $id") } } }
+        val t = Hyrox.targets(90); assertEquals(337, t.runPaceSec); assertEquals(283, t.stationSec)
+        assertEquals(337 * 8 + 283 * 8 + 432, Hyrox.predict(90, List(8) { null }, List(8) { null }, null))
     }
 
     /** Plan v5 Progression sheet: W4 = ROUND(W3 × 0.9 / 1.25) × 1.25, W5 = start + 3 × inc, W6 = W5 (or TEST). */
