@@ -1,3 +1,6 @@
+## v1.33
+- Light-mode wolf keeps its orange eyes, matching the dark wolf
+
 ## v1.32
 - New wolf pair: the richer black wolf is the dark master (icon, avatar, share, ignited variant regenerated); the white wolf with black eyes is light mode
 
