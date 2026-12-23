@@ -1,3 +1,6 @@
+## v1.34
+- Ignited wolf for light mode too: the white wolf with burning eyes, an amber halo in the coat and embers; the finish screen and share card use whichever matches the theme
+
 ## v1.33
 - Light-mode wolf keeps its orange eyes, matching the dark wolf
 

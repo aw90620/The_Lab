@@ -284,8 +284,8 @@ private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>,
     LaunchedEffect(Unit) { if (!session.done) dao.upsert(session.copy(done = true)) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Box(Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(16.dp))) {
-            Image(painterResource(com.hybridsix.app.R.drawable.wolf_done), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(), alignment = Alignment.TopCenter)
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC0A0A0B)))))
+            Image(painterResource(if (s.theme == "light") com.hybridsix.app.R.drawable.wolf_done_white else com.hybridsix.app.R.drawable.wolf_done), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(), alignment = Alignment.TopCenter)
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, if (s.theme == "light") Color(0xCCFBF9F5) else Color(0xCC0A0A0B)))))
             Column(Modifier.align(Alignment.BottomStart).padding(14.dp)) { MonoText("${def.title.uppercase()} · W$week · ${java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM"))}", color = P.ink, size = 11); H1("Workout complete", size = 34) }
         }
         Spacer(Modifier.height(12.dp))
@@ -322,7 +322,7 @@ fun shareSummary(ctx: Context, s: Settings, title: String, week: Int, sum: Summa
     val p = Paint(Paint.ANTI_ALIAS_FLAG)
     // Background: the profile photo (or the wolf), cover-scaled, under a gradient that keeps the numbers readable.
     val photo = s.avatarFile.takeIf { it.isNotBlank() }?.let { File(ctx.filesDir, it) }?.takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.path) }
-        ?: android.graphics.BitmapFactory.decodeResource(ctx.resources, com.hybridsix.app.R.drawable.wolf_done)
+        ?: android.graphics.BitmapFactory.decodeResource(ctx.resources, if (s.theme == "light") com.hybridsix.app.R.drawable.wolf_done_white else com.hybridsix.app.R.drawable.wolf_done)
     if (photo != null) {
         val sc = maxOf(w.toFloat() / photo.width, h.toFloat() / photo.height)
         val dw = photo.width * sc; val dh = photo.height * sc
