@@ -18,12 +18,18 @@ class App : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
-        RestTimer.restore(this)
         super.onCreate()
         instance = this
+        // Any crash is written to a file first, so the next open can show it with a Share button.
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { th, e ->
+            runCatching { java.io.File(filesDir, "crash.txt").writeText(java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.UK).format(java.util.Date()) + " · v" + runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrDefault("?") + "\n" + android.util.Log.getStackTraceString(e)) }
+            prev?.uncaughtException(th, e)
+        }
+        runCatching { RestTimer.restore(this) }
         db = AppDb.build(this)
         settings = SettingsStore(this)
-        scope.launch { seedFoods() }
+        scope.launch { runCatching { seedFoods() }.onFailure { dbError = it } }
         scope.launch { settings.flow.collect { Reminders.schedule(this@App, it) } }
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CH_TIMER, "Rest timer", NotificationManager.IMPORTANCE_HIGH).apply {
@@ -43,6 +49,9 @@ class App : Application() {
     /** Fire-and-forget settings update from the UI. */
     fun save(f: (com.hybridsix.app.data.Settings) -> com.hybridsix.app.data.Settings) { scope.launch { settings.update(f) } }
     fun io(block: suspend () -> Unit) { scope.launch { block() } }
+
+    /** Set when the database failed to open or migrate; the first screen shows it instead of crashing. */
+    @Volatile var dbError: Throwable? = null
 
     companion object {
         lateinit var instance: App

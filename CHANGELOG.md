@@ -1,3 +1,6 @@
+## v1.23
+- Startup hardening: a crash is written to a report and shown on the next open with a Share button; a database that fails to open shows the error instead of killing the app; the rest-timer restore can no longer block start-up
+
 ## v1.22
 - Recipes: combine foods, set the portions it makes, save as one food per portion (Fuel → Add food → Recipe)
 - First-open tour (four cards) and empty states on Progress

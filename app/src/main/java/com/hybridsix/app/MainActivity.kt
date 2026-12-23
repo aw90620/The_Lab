@@ -3,6 +3,9 @@ package com.hybridsix.app
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
+import android.content.Intent
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -39,9 +42,30 @@ class MainActivity : ComponentActivity() {
     override fun onStop() { super.onStop(); App.instance.io { com.hybridsix.app.ui.autoSync(this@MainActivity); com.hybridsix.app.widget.WolfWidget.refresh(this@MainActivity) } }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val crashFile = java.io.File(filesDir, "crash.txt")
         setContent {
-            val settings by App.instance.settings.flow.collectAsStateWithLifecycle(initialValue = null)
-            HybridTheme(settings?.theme ?: "dark") { Root() }
+            var crash by remember { mutableStateOf(if (crashFile.exists()) crashFile.readText() else null) }
+            val dbErr = App.instance.dbError
+            if (crash != null || dbErr != null) {
+                // Something went wrong last time (or the database won't open): show it, offer Share, then carry on.
+                val text = crash ?: android.util.Log.getStackTraceString(dbErr)
+                HybridTheme("dark") {
+                    Column(Modifier.fillMaxSize().background(P.bg).statusBarsPadding().padding(20.dp).verticalScroll(rememberScrollState())) {
+                        H2(if (dbErr != null) "The database won't open" else "The app crashed last time")
+                        Note("Send this to Fable and it gets fixed. Your data is untouched.", color = P.ink, size = 14)
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Btn("Share the report", primary = true, small = true) { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Crash report")) }
+                            Btn("Continue", small = true, enabled = dbErr == null) { crashFile.delete(); crash = null }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        MonoText(text, color = P.mute, size = 10)
+                    }
+                }
+            } else {
+                val settings by App.instance.settings.flow.collectAsStateWithLifecycle(initialValue = null)
+                HybridTheme(settings?.theme ?: "dark") { Root() }
+            }
         }
     }
 }
