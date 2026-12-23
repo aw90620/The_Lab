@@ -30,7 +30,9 @@ import java.time.format.DateTimeFormatter
 private val STD = mapOf("sq" to listOf(1.25, 1.75, 2.25, 2.75), "bp" to listOf(1.0, 1.25, 1.5, 2.0), "dl" to listOf(1.5, 2.0, 2.5, 3.0), "ohp" to listOf(0.6, 0.8, 1.0, 1.3))
 private val STD_LABEL = listOf("novice", "intermediate", "advanced", "elite")
 
-private fun heat(v: Double, mx: Double): Color { if (v <= 0) return P.inset; val f = (v / mx).coerceAtMost(1.0); return if (f < 0.34) P.warn else if (f < 0.67) P.acc else P.ok }
+private class Pal(val inset: Color, val warn: Color, val acc: Color, val ok: Color)
+@Composable private fun pal() = Pal(P.inset, P.warn, P.acc, P.ok)
+private fun heat(p: Pal, v: Double, mx: Double): Color { if (v <= 0) return p.inset; val f = (v / mx).coerceAtMost(1.0); return if (f < 0.34) p.warn else if (f < 0.67) p.acc else p.ok }
 
 private fun SetLog.date(s: Settings): LocalDate = if (ts > 0) Instant.ofEpochMilli(ts).atZone(ZoneId.systemDefault()).toLocalDate() else s.start.plusDays(((week - 1) * 7 + Weekday.valueOf(day).ordinal).toLong())
 
@@ -42,7 +44,7 @@ private fun SetLog.date(s: Settings): LocalDate = if (ts > 0) Instant.ofEpochMil
 fun AnalyticsSection(s: Settings, sets: List<SetLog>, sessions: List<SessionLog>, bw: Double, thisWeek: Int) {
     val done = sets.filter { it.done && !it.exerciseId.startsWith("wu:") }
     if (done.isEmpty()) return
-    val plan = s.plan; val bm = Plans.bodyMap
+    val plan = s.plan; val bm = Plans.bodyMap; val pp = pal()
     H2("Analytics", modifier = Modifier.padding(top = 22.dp))
 
     // 1. Body map — this week's sets per muscle, secondary muscles count half.
@@ -73,7 +75,7 @@ fun AnalyticsSection(s: Settings, sets: List<SetLog>, sessions: List<SessionLog>
         val inset = P.inset
         Canvas(Modifier.fillMaxWidth().height(92.dp).padding(top = 8.dp)) {
             val cols = 16; val gap = 3.dp.toPx(); val cw = (size.width - gap * (cols - 1)) / cols; val ch = (size.height - gap * 6) / 7
-            for (c in 0 until cols) for (r in 0 until 7) { val d = start.plusDays((c * 7 + r).toLong()); val n = days[d] ?: 0; drawRoundRect(if (n > 0) heat(n.toDouble(), 20.0) else inset, Offset(c * (cw + gap), r * (ch + gap)), Size(cw, ch), CornerRadius(2.dp.toPx())) }
+            for (c in 0 until cols) for (r in 0 until 7) { val d = start.plusDays((c * 7 + r).toLong()); val n = days[d] ?: 0; drawRoundRect(if (n > 0) heat(pp, n.toDouble(), 20.0) else inset, Offset(c * (cw + gap), r * (ch + gap)), Size(cw, ch), CornerRadius(2.dp.toPx())) }
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) { MonoText("MON → SUN, OLDEST LEFT", size = 10); if (streak > 0) MonoText("$streak-day streak", color = P.ink, size = 11) }
     }
@@ -155,10 +157,10 @@ fun AnalyticsSection(s: Settings, sets: List<SetLog>, sessions: List<SessionLog>
 /** One side of the body map: silhouette plus muscle ellipses shaded by this week's sets. */
 @Composable
 private fun BodyFigure(counts: Map<String, Double>, regions: Map<String, List<List<Double>>>, modifier: Modifier) {
-    val inset = P.inset
+    val inset = P.inset; val pp = pal()
     Canvas(modifier) {
         val sc = minOf(size.width / 100f, size.height / 220f)
         Plans.bodyMap.body.forEach { (x, y, w, h, r) -> drawRoundRect(inset, Offset(x.toFloat() * sc, y.toFloat() * sc), Size(w.toFloat() * sc, h.toFloat() * sc), CornerRadius(r.toFloat() * sc)) }
-        regions.forEach { (m, els) -> val n = counts[m] ?: 0.0; els.forEach { e -> val (cx, cy, rx, ry) = e; drawOval(heat(n, 12.0).copy(alpha = if (n > 0) (0.4 + 0.6 * (n / 12.0).coerceAtMost(1.0)).toFloat() else 0.35f), Offset(((cx - rx) * sc).toFloat(), ((cy - ry) * sc).toFloat()), Size((2 * rx * sc).toFloat(), (2 * ry * sc).toFloat())) } }
+        regions.forEach { (m, els) -> val n = counts[m] ?: 0.0; els.forEach { e -> val (cx, cy, rx, ry) = e; drawOval(heat(pp, n, 12.0).copy(alpha = if (n > 0) (0.4 + 0.6 * (n / 12.0).coerceAtMost(1.0)).toFloat() else 0.35f), Offset(((cx - rx) * sc).toFloat(), ((cy - ry) * sc).toFloat()), Size((2 * rx * sc).toFloat(), (2 * ry * sc).toFloat())) } }
     }
 }
