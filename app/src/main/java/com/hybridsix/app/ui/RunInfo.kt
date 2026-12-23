@@ -26,7 +26,7 @@ fun runInfo(s: Settings, def: DayDef, week: Int): RunInfo? {
             "EASY" -> RunInfo("Easy run · $session", "Full sentences. 5 km pace + 80–110 s/km. If HR drifts over ${b.easyHrMax}, slow down or walk.",
                 listOf(Running.paceRange(b.easyPace) to "easy pace", "< ${b.easyHrMax}" to "bpm"), def.runWarmup)
             else -> RunInfo("Hard run", session + ". Hit the target rep times; don't run rep 1 faster than target.", band = b.intervalPace, repKm = repKmOf(session), hard = true,
-                listOf(Running.paceRange(b.intervalPace) to "interval pace", "${b.intervalHr.first}–${b.intervalHr.last}" to "bpm by end of rep", Running.paceRange(b.thresholdPace) to "threshold pace", "${b.thresholdHr.first}–${b.thresholdHr.last}" to "threshold bpm"), def.runWarmup)
+                stats = listOf(Running.paceRange(b.intervalPace) to "interval pace", "${b.intervalHr.first}–${b.intervalHr.last}" to "bpm by end of rep", Running.paceRange(b.thresholdPace) to "threshold pace", "${b.thresholdHr.first}–${b.thresholdHr.last}" to "threshold bpm"), warmup = def.runWarmup)
         }
     }
     val g = Running.progressionGroup(week); val z2 = Running.zone2(hr); val hard = Running.hardReps(hr)

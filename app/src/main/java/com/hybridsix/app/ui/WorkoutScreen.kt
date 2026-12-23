@@ -246,7 +246,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     }
 }
 
-fun summarise(sets: List<SetLog>, prs: List<String>, def: DayDef, clock: String?): Summary {
+fun summarise(s: Settings, sets: List<SetLog>, prs: List<String>, def: DayDef, clock: String?): Summary {
     val work = sets.filter { it.done && !it.isWarmup }
     val vol = work.sumOf { (it.kg.d() ?: 0.0) * (it.reps.i() ?: 0) }
     val mins = clock?.let { Running.parseTime(it) }?.div(60) ?: 0
@@ -263,7 +263,7 @@ fun summarise(sets: List<SetLog>, prs: List<String>, def: DayDef, clock: String?
 private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>, prs: List<String>, session: SessionLog, clock: String?, onExit: () -> Unit) {
     val app = App.instance; val dao = app.db.dao(); val ctx = LocalContext.current
     val plan = s.plan
-    val sum = summarise(sets, prs, def, clock)
+    val sum = summarise(s, sets, prs, def, clock)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         H1(if (s.exercises(def).isEmpty()) "Conditioning day" else "Lifting done", size = 36)
         if (s.exercises(def).isNotEmpty()) {
