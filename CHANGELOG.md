@@ -1,3 +1,6 @@
+## v1.31
+- White wolf for light mode redrawn: fur-forward, the body lifted off a grey ground, black eyes and nose
+
 ## v1.30
 - Light mode: a white wolf (from the same photo) is the default avatar and brand mark; a sun/moon button next to the profile switches light/dark in one tap
 - Both platforms
