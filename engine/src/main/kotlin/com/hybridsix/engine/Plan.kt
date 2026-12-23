@@ -117,7 +117,7 @@ data class FoodDef(val id: String, val name: String, val serving: String, val pr
     fun imageUrl(i: Int) = "$WEB_BASE/lib/img/${id}_$i.jpg"
     fun imageUrlOld(i: Int) = "$WEB_BASE_OLD/lib/img/${id}_$i.jpg"
     companion object {
-        const val WEB_BASE = "https://aw90620.github.io/the-lab"
+        const val WEB_BASE = "https://aw90620.github.io/The_Lab"
         const val WEB_BASE_OLD = "https://aw90620.github.io/hybrid-six-android"
         val LIB_MUSCLE = mapOf("abdominals" to "core", "abductors" to "glutes", "middle back" to "upper back", "quadriceps" to "quads") }
 }

@@ -2,7 +2,7 @@
 
 ## v1.46 — The Lab
 - The app is now called The Lab (home-screen name, title bar, widget, backups, exports). Your data, logs and settings carry over untouched; backups made as The Wolf still restore.
-- Repo moves to github.com/aw90620/the-lab (rename it in GitHub Settings); library photos load from either address.
+- Repo moves to github.com/aw90620/The_Lab (rename it in GitHub Settings); library photos load from either address.
 - APK is now TheLab-<version>.apk.
 
 ## v1.45 — Says what it means
