@@ -9,8 +9,9 @@ mkdir -p shots
 shot() { # tab day name seed
   adb shell am start -S -W -n com.hybridsix.app/.MainActivity --es seed "${4:-demo}" --es tab "$1" ${2:+--es day "$2"} >/dev/null
   sleep 8
-  adb exec-out screencap -p > "shots/$3.png"
-  echo "captured $3 ($(stat -c %s "shots/$3.png") bytes)"
+  adb exec-out screencap -p > "shots/$3-a.png"
+  for i in b c d; do adb shell input swipe 540 1900 540 500 400; sleep 1.5; adb exec-out screencap -p > "shots/$3-$i.png"; done
+  echo "captured $3"
 }
 shot TODAY "" 01-today
 shot TRAIN MON 02-train-mon

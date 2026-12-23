@@ -19,8 +19,8 @@ fun BurnCard(s: Settings, eatenKcal: Int? = null, bare: Boolean = false) {
     val (total, active, steps) = b
     val body: @Composable () -> Unit = {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            KV(total?.let { "%,d".format(it) } ?: "–", "kcal burned so far", P.acc, Modifier.weight(1f))
-            KV(active?.let { "%,d".format(it) } ?: "–", "active (steps + workouts)", P.ink, Modifier.weight(1f))
+            KV(total?.let { "%,d".format(it) } ?: "–", "kcal burned", P.acc, Modifier.weight(1f))
+            KV(active?.let { "%,d".format(it) } ?: "–", "active kcal", P.ink, Modifier.weight(1f))
             KV(steps?.let { "%,d".format(it) } ?: "–", "steps", P.ink, Modifier.weight(1f))
         }
         val line = when {
