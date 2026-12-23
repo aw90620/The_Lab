@@ -18,6 +18,8 @@ import androidx.compose.ui.layout.layoutId
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hybridsix.app.App
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.semantics
@@ -241,3 +243,19 @@ fun String.d(): Double? = trim().replace(',', '.').toDoubleOrNull()
 fun String.i(): Int? = trim().toIntOrNull()
 
 
+
+
+val CARDIO_ALTS = listOf("Stairmaster", "Bike", "Row", "SkiErg", "Elliptical", "Walk", "Swim", "Rest")
+
+/** Chips to replace a run or conditioning block with another mode for today; remembered on the session. */
+@Composable
+fun ReplaceChips(current: String, onPick: (String) -> Unit) {
+    Column(Modifier.padding(top = 8.dp)) {
+        if (current.isNotBlank()) Note("$current today, replacing the plan's block. Same slot, same log.", color = P.warn, size = 12)
+        MonoText(if (current.isBlank()) "CAN'T DO IT TODAY?" else "REPLACED WITH", size = 10)
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            CARDIO_ALTS.forEach { a -> Chip(a, current == a) { onPick(if (current == a) "" else a) } }
+            if (current.isNotBlank()) Chip("Undo", false) { onPick("") }
+        }
+    }
+}

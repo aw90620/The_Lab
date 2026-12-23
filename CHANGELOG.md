@@ -1,5 +1,9 @@
 # The Lab — changelog
 
+## v1.47 — Swap anything, replace a run
+- Swap: the guide's Swap section now searches all 953 library exercises, not just the preset alternatives. Logs stay under the plan's slot.
+- Replace a run or conditioning block for today: Stairmaster, Bike, Row, SkiErg, Elliptical, Walk, Swim (or Rest) — one tap on the run card in Today's flow or on Train. The day shows "Stairmaster · replacing the run", the same time/HR log applies, Undo puts the plan back.
+
 ## v1.46 — The Lab
 - The app is now called The Lab (home-screen name, title bar, widget, backups, exports). Your data, logs and settings carry over untouched; backups made as The Wolf still restore.
 - Repo moves to github.com/aw90620/The_Lab (rename it in GitHub Settings); library photos load from either address.

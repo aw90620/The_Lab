@@ -42,7 +42,7 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     fun save(f: (SessionLog) -> SessionLog) = app.io { dao.upsert(f(session)) }
     val totalSets = resolved.filter { !it.skipped }.sumOf { it.sets }
     val doneSets = sets.count { it.done }
-    val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session.done, session.runLogged(), session.condLogged(), session.runLaps)
+    val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session.done, session.runLogged(), session.condLogged(), session.runLaps, session.runSwap, session.condSwap)
     var step by rememberSaveable(plan.id, week, day) { mutableStateOf(-1) }
     var liftOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(setsLoaded != null && sessionsLoaded != null) { if (step < 0 && setsLoaded != null && sessionsLoaded != null) { step = blocks.indexOfFirst { !it.done }.let { if (it < 0) blocks.size else it }; if (blocks.getOrNull(step)?.kind == "lift") liftOpen = true } }
@@ -83,7 +83,8 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                     val ri = runInfo(s, def, week)!!
                     if (plan.id == "hyrox") Hyrox.simCount(def.runByWeek.getOrNull(week - 1) ?: "")?.let { n -> SimCard(s, session, n) { f -> save(f) }; Spacer(Modifier.height(8.dp)) }
                     Card(accent = P.run) {
-                        Note(ri.text, color = P.ink, size = 15)
+                        Note(ri.text, color = if (session.runSwap.isBlank()) P.ink else P.mute, size = 15)
+                        ReplaceChips(session.runSwap) { v -> save { it.copy(runSwap = v) } }
                         ri.stats.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { pair.forEach { (v, l) -> Stat(v, l, Modifier.weight(1f), P.run) } } }
                         if (ri.warmup.isNotBlank()) { Spacer(Modifier.height(6.dp)); Note(ri.warmup, size = 12) }
                         lapsLine(session.runLaps)?.let { Spacer(Modifier.height(8.dp)); MonoText(it, color = P.ink, size = 12); lapsSummary(session.runLaps)?.let { sm -> Note(sm, color = P.ink, size = 13) } }
@@ -111,7 +112,7 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                 }
                 "conditioning", "finisher" -> {
                     val text = if (cur.kind == "finisher") def.finisherFor(week) ?: "" else def.conditioningFor(week)
-                    Card(accent = P.warn) { Note(text, color = P.ink, size = 15) }
+                    Card(accent = P.warn) { Note(text, color = if (cur.kind == "conditioning" && session.condSwap.isNotBlank()) P.mute else P.ink, size = 15); if (cur.kind == "conditioning" && !text.startsWith("skip")) ReplaceChips(session.condSwap) { v -> save { it.copy(condSwap = v) } } }
                     if (plan.id == "hyrox" && cur.kind == "conditioning") Hyrox.brick(text)?.let { (r, m) -> BrickCard(session, r, m) { f -> save(f) } }
                     if (!text.startsWith("skip")) Card {
                         MonoText("LOG (OPTIONAL)", size = 11)

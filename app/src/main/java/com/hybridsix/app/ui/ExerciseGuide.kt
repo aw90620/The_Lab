@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -101,13 +102,21 @@ fun ExerciseSheet(s: Settings, e: ExerciseDef, onDismiss: () -> Unit) {
                 }
                 Spacer(Modifier.height(10.dp))
                 Btn("Watch a demo ▸", small = true) { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode((s.swaps[e.id] ?: g.q) + " form")))) }
-                if (g.alts.isNotEmpty() && e.lift == null) {
-                    Spacer(Modifier.height(14.dp)); Label("Swap (same muscles, if the kit is busy)")
-                    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Chip(g.name, s.swaps[e.id] == null) { app.save { it.copy(swaps = it.swaps - e.id) } }
-                        g.alts.forEach { a -> Chip(a, s.swaps[e.id] == a) { app.save { it.copy(swaps = it.swaps + (e.id to a)) } } }
+                if (e.lift == null) {
+                    val sw = s.swaps[e.id]
+                    Spacer(Modifier.height(14.dp)); Label("Swap" + (if (sw != null) " · now $sw" else "") + " (same slot, if the kit is busy or you'd rather)")
+                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Chip("Plan: ${g.name}", sw == null) { app.save { it.copy(swaps = it.swaps - e.id) } }
+                        g.alts.forEach { a -> Chip(a, sw == a) { app.save { it.copy(swaps = it.swaps + (e.id to a)) } } }
+                        if (sw != null && sw !in g.alts) Chip(sw, true) { }
                     }
-                    Note("Logs stay under the plan's exercise; the plan's loads don't apply to a swap.", size = 12)
+                    var swq by remember { mutableStateOf("") }
+                    Spacer(Modifier.height(8.dp)); Field(swq, { swq = it }, Modifier.fillMaxWidth(), placeholder = "Or search anything… e.g. stairmaster, leg press", mono = false)
+                    if (swq.isNotBlank()) {
+                        val names = (Plans.guide.values.map { it.name } + Plans.library.map { it.name }).distinct().filter { it.contains(swq, true) && it != g.name }.take(8)
+                        names.forEach { n -> Row(Modifier.fillMaxWidth().clickable { app.save { it.copy(swaps = it.swaps + (e.id to n)) }; swq = "" }.padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceBetween) { Note(n, color = P.ink, size = 14); MonoText("USE", size = 10) }; Divider() }
+                    }
+                    Note("Logs stay under the plan's slot; the plan's loads don't apply to a swap.", size = 12)
                 } else if (e.lift != null) { Spacer(Modifier.height(10.dp)); Note("Main lift — it drives the plan's loads, so it can't be swapped.", size = 12) }
             }
             // Every past set for this exercise, by week.

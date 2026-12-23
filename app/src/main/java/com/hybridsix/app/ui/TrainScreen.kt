@@ -202,7 +202,8 @@ fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }) {
                 }
             }
             if (condText.isNotBlank()) Card(accent = P.run) {
-                H3(if (def.title == "Engine") "Engine" else "Conditioning"); Note(condText)
+                H3(if (session.condSwap.isNotBlank()) "${session.condSwap} · replacing the conditioning" else if (def.title == "Engine") "Engine" else "Conditioning"); Note(condText)
+                ReplaceChips(session.condSwap) { v -> saveSession { it.copy(condSwap = v) } }
                 if (def.athx) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
                         Labeled("Total time", Modifier.weight(1f)) { Field(session.condTime, { v -> saveSession { it.copy(condTime = v) } }, placeholder = "m:ss") }
@@ -218,7 +219,8 @@ fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }) {
             val ri = runInfo(s, def, week)
             if (ri != null) {
                 Card(accent = P.run) {
-                    H3(if (plan.paces) ri.title else "PM run · ${ri.title}"); Note(ri.text)
+                    H3(if (session.runSwap.isNotBlank()) "${session.runSwap} · replacing the run" else if (plan.paces) ri.title else "PM run · ${ri.title}"); Note(ri.text, color = if (session.runSwap.isBlank()) P.mute else P.mute.copy(alpha = 0.6f))
+                    ReplaceChips(session.runSwap) { v -> saveSession { it.copy(runSwap = v) } }
                     ri.stats.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { pair.forEach { (v, l) -> Stat(v, l, Modifier.weight(1f), P.run) } } }
                     if (ri.warmup.isNotBlank()) Note(ri.warmup, size = 12)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
