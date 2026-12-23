@@ -78,6 +78,7 @@ fun FuelScreen(s: Settings) {
             Bar("Protein", eaten.protein, target.protein, "g", P.acc, floorAt = floor)
             Bar("Carbs", eaten.carbs, target.carbs, "g", P.run)
             Bar("Fat", eaten.fat, target.fat, "g", P.warn)
+            if (date == java.time.LocalDate.now() && s.burnToday() != null) { Spacer(Modifier.height(8.dp)); BurnCard(s, eaten.kcal, bare = true) }
             if (entries.isNotEmpty()) run {
                 val isToday = date == java.time.LocalDate.now(); val hr = java.time.LocalTime.now().hour
                 val share = if (isToday) ((hr - 6) / 16.0).coerceIn(0.1, 1.0) else 1.0

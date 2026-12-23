@@ -1,5 +1,10 @@
 # The Lab — changelog
 
+## v1.53 — Run days get a real card; today's burn
+- Workout-complete and the share card on a run or cardio day: the run (or its Stairmaster/bike replacement) is the headline, the tiles are minutes · avg HR · kcal · km, and sets/kg/PRs only appear when there was real lifting. Mobility-only finishers no longer show "1 set · 0 kg".
+- One shared replacement card on Today, Train and the session flow (the Train tab still had the old pace card), with a "Pull from the watch" button that reads Health Connect on the spot.
+- Today's burn (Android): kcal burned so far, the active part, and steps — the phone's steps and the watch's workouts merged by Health Connect — on Today and under Fuel targets, with the eaten-vs-burned takeaway. Needs the steps and calories permissions: the Readiness card offers "Allow steps & calories".
+
 ## v1.52 — Health Connect fix
 - Activities from Health Connect were silently dropped when the calories permission (new in v1.50) hadn't been granted. Calories are now read separately, so the activity always comes through; the Readiness card offers "Allow calories" when that permission is missing.
 - Refresh now says how many activities it pulled, or that there were none to pull.

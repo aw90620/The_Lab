@@ -124,6 +124,11 @@ data class Settings(
     /** Latest weight and the week's average sleep from Health Connect, for the check-in. */
     val healthWeight: Double? = null,
     val healthSleepAvg: Double? = null,
+    /** Today's burn from Health Connect (phone steps + watch): total kcal so far, the active part, steps, and the day it belongs to. */
+    val healthKcal: Int? = null,
+    val healthActiveKcal: Int? = null,
+    val healthSteps: Int? = null,
+    val healthBurnDay: String = "",
 ) {
     val plan: Programme get() = Plans.get(planId)
     val weekTiers: Map<Weekday, Tier> get() = tierOverride ?: plan.weekTiers

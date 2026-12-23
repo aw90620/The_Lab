@@ -262,11 +262,21 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
 
 data class BestLine(val name: String, val best: String, val sets: Int, val pr: Boolean)
 
-fun summarise(s: Settings, sets: List<SetLog>, prs: List<String>, def: DayDef, clock: String?, watch: com.hybridsix.engine.Watch? = null): Summary {
+fun summarise(s: Settings, sets: List<SetLog>, prs: List<String>, def: DayDef, clock: String?, watch: com.hybridsix.engine.Watch? = null, session: SessionLog? = null, week: Int = 1): Summary {
     val work = sets.filter { it.done && !it.isWarmup }
     val vol = work.sumOf { (it.kg.d() ?: 0.0) * (it.reps.i() ?: 0) }
     val ts = work.map { it.ts }.filter { it > 0 }
-    val mins = watch?.minutes ?: clock?.let { Running.parseTime(it) }?.div(60) ?: if (ts.size >= 2) ((ts.max() - ts.min()) / 60000).toInt() else 0
+    // The day's run (or its replacement): headline on a run day, a line on a lift day.
+    val ri = session?.let { runInfo(s, def, week) }
+    val swapped = session != null && session.runSwap.isNotBlank() && session.runSwap != "Rest"
+    val runMin = session?.runA?.takeIf { it.isNotBlank() }?.let { a -> if (a.contains(":")) Running.parseTime(a)?.div(60) else a.toDoubleOrNull()?.toInt() }
+    val runHr = session?.runHr?.trim()?.toIntOrNull()
+    val runKm = session?.runDistance?.toDoubleOrNull() ?: 0.0
+    val runLine = if (ri != null && session != null && session.runSwap != "Rest") BestLine(
+        if (swapped) "${session.runSwap} · replacing the run" else ri.title,
+        listOfNotNull((watch?.minutes ?: runMin)?.let { "$it min" }, if (runKm > 0.3) "%.1f km".format(runKm) else null, (watch?.hr ?: runHr)?.let { "$it bpm" }).joinToString(" · ").ifBlank { if (session.runLogged()) "✓" else "–" }, 0, false) else null
+    val title = if (swapped) session!!.runSwap else def.title
+    val mins = watch?.minutes ?: (runMin?.let { it + (clock?.let { c -> Running.parseTime(c) }?.div(60) ?: 0) }) ?: clock?.let { Running.parseTime(it) }?.div(60) ?: if (ts.size >= 2) ((ts.max() - ts.min()) / 60000).toInt() else 0
     val exs = s.exercises(def)
     val best = exs.mapNotNull { e ->
         val ss = work.filter { it.exerciseId == e.id }; if (ss.isEmpty()) return@mapNotNull null
@@ -275,31 +285,35 @@ fun summarise(s: Settings, sets: List<SetLog>, prs: List<String>, def: DayDef, c
         BestLine(name, (if (top.kg.isNotBlank()) "${s.dkStr(top.kg)} ${s.units} × " else "") + top.reps.ifBlank { "✓" }, ss.size, e.id in prs)
     }
     val prNames = prs.mapNotNull { id -> exs.firstOrNull { it.id == id }?.let { it.name ?: s.plan.lift(it.lift!!).name } }
-    return Summary(mins, work.size, roundHalfUp(vol), prNames, best, watch)
+    return Summary(mins, work.size, roundHalfUp(vol), prNames, best, watch, title, runLine, if (watch != null && watch.km > 0.3) watch.km else runKm, watch?.hr ?: runHr)
 }
 
 /** The four numbers on the card. From the watch when it recorded the day (minutes, HR, calories, then kg or km); otherwise what the app counted. */
 fun tilesOf(s: Settings, sum: Summary): List<Triple<String, String, Int>> {
-    val w = sum.watch
-    val kg = Triple(s.dk(sum.volumeKg.toDouble()), "${s.units.uppercase()} LIFTED", 1)
-    val prs = Triple("${sum.prs.size}", "PR${if (sum.prs.size == 1) "" else "S"}", if (sum.prs.isNotEmpty()) 2 else 0)
-    if (w == null) return listOf(Triple("${sum.minutes}", "MIN", 0), Triple("${sum.sets}", "SETS", 0), kg, prs)
-    val last = if (sum.volumeKg > 0) kg else if (w.km > 0.3) Triple("%.1f".format(w.km), "KM", 1) else prs
-    return listOf(Triple("${w.minutes}", "MIN", 0), Triple(w.hr?.toString() ?: "–", "AVG BPM", 0), Triple(w.kcal?.toString() ?: "–", "KCAL", 0), last)
+    val w = sum.watch; val lifted = sum.volumeKg > 0
+    val out = ArrayList<Triple<String, String, Int>>()
+    out += Triple("${sum.minutes}", "MIN", 0)
+    if (w != null) { out += Triple(w.hr?.toString() ?: "–", "AVG BPM", 0); out += Triple(w.kcal?.toString() ?: "–", "KCAL", 0) }
+    else if (sum.run != null) { sum.runHr?.let { out += Triple("$it", "AVG BPM", 0) } }
+    if (sum.runKm > 0.3) out += Triple("%.1f".format(sum.runKm), "KM", 1)
+    if (lifted) { if (w == null) out += Triple("${sum.sets}", "SETS", 0); out += Triple(s.dk(sum.volumeKg.toDouble()), "${s.units.uppercase()} LIFTED", 1) }
+    if (lifted || sum.prs.isNotEmpty()) out += Triple("${sum.prs.size}", "PR${if (sum.prs.size == 1) "" else "S"}", if (sum.prs.isNotEmpty()) 2 else 0)
+    if (out.size == 1 && sum.sets > 0) out += Triple("${sum.sets}", "SETS", 0)
+    return out.take(4)
 }
 
 @Composable
 private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>, prs: List<String>, session: SessionLog, clock: String?, onEdit: () -> Unit = {}, onReopen: () -> Unit = {}, onExit: () -> Unit) {
     val app = App.instance; val dao = app.db.dao(); val ctx = LocalContext.current
     val plan = s.plan
-    val sum = summarise(s, sets, prs, def, clock, com.hybridsix.engine.Watch.parse(session.watch))
+    val sum = summarise(s, sets, prs, def, clock, com.hybridsix.engine.Watch.parse(session.watch), session, week)
     // Finishing marks the session done; no extra tap.
     LaunchedEffect(Unit) { if (!session.done) dao.upsert(session.copy(done = true)) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Box(Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(16.dp))) {
             Image(painterResource(if (s.theme == "light") com.hybridsix.app.R.drawable.wolf_done_white else com.hybridsix.app.R.drawable.wolf_done), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(), alignment = Alignment.TopCenter)
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, if (s.theme == "light") Color(0xCCFBF9F5) else Color(0xCC0A0A0B)))))
-            Column(Modifier.align(Alignment.BottomStart).padding(14.dp)) { MonoText("${def.title.uppercase()} · W$week · ${java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM"))}", color = P.ink, size = 11); H1("Workout complete", size = 34) }
+            Column(Modifier.align(Alignment.BottomStart).padding(14.dp)) { MonoText("${sum.title.uppercase()} · W$week · ${java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM"))}", color = P.ink, size = 11); H1(if (sum.run != null && sum.volumeKg == 0) "Session complete" else "Workout complete", size = 34) }
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -309,14 +323,14 @@ private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>,
             ?: Note("Heart rate and calories come from the watch: import today's Garmin activity (Progress → Garmin) or connect Health Connect, and this card and the share picture fill in.", size = 11, modifier = Modifier.padding(top = 6.dp))
         Spacer(Modifier.height(12.dp))
         Card {
-            sum.bestLines.forEachIndexed { i, b ->
+            (listOfNotNull(sum.run) + sum.bestLines).forEachIndexed { i, b ->
                 if (i > 0) Divider()
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Row(verticalAlignment = Alignment.CenterVertically) { Note(b.name, color = P.ink, size = 15); if (b.pr) { Spacer(Modifier.width(8.dp)); Pill("PR", P.ok) } }
-                    Column(horizontalAlignment = Alignment.End) { MonoText(b.best, color = P.ink, size = 13); MonoText("${b.sets} set${if (b.sets == 1) "" else "s"}", size = 10) }
+                    Column(horizontalAlignment = Alignment.End) { MonoText(b.best, color = P.ink, size = 13); if (b.sets > 1 || (b.sets == 1 && b.best != "✓")) MonoText("${b.sets} set${if (b.sets == 1) "" else "s"}", size = 10) }
                 }
             }
-            if (sum.bestLines.isEmpty()) Note("No sets logged.", size = 13)
+            if (sum.bestLines.isEmpty() && sum.run == null) Note("No sets logged.", size = 13)
         }
         Spacer(Modifier.height(16.dp))
         if (!s.shareHint) Note("Share makes a card with your photo and today's numbers — once, then it's just the button.", size = 12, modifier = Modifier.fillMaxWidth())
@@ -350,12 +364,13 @@ fun shareSummary(ctx: Context, s: Settings, title: String, week: Int, sum: Summa
     fun text(t: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean = true, right: Boolean = false) { p.color = color; p.textSize = size; p.typeface = Typeface.create(Typeface.DEFAULT, if (bold) Typeface.BOLD else Typeface.NORMAL); p.textAlign = if (right) Paint.Align.RIGHT else Paint.Align.LEFT; p.setShadowLayer(6f, 0f, 2f, 0x99000000.toInt()); c.drawText(t, x, y, p); p.clearShadowLayer() }
     // Only the session name and the date above the numbers.
     text(java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")).uppercase() + " · W$week", 80f, 640f, 26f, mute)
-    text(title.uppercase(), 80f, 730f, if (title.length > 14) 72f else 92f, ink)
+    val ttl = sum.title.ifBlank { title }
+    text(ttl.uppercase(), 80f, 730f, if (ttl.length > 14) 72f else 92f, ink)
     val tiles = tilesOf(s, sum)
-    val tw = (w - 160 - 3 * 16) / 4f
+    val tw = (w - 160 - (tiles.size - 1) * 16) / tiles.size.toFloat()
     tiles.forEachIndexed { i, (v, l, tone) -> val x = 80f + i * (tw + 16); p.color = 0x8C101012.toInt(); c.drawRoundRect(x, 780f, x + tw, 930f, 20f, 20f, p); text(v, x + 20f, 876f, if (v.length > 4) 48f else 64f, when (tone) { 1 -> acc; 2 -> ok; else -> ink }); text(l, x + 20f, 912f, 22f, mute) }
     var y = 1010f
-    sum.bestLines.take(5).forEach { b ->
+    (listOfNotNull(sum.run) + sum.bestLines).take(5).forEach { b ->
         text(b.name.take(24) + (if (b.pr) "  ★ PR" else ""), 80f, y, 32f, if (b.pr) ok else ink, bold = false)
         text(b.best, w - 80f, y, 32f, ink, right = true)
         y += 50f

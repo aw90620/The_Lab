@@ -217,9 +217,11 @@ fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }) {
 
             // Run
             val ri = runInfo(s, def, week)
-            if (ri != null) {
+            if (ri != null && session.runSwap.isNotBlank() && session.runSwap != "Rest") SwapRunCard(s, session, ri) { f -> saveSession(f) }
+            else if (ri != null && session.runSwap == "Rest") Card(accent = P.run) { H3("Rest · run skipped"); Note("No run today — rest instead.", color = P.ink, size = 15); ReplaceChips(session.runSwap) { v -> saveSession { it.copy(runSwap = v) } } }
+            else if (ri != null) {
                 Card(accent = P.run) {
-                    H3(if (session.runSwap == "Rest") "Rest · run skipped" else if (session.runSwap.isNotBlank()) "${session.runSwap} · ${Running.swapMinutes(ri.title + " " + ri.text)} min steady, replacing the run" else if (plan.paces) ri.title else "PM run · ${ri.title}"); Note(ri.text, color = if (session.runSwap.isBlank()) P.mute else P.mute.copy(alpha = 0.6f))
+                    H3(if (plan.paces) ri.title else "PM run · ${ri.title}"); Note(ri.text, color = if (session.runSwap.isBlank()) P.mute else P.mute.copy(alpha = 0.6f))
                     ReplaceChips(session.runSwap) { v -> saveSession { it.copy(runSwap = v) } }
                     ri.stats.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { pair.forEach { (v, l) -> Stat(v, l, Modifier.weight(1f), P.run) } } }
                     if (ri.warmup.isNotBlank()) Note(ri.warmup, size = 12)

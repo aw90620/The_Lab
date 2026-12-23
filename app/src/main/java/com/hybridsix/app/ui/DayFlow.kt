@@ -81,25 +81,8 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
             H1(cur.title, size = 34)
             when (cur.kind) {
                 "run" -> if (session.runSwap.isNotBlank() && session.runSwap != "Rest") {
-                    // A cardio replacement: the run's time at a steady heart rate, logged in minutes; the watch fills it.
-                    val ri = runInfo(s, def, week)!!; val sm = Running.swapMinutes(ri.title + " " + ri.text); val z = Running.zone2(s.effectiveMaxHr); val wt = com.hybridsix.engine.Watch.parse(session.watch)
-                    Card(accent = P.run) {
-                        H3("${session.runSwap} · $sm min")
-                        Note("Steady effort for the run's time, heart rate ${z.first}–${z.last} bpm. Judge it by HR, not speed — none of the run's pace targets apply.", color = P.ink, size = 15)
-                        ReplaceChips(session.runSwap) { v -> save { it.copy(runSwap = v) } }
-                    }
-                    Card {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            MonoText("LOG", size = 11)
-                            if (wt != null) Btn("From the watch ⌚", small = true) { save { it.copy(runA = "${wt.minutes}", runHr = wt.hr?.toString() ?: "", runDistance = if (wt.km > 0.3) "%.2f".format(wt.km) else "", runNotes = "garmin") } }
-                        }
-                        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Labeled("Min", Modifier.weight(1f)) { Field(session.runA, { v -> save { it.copy(runA = v) } }, placeholder = "$sm", decimal = true) }
-                            Labeled("Avg HR", Modifier.weight(1f)) { Field(session.runHr, { v -> save { it.copy(runHr = v) } }, numeric = true, center = true) }
-                        }
-                        if (wt != null) MonoText("⌚ ${wt.sport} · ${Running.formatTime(wt.sec)}" + (wt.hr?.let { " · $it bpm" } ?: "") + (wt.kcal?.let { " · $it kcal" } ?: ""), size = 11, modifier = Modifier.padding(top = 6.dp))
-                        else Note("Record it on the watch; import the activity (Progress → Garmin) or let Health Connect pull it, and the minutes, HR and calories fill in here and on the card.", size = 12, modifier = Modifier.padding(top = 6.dp))
-                    }
+                    val ri = runInfo(s, def, week)!!
+                    SwapRunCard(s, session, ri) { f -> save(f) }
                     Spacer(Modifier.height(4.dp))
                     Btn("${session.runSwap} done ✓", primary = true, modifier = Modifier.fillMaxWidth()) { if (!session.runLogged()) save { it.copy(runNotes = "done") }; step++ }
                 } else if (session.runSwap == "Rest") {

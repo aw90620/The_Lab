@@ -106,7 +106,7 @@ fun groups(names: List<String>): List<List<Int>> {
     return out
 }
 
-data class Summary(val minutes: Int, val sets: Int, val volumeKg: Int, val prs: List<String>, val bestLines: List<BestLine>, val watch: com.hybridsix.engine.Watch? = null)
+data class Summary(val minutes: Int, val sets: Int, val volumeKg: Int, val prs: List<String>, val bestLines: List<BestLine>, val watch: com.hybridsix.engine.Watch? = null, val title: String = "", val run: BestLine? = null, val runKm: Double = 0.0, val runHr: Int? = null)
 
 
 /** Short beeps at 3-2-1 and a longer one at zero, so the clock need not be watched. */

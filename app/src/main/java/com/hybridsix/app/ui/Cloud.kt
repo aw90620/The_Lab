@@ -15,6 +15,8 @@ import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
+import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.records.RestingHeartRateRecord
@@ -77,9 +79,10 @@ private val HC_PERMS = setOf(
     HealthPermission.getReadPermission(SleepSessionRecord::class), HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class),
     HealthPermission.getReadPermission(RestingHeartRateRecord::class), HealthPermission.getReadPermission(WeightRecord::class),
     HealthPermission.getReadPermission(ExerciseSessionRecord::class), HealthPermission.getReadPermission(DistanceRecord::class), HealthPermission.getReadPermission(HeartRateRecord::class), HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class),
+    HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class), HealthPermission.getReadPermission(StepsRecord::class),
 )
 
-data class HealthSnap(val sleepH: Double?, val hrv: Double?, val hrvBase: Double?, val rhr: Int?, val rhrBase: Int?, val weightKg: Double?, val sleepAvg: Double?)
+data class HealthSnap(val sleepH: Double?, val hrv: Double?, val hrvBase: Double?, val rhr: Int?, val rhrBase: Int?, val weightKg: Double?, val sleepAvg: Double?, val kcal: Int? = null, val activeKcal: Int? = null, val steps: Int? = null)
 
 /** Reads last night's sleep, the latest HRV and resting HR with 28-day baselines, and the latest weight. */
 suspend fun readHealth(ctx: Context): HealthSnap {
@@ -91,7 +94,12 @@ suspend fun readHealth(ctx: Context): HealthSnap {
     val hrvs = c.readRecords(ReadRecordsRequest(HeartRateVariabilityRmssdRecord::class, TimeRangeFilter.between(now.minus(28, ChronoUnit.DAYS), now))).records.sortedBy { it.time }
     val rhrs = c.readRecords(ReadRecordsRequest(RestingHeartRateRecord::class, TimeRangeFilter.between(now.minus(28, ChronoUnit.DAYS), now))).records.sortedBy { it.time }
     val weight = c.readRecords(ReadRecordsRequest(WeightRecord::class, TimeRangeFilter.between(now.minus(7, ChronoUnit.DAYS), now))).records.maxByOrNull { it.time }?.weight?.inKilograms
-    return HealthSnap(sleepH, hrvs.lastOrNull()?.heartRateVariabilityMillis, hrvs.takeIf { it.size >= 3 }?.map { it.heartRateVariabilityMillis }?.average(), rhrs.lastOrNull()?.beatsPerMinute?.toInt(), rhrs.takeIf { it.size >= 3 }?.map { it.beatsPerMinute.toDouble() }?.average()?.toInt(), weight, sleepAvg)
+    // Today's burn so far: Health Connect merges the phone's steps with the watch's calories, so one read covers both. Each is optional (permission may be missing).
+    val dayStart = java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant(); val todayRange = TimeRangeFilter.between(dayStart, now)
+    val steps = runCatching { c.aggregate(AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), todayRange))[StepsRecord.COUNT_TOTAL]?.toInt() }.getOrNull()
+    val kcal = runCatching { c.aggregate(AggregateRequest(setOf(TotalCaloriesBurnedRecord.ENERGY_TOTAL), todayRange))[TotalCaloriesBurnedRecord.ENERGY_TOTAL]?.inKilocalories?.toInt() }.getOrNull()?.takeIf { it > 0 }
+    val active = runCatching { c.aggregate(AggregateRequest(setOf(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL), todayRange))[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories?.toInt() }.getOrNull()?.takeIf { it > 0 }
+    return HealthSnap(sleepH, hrvs.lastOrNull()?.heartRateVariabilityMillis, hrvs.takeIf { it.size >= 3 }?.map { it.heartRateVariabilityMillis }?.average(), rhrs.lastOrNull()?.beatsPerMinute?.toInt(), rhrs.takeIf { it.size >= 3 }?.map { it.beatsPerMinute.toDouble() }?.average()?.toInt(), weight, sleepAvg, kcal, active, steps)
 }
 
 /** Runs recorded by the watch in the last 14 days, as activities (distance and average HR aggregated over each session). */
@@ -116,7 +124,7 @@ suspend fun readHealthRuns(ctx: Context): List<com.hybridsix.engine.Activity> {
 suspend fun refreshHealth(ctx: Context): Int {
     val app = App.instance; val s = app.settings.current()
     if (!s.healthOn || HealthConnectClient.getSdkStatus(ctx) != HealthConnectClient.SDK_AVAILABLE) return 0
-    runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthWeight = h.weightKg, healthSleepAvg = h.sleepAvg, healthAt = System.currentTimeMillis()) } }
+    runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthWeight = h.weightKg, healthSleepAvg = h.sleepAvg, healthAt = System.currentTimeMillis(), healthKcal = h.kcal, healthActiveKcal = h.activeKcal, healthSteps = h.steps, healthBurnDay = java.time.LocalDate.now().toString()) } }
     return runCatching { val runs = readHealthRuns(ctx).filter { !it.isRun || it.distanceKm > 0.3 }; if (runs.isNotEmpty()) applyRuns(app.settings.current(), app.db.dao(), runs, "health").first else 0 }.getOrDefault(0)
 }
 
@@ -137,7 +145,7 @@ fun HealthCard(s: Settings, soreness: Int?) {
     val status = remember { HealthConnectClient.getSdkStatus(ctx) }
     var msg by remember { mutableStateOf("") }
     val ask = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
-        if (granted.containsAll(HC_PERMS)) { app.save { it.copy(healthOn = true) }; app.io { runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthOn = true, healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthWeight = h.weightKg, healthSleepAvg = h.sleepAvg, healthAt = System.currentTimeMillis()) }; val runs = readHealthRuns(ctx).filter { it.distanceKm > 0.3 }; val (n, _) = if (runs.isEmpty()) 0 to emptyList<String>() else applyRuns(app.settings.current(), app.db.dao(), runs, "health"); msg = "Connected. Sleep ${h.sleepH?.let { "%.1f h".format(it) } ?: "–"}, resting HR ${h.rhr ?: "–"}, HRV ${h.hrv?.let { "%.0f".format(it) } ?: "–"}; $n run${if (n == 1) "" else "s"} from the last 14 days logged." }.onFailure { msg = "Couldn't read: ${it.message}" } } }
+        if (granted.containsAll(HC_PERMS)) { app.save { it.copy(healthOn = true) }; app.io { runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthOn = true, healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthWeight = h.weightKg, healthSleepAvg = h.sleepAvg, healthKcal = h.kcal, healthActiveKcal = h.activeKcal, healthSteps = h.steps, healthBurnDay = java.time.LocalDate.now().toString(), healthAt = System.currentTimeMillis()) }; val runs = readHealthRuns(ctx).filter { it.distanceKm > 0.3 }; val (n, _) = if (runs.isEmpty()) 0 to emptyList<String>() else applyRuns(app.settings.current(), app.db.dao(), runs, "health"); msg = "Connected. Sleep ${h.sleepH?.let { "%.1f h".format(it) } ?: "–"}, resting HR ${h.rhr ?: "–"}, HRV ${h.hrv?.let { "%.0f".format(it) } ?: "–"}; $n run${if (n == 1) "" else "s"} from the last 14 days logged." }.onFailure { msg = "Couldn't read: ${it.message}" } } }
         else msg = "Permissions not granted — nothing read."
     }
     H2("Readiness", modifier = Modifier.padding(top = 22.dp), key = "readiness")
@@ -160,8 +168,8 @@ fun HealthCard(s: Settings, soreness: Int?) {
             else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Btn("Refresh", small = true) { app.io { runCatching { val n = refreshHealth(ctx); msg = if (n > 0) "Updated · $n activit${if (n == 1) "y" else "ies"} from the watch." else "Updated · no new activities in Health Connect (open Garmin Connect to sync first)." }.onFailure { msg = "Couldn't read: ${it.message}" } } }
                 var needCal by remember { mutableStateOf(false) }
-                LaunchedEffect(s.healthAt) { needCal = runCatching { HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class) !in HealthConnectClient.getOrCreate(ctx).permissionController.getGrantedPermissions() }.getOrDefault(false) }
-                if (needCal) Btn("Allow calories", small = true) { ask.launch(HC_PERMS) }
+                LaunchedEffect(s.healthAt) { needCal = runCatching { val g = HealthConnectClient.getOrCreate(ctx).permissionController.getGrantedPermissions(); HC_PERMS.any { it !in g } }.getOrDefault(false) }
+                if (needCal) Btn("Allow steps & calories", small = true) { ask.launch(HC_PERMS) }
                 Btn("Disconnect", small = true) { app.save { it.copy(healthOn = false, healthSleepH = null, healthHrv = null, healthHrvBase = null, healthRhr = null, healthRhrBase = null) } }
             }
         }
