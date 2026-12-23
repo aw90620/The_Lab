@@ -131,6 +131,12 @@ fun HistorySection(s: Settings, sessions: List<SessionLog>, allSets: List<SetLog
         Row(Modifier.fillMaxWidth().padding(top = 8.dp)) { listOf("M", "T", "W", "T", "F", "S", "S").forEach { MonoText(it, size = 10, modifier = Modifier.weight(1f)) } }
         val first = month.atDay(1); val lead = first.dayOfWeek.value - 1; val days = month.lengthOfMonth()
         val cells = (0 until lead).map { null } + (1..days).map { month.atDay(it) }
+        run {
+            val todayD = LocalDate.now(); var planned = 0; var doneN = 0; var partial = 0
+            cells.filterNotNull().forEach { d -> val i = info(d) ?: return@forEach; if (i.second == Weekday.SUN || d.isAfter(todayD) || i.third.tier == Tier.REST) return@forEach; planned++; val ses = sessions.firstOrNull { it.week == i.first && it.day == i.second.name }; val any = allSets.any { it.week == i.first && it.day == i.second.name && it.done }; if (ses?.done == true) doneN++ else if (any || ses?.runLogged() == true || ses?.condLogged() == true) partial++ }
+            val missed = planned - doneN - partial
+            if (planned > 0) SoWhat(if (missed == 0 && partial == 0) "$doneN of $doneN planned sessions done this month. Green all the way." else "$doneN of $planned planned sessions done this month" + (if (partial > 0) ", $partial started but not finished" else "") + (if (missed > 0) ", $missed missed" else "") + ". " + (if (missed >= 3) "Three or more missed in a month is the point where it makes sense to ease the plan rather than chase it." else "Tap a day to see or edit what happened."), if (missed >= 3) P.warn else if (missed == 0) P.ok else null)
+        }
         cells.chunked(7).forEach { week ->
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 week.forEach { d ->

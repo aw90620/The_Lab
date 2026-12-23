@@ -64,6 +64,7 @@ fun ProgressScreen(s: Settings) {
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 Column {
                     Row { Cell("Lift", 150, head = true); (1..6).forEach { Cell("W$it", 58, head = true) }; Cell("Change", 70, head = true) }
+                    val liftChanges = ArrayList<Pair<String, Double?>>()
                     (plan.lifts.map { it.id to (if (it.id == "dl") listOf("dl", "dl2") else listOf(it.id)) }).forEach { (k, ids) ->
                         val vals = (1..6).map { w ->
                             val logged = allSets.filter { it.week == w && it.exerciseId in ids }.map { LoggedSet(it.kg.d(), it.reps.i() ?: 0, it.done) }
@@ -71,6 +72,7 @@ fun ProgressScreen(s: Settings) {
                         }
                         val present = vals.filterNotNull()
                         val ch = if (present.size >= 2 && present.first() != present.last()) Lifting.percentChange(present.first(), present.last()) else null
+                        liftChanges += (if (k == "pu") "Pull-up" else plan.lift(k).name) to (if (present.size >= 2) Lifting.percentChange(present.first(), present.last()) else null)
                         Divider()
                         Row(Modifier.clickable { openLift = if (openLift == k) null else k }, verticalAlignment = Alignment.CenterVertically) {
                             Cell((if (openLift == k) "▾ " else "▸ ") + (if (k == "pu") "Pull-up (bw + added)" else plan.lift(k).name), 150)
@@ -79,6 +81,11 @@ fun ProgressScreen(s: Settings) {
                         }
                     }
                 }
+            }
+            run {
+                val rows = liftChanges.filter { it.second != null }.map { it.first to it.second!! }.sortedByDescending { it.second }
+                val up = rows.filter { it.second > 0.5 }; val flat = rows.filter { it.second <= 0.5 }
+                if (rows.isNotEmpty()) SoWhat(if (flat.isEmpty()) "Every tracked lift is up: ${up.first().first} fastest at +${"%.1f".format(up.first().second)}%, ${up.last().first} slowest at +${"%.1f".format(up.last().second)}%. On a cut that is the whole point." else "${up.joinToString(", ") { it.first }} up; ${flat.joinToString(", ") { it.first }} flat. A flat lift on a cut is normal; two flat weeks on a lift means repeat the load, don't add.", if (flat.isEmpty()) P.ok else null)
             }
             Note("Best completed set each week, Epley: load × (1 + reps ÷ 30). Tap a lift for its chart.", size = 12)
         }
@@ -113,6 +120,11 @@ fun ProgressScreen(s: Settings) {
                 }
                 Spacer(Modifier.height(10.dp))
                 BodyweightChart(pts, s.targetWeight, s.cycle)
+                if (pts.size >= 2) run {
+                    val a = pts[pts.size - 2].second; val b = pts.last().second; val wk = (pts.last().first - pts[pts.size - 2].first).coerceAtLeast(1)
+                    val rate = (a - b) / wk / a * 100; val cut = s.goalMode == GoalMode.CUT
+                    SoWhat(if (cut) when { rate in 0.5..1.1 -> "Losing ${"%.1f".format(rate)}% a week — the 0.5–1% band where strength holds. Nothing to change."; rate > 1.1 -> "Losing ${"%.1f".format(rate)}% a week, faster than 1% — that's muscle too. The Suggestion will add carbs; take it."; rate > 0 -> "Losing ${"%.1f".format(rate)}% a week, under the 0.5% floor. Two weeks of this and the check-in will trim carbs."; else -> "Weight went up ${"%.1f".format(-rate)}% this week. One week is noise (water, salt, a big Saturday); two in a row isn't." } else if (kotlin.math.abs(rate) <= 0.3) "Holding steady — exactly what Maintain should look like." else "Moving ${"%.1f".format(kotlin.math.abs(rate))}% a week on Maintain; the Expenditure card will nudge calories if it keeps up.", if (cut && rate in 0.5..1.1) P.ok else null)
+                }
                 Note(if (weeks != null) "Trend over the last ${minOf(4, pts.size)} check-ins reaches ${s.targetWeight.kg()} kg in about ${"%.0f".format(weeks)} weeks." else if (pts.size < 2) "Two check-ins are needed for a projection." else "Weight is not trending down yet.", size = 12)
             }
         }
@@ -170,7 +182,8 @@ fun ProgressScreen(s: Settings) {
                         val mx = loads.max().coerceAtLeast(1.0)
                         loads.forEachIndexed { i, l -> Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.fillMaxWidth().height((4 + 50 * l / mx).dp).clip(RoundedCornerShape(3.dp)).background(if (i + 1 == cur) P.acc else if (i + 1 < cur) P.run else P.inset)); MonoText("W${i + 1}", size = 10) } }
                     }
-                    Note("Load = run minutes × intensity + 1.5 per lifted set. A ratio over 1.3 is where injuries cluster; under 0.8 is coasting.", size = 12)
+                    Note("Load = run minutes × intensity + 1.5 per lifted set.", size = 12)
+                    SoWhat(when { ratio == null -> "Two weeks of logging and this becomes a yes/no on whether you are ramping too fast."; ratio > 1.5 -> "This week is ${Math.round((ratio - 1) * 100)}% above your recent average. That is the zone where niggles turn into injuries — do not add anything this week."; ratio > 1.3 -> "This week is ${Math.round((ratio - 1) * 100)}% above your recent average: a spike. Fine once; keep next week level."; ratio < 0.8 -> "This week is ${Math.round((1 - ratio) * 100)}% below your recent average — a deload or missed sessions. Either way, don't jump straight back to full load."; else -> "Load is rising at a rate your body has already absorbed (${"%.2f".format(ratio)}). This is the sweet spot; the plan is doing its job." }, when { ratio == null -> null; ratio > 1.3 -> P.warn; ratio < 0.8 -> null; else -> P.ok })
                 }
             }
         }

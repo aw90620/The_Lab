@@ -53,6 +53,16 @@ fun H2(text: String, size: Int = 24, modifier: Modifier = Modifier, key: String?
     }
 }
 
+/** One plain sentence under a card: what the numbers mean for this person. */
+@Composable
+fun SoWhat(text: String, tone: Color? = null) {
+    if (text.isBlank()) return
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(0.dp, 8.dp, 8.dp, 0.dp)).background(P.inset)) {
+        Box(Modifier.width(3.dp).fillMaxHeight().background(tone ?: P.acc))
+        Text(text, fontFamily = Body, fontSize = 13.sp, lineHeight = 18.sp, color = P.ink, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
+    }
+}
+
 /** Sections folded until the user opens them once. */
 val DEFAULT_FOLDED = setOf("meals", "running", "race-predictor", "advanced-nutrition", "advanced-tier-per-weekday", "cloud-sync")
 fun isFolded(s: com.hybridsix.app.data.Settings?, key: String): Boolean = if (s == null) false else if (key in s.foldsTouched) key in s.collapsed else key in s.collapsed || key in DEFAULT_FOLDED
