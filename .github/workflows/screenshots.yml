@@ -30,15 +30,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: |
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
-            mkdir -p shots
-            shot() { adb shell am start -S -W -n com.hybridsix.app/.MainActivity --es seed "${4:-demo}" --es tab "$1" ${2:+--es day $2} >/dev/null; sleep 7; adb exec-out screencap -p > "shots/$3.png"; echo "captured $3"; }
-            shot TODAY "" 01-today
-            shot TRAIN WED 02-train-wed
-            shot FUEL "" 03-fuel demo-food
-            shot PROG "" 04-progress
-            shot SETUP "" 05-setup
+          script: bash tools/shots.sh
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
