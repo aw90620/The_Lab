@@ -108,7 +108,7 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                     Btn("Next ›", primary = true, modifier = Modifier.fillMaxWidth()) { step++ }
                 } else {
                     val ri = runInfo(s, def, week)!!
-                    if (plan.id == "hyrox" Hyrox.simCount(def.runByWeek.getOrNull(week - 1) ?: "")?.let { n -> SimCard(s, session, n) { f -> save(f) }; Spacer(Modifier.height(8.dp)) }
+                    if (plan.id == "hyrox") Hyrox.simCount(def.runByWeek.getOrNull(week - 1) ?: "")?.let { n -> SimCard(s, session, n) { f -> save(f) }; Spacer(Modifier.height(8.dp)) }
                     Card(accent = P.run) {
                         Note(ri.text, color = if (session.runSwap.isBlank()) P.ink else P.mute, size = 15)
                         ReplaceChips(session.runSwap) { v -> save { it.copy(runSwap = v) } }
