@@ -19,7 +19,7 @@ fun dayBlocks(s: Settings, def: DayDef, week: Int, resolved: List<Plans.Resolved
     val liftMin = (active.sumOf { it.sets } * 45 + active.sumOf { it.rest * (it.sets - 1).coerceAtLeast(0) }) / 60
     return order.mapNotNull { k ->
         when (k) {
-            "run" -> runInfo(s, def, week)?.let { ri -> Block("run", if (runSwap == "Rest") "Rest · run skipped" else if (runSwap.isNotBlank()) "$runSwap · replacing the run" else ri.title, if (runSwap == "Rest") "" else if (runSwap.isNotBlank()) swapLine(s, ri) else lapsLine(runLaps) ?: ri.stats.take(2).joinToString(" · ") { it.first + " " + it.second }, runLogged, null) }
+            "run" -> runInfo(s, def, week)?.let { ri -> Block("run", if (runSwap == "Rest") "Rest · run skipped" else if (runSwap.isNotBlank()) runSwap else ri.title, if (runSwap == "Rest") "" else if (runSwap.isNotBlank()) swapLine(s, ri) else lapsLine(runLaps) ?: ri.stats.take(2).joinToString(" · ") { it.first + " " + it.second }, runLogged, null) }
             "lift" -> if (s.exercises(def).isEmpty()) null else {
                 val isLift = active.any { it.targetKg != null }
                 Block("lift", if (isLift) "Lift · ${def.title}" else if (def.day == Weekday.WED && plan.id == "fullbody") "Strides + mobility" else if ("+" in def.title) def.title.substringAfterLast("+").trim() else def.title, "${active.size} exercises · $setsDone/$setsTotal sets" + (if (plan.deloadWeek == week) " · deload" else if (plan.testWeek == week) " · test week" else ""), sessionDone || (setsTotal > 0 && setsDone >= setsTotal), liftMin.takeIf { it > 0 })

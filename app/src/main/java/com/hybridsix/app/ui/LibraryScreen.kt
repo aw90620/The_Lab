@@ -36,7 +36,8 @@ fun LibraryScreen(s: Settings) {
     var shownN by rememberSaveable { mutableStateOf(60) }
     var open by remember { mutableStateOf<ExerciseDef?>(null) }
     val all = remember(s.customExercises) {
-        val plan = (Plans.guide.keys + s.customExercises.keys).distinct().mapNotNull { id -> s.guide(id)?.let { Entry(id, it, s.libEx(id)) } }
+        // One entry per exercise name: the same lift under two plans (bench press in ATHX and Full Body) is one row.
+        val plan = (Plans.guide.keys + s.customExercises.keys).distinct().mapNotNull { id -> s.guide(id)?.let { Entry(id, it, s.libEx(id)) } }.distinctBy { it.g.name.lowercase().trim() }
         val big = Plans.library.map { x -> Entry("lib:${x.id}", ExerciseGuide(x.name, x.muscles, "", "", x.steps, "", emptyList(), x.name), x) }
         (plan + big).sortedBy { it.g.name.lowercase() }
     }
