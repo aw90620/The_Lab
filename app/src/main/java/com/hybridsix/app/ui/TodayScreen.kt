@@ -83,7 +83,12 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
             }
         }
 
-        // Readiness, when the watch feeds Health Connect.
+        // Readiness, when the watch feeds Health Connect; otherwise a quiet one-line ease-off.
+        if (!(s.healthOn && s.healthAt > 0) && today.day != Weekday.SUN) {
+            val eased = s.isEased(); val d = java.time.LocalDate.now().toString()
+            if (eased) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) { Note("Eased today: one set fewer per accessory; the hard run is an easy run.", color = P.warn, size = 12, modifier = Modifier.weight(1f)); Btn("Undo", small = true) { app.save { it.copy(easeDays = it.easeDays - d) } } }
+            else Box(Modifier.fillMaxWidth().padding(bottom = 6.dp), contentAlignment = Alignment.CenterEnd) { MonoText("ROUGH NIGHT? EASE OFF", size = 10, modifier = Modifier.clickable { app.save { it.copy(easeDays = it.easeDays + d) } }) }
+        }
         if (s.healthOn && s.healthAt > 0) {
             val r = readiness(s, null)
             val eased = s.isEased()

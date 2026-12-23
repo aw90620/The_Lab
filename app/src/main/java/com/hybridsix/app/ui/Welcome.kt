@@ -35,7 +35,8 @@ fun Welcome(onPick: (Programme) -> Unit) {
 }
 
 @Composable
-fun PlanCard(p: Programme, selected: Boolean, onClick: () -> Unit) {
+fun PlanCard(p: Programme, selected: Boolean, compact: Boolean = false, onClick: () -> Unit) {
+    if (compact && !selected) { Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(10.dp)).background(P.card).border(1.dp, P.line, RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { H3(p.name, size = 18); MonoText("${p.weeks} WEEKS · TAP", size = 10) }; return }
     Column(
         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(10.dp)).background(P.card)
             .border(if (selected) 2.dp else 1.dp, if (selected) P.acc else P.line, RoundedCornerShape(10.dp))

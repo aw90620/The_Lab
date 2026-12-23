@@ -78,9 +78,9 @@ fun FuelScreen(s: Settings) {
             Bar("Protein", eaten.protein, target.protein, "g", P.acc, floorAt = floor)
             Bar("Carbs", eaten.carbs, target.carbs, "g", P.run)
             Bar("Fat", eaten.fat, target.fat, "g", P.warn)
-            if (eaten.protein < floor) {
+            if (eaten.protein < floor && entries.isNotEmpty() && date == java.time.LocalDate.now() && java.time.LocalTime.now().hour >= 18) {
                 Spacer(Modifier.height(6.dp))
-                Note("Protein floor is $floor g today (${cfg.proteinFloorGkg} g/kg). Never finish below it.", color = P.warn)
+                Note("${(floor - eaten.protein).toInt()} g of protein still to go: the floor is $floor g (${cfg.proteinFloorGkg} g/kg).", color = P.warn)
             }
             val left = target.protein - eaten.protein
             if (left > 0 && java.time.LocalTime.now().hour >= 18 && dateStr == LocalDate.now().toString()) {
@@ -96,11 +96,13 @@ fun FuelScreen(s: Settings) {
 
         // Food log
         Card {
+            var addMode by remember { mutableStateOf("") }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 H3("Food log")
-                Btn(if (showAdd) "Close" else "+ Add food", primary = !showAdd, small = true) { showAdd = !showAdd }
+                if (showAdd) Btn("Close", small = true) { showAdd = false }
             }
-            if (showAdd) { Spacer(Modifier.height(10.dp)); AddFood(foods, dateStr) { showAdd = false } }
+            if (showAdd) { Spacer(Modifier.height(10.dp)); AddFood(foods, dateStr, addMode) { showAdd = false } }
+            else Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { Chip("Scan barcode", false) { addMode = "scan"; showAdd = true }; Chip("Recipe", false) { addMode = "recipe"; showAdd = true }; Chip("Custom food", false) { addMode = "custom"; showAdd = true } }
             // Instant search: type, set servings inline, one tap to add. No screens.
             var q by remember { mutableStateOf("") }
             val qty = remember { mutableStateMapOf<String, Double>() }
@@ -183,52 +185,6 @@ fun FuelScreen(s: Settings) {
         }
 
         // Week view
-        H2("This week", modifier = Modifier.padding(top = 22.dp), key = "this-week")
-        Card {
-            Row(Modifier.fillMaxWidth()) {
-                Box(Modifier.weight(1f)) { Label("Day") }; Box(Modifier.weight(1f)) { Label("kcal") }; Box(Modifier.weight(0.8f)) { Label("P") }; Box(Modifier.weight(0.8f)) { Label("C") }; Box(Modifier.weight(0.8f)) { Label("F") }; Box(Modifier.weight(1f)) { Label("Eaten") }
-            }
-            Weekday.values().forEachIndexed { i, d ->
-                val m = week[i]; val ds = weekStart.plusDays(i.toLong()).toString()
-                val ate = weekEntries.filter { it.date == ds }.total()
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    Box(Modifier.weight(1f)) { Note(d.name.lowercase().replaceFirstChar { it.uppercase() } + " " + (s.weekTiers[d] ?: Tier.HIGH).short(), color = if (d == weekday) P.acc else P.ink, size = 13) }
-                    Box(Modifier.weight(1f)) { MonoText("${m.kcal}", color = P.ink, size = 13) }
-                    Box(Modifier.weight(0.8f)) { MonoText("${m.protein}", color = P.ink, size = 13) }
-                    Box(Modifier.weight(0.8f)) { MonoText("${m.carbs}", color = P.ink, size = 13) }
-                    Box(Modifier.weight(0.8f)) { MonoText("${m.fat}", color = P.ink, size = 13) }
-                    Box(Modifier.weight(1f)) { MonoText(if (ate.kcal > 0) "${ate.kcal}" else "–", size = 13) }
-                }
-            }
-            Divider()
-            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                Box(Modifier.weight(1f)) { Note("Average", color = P.ink, size = 13) }
-                Box(Modifier.weight(1f)) { MonoText("${avg.kcal}", color = P.ink, size = 13, weight = FontWeight.Medium) }
-                Box(Modifier.weight(0.8f)) { MonoText("${avg.protein}", color = P.ink, size = 13) }
-                Box(Modifier.weight(0.8f)) { MonoText("${avg.carbs}", color = P.ink, size = 13) }
-                Box(Modifier.weight(0.8f)) { MonoText("${avg.fat}", color = P.ink, size = 13) }
-                Box(Modifier.weight(1f)) { MonoText("", size = 13) }
-            }
-            val fatPct = Math.round(avg.fatShare * 100).toInt()
-            Note("Fat is $fatPct% of calories${if (Nutrition.fatShareWarning(avg.fatShare)) " — outside 20–35%, adjust the g/kg values in Setup" else " (20–35% is the range)"}.", color = if (Nutrition.fatShareWarning(avg.fatShare)) P.warn else P.mute, size = 12)
-            if (s.carbAdjust.values.any { it != 0 }) Note("Check-in adjustments in force: " + s.carbAdjust.filter { it.value != 0 }.entries.joinToString(", ") { "${it.key.label()} ${if (it.value > 0) "+" else ""}${it.value} g" }, size = 12)
-        }
-
-        // Supplements
-        H2("Supplements", modifier = Modifier.padding(top = 22.dp), key = "supplements")
-        Card {
-            val month = date.monthValue
-            Plans.foods.supplements.forEachIndexed { i, sp ->
-                val vitD = sp.name.startsWith("Vitamin D")
-                if (vitD && !Nutrition.showVitaminD(month)) return@forEachIndexed
-                if (i > 0) Divider()
-                val dose = if (sp.name.startsWith("Caffeine")) "${Nutrition.caffeineMg(bw)} mg (~3 mg/kg)" else sp.dose
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                    Column(Modifier.weight(1f)) { Note(sp.name, color = P.ink, size = 14); Note(sp.evidence, size = 12) }
-                    Column(horizontalAlignment = Alignment.End) { MonoText(dose, color = P.ink, size = 12); MonoText(sp.`when`, size = 11) }
-                }
-            }
-        }
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -249,19 +205,20 @@ private fun Bar(label: String, value: Int, target: Int, unit: String, color: Col
 }
 
 @Composable
-private fun AddFood(foods: List<Food>, date: String, onAdded: () -> Unit) {
+private fun AddFood(foods: List<Food>, date: String, startMode: String = "", onAdded: () -> Unit) {
     val app = App.instance; val dao = app.db.dao()
     var query by remember { mutableStateOf("") }
     var picked by remember { mutableStateOf<Food?>(null) }
     var servings by remember { mutableStateOf("1") }
-    var custom by remember { mutableStateOf(false) }
-    var recipe by remember { mutableStateOf(false) }
+    var custom by remember { mutableStateOf(startMode == "custom" || startMode == "scan") }
+    var recipe by remember { mutableStateOf(startMode == "recipe") }
     val rItems = remember { mutableStateListOf<Pair<Food, Double>>() }
     var rName by remember { mutableStateOf("") }; var rPortions by remember { mutableStateOf("4") }; var rQ by remember { mutableStateOf("") }
     var cName by remember { mutableStateOf("") }; var cServ by remember { mutableStateOf("") }
     var cP by remember { mutableStateOf("") }; var cC by remember { mutableStateOf("") }; var cF by remember { mutableStateOf("") }
 
     var scanMsg by remember { mutableStateOf("") }
+    var scanLaunched by remember { mutableStateOf(false) }
     val scan = androidx.activity.compose.rememberLauncherForActivityResult(com.journeyapps.barcodescanner.ScanContract()) { res ->
         val code = res.contents ?: return@rememberLauncherForActivityResult
         scanMsg = "Looking up $code…"; custom = true
@@ -270,6 +227,7 @@ private fun AddFood(foods: List<Food>, date: String, onAdded: () -> Unit) {
             else { cName = f.name; cServ = "100 g"; cP = f.protein.kg(); cC = f.carbs.kg(); cF = f.fat.kg(); scanMsg = "Per 100 g" + (f.kcal?.let { " · $it kcal" } ?: "") + (f.servingText.takeIf { it.isNotBlank() }?.let { " · pack serving $it" } ?: "") + ". Log servings as 100 g units (1.5 = 150 g)." }
         } }
     }
+    LaunchedEffect(startMode) { if (startMode == "scan" && !scanLaunched) { scanLaunched = true; scan.launch(com.journeyapps.barcodescanner.ScanOptions().setDesiredBarcodeFormats(com.journeyapps.barcodescanner.ScanOptions.PRODUCT_CODE_TYPES).setBeepEnabled(false).setOrientationLocked(false)) } }
     if (custom) {
         if (scanMsg.isNotBlank()) { Note(scanMsg, color = P.ink, size = 12); Spacer(Modifier.height(6.dp)) }
         Labeled("Food name") { Field(cName, { cName = it }, mono = false) }

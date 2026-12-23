@@ -136,8 +136,12 @@ fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }) {
                 } else null
 
                 val exDone = (0 until r.sets).count { setMap[SetLog.id(plan.id, s.cycle, week, day.name, e.id, it)]?.done == true }
-                if (exDone >= r.sets && e.id !in expanded) {
+                if (e.id !in expanded) {
                     done += exDone
+                    if (exDone < r.sets) {
+                        Card { Row(Modifier.fillMaxWidth().clickable { expanded = expanded + e.id }, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Column { H3(r.name, size = 18); MonoText((r.targetKg?.let { s.dk(it) + " ${s.units} · " } ?: "") + "${r.sets}×${r.reps}" + (if (exDone > 0) " · $exDone / ${r.sets} done" else ""), size = 11) }; MonoText(if (exDone > 0) "CONTINUE" else "TAP TO LOG", size = 10) } }
+                        return@forEach
+                    }
                     Card(accent = P.ok) { Row(Modifier.fillMaxWidth().clickable { expanded = expanded + e.id }, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Column { H3(r.name, size = 18); MonoText("${r.sets} sets done · " + (0 until r.sets).mapNotNull { setMap[SetLog.id(plan.id, s.cycle, week, day.name, e.id, it)] }.joinToString(" · ") { (if (it.kg.isNotBlank()) "${it.kg}×" else "") + it.reps }, size = 11) }; MonoText("TAP TO EDIT", size = 10) } }
                     return@forEach
                 }
@@ -235,6 +239,7 @@ fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }) {
             }
             Spacer(Modifier.height(16.dp))
             SessionBar("$done / $total sets", session) { saveSession { it.copy(done = !it.done) } }
+            RunContent(s)
             Spacer(Modifier.height(16.dp))
         }
     }

@@ -32,7 +32,7 @@ fun LibraryScreen(s: Settings) {
     var q by rememberSaveable { mutableStateOf("") }
     var muscle by rememberSaveable { mutableStateOf("") }
     var equip by rememberSaveable { mutableStateOf("") }
-    var only by rememberSaveable { mutableStateOf("") }
+    var only by rememberSaveable { mutableStateOf("plan") }
     var shownN by rememberSaveable { mutableStateOf(60) }
     var open by remember { mutableStateOf<ExerciseDef?>(null) }
     val all = remember(s.customExercises) {
@@ -84,6 +84,7 @@ fun LibraryScreen(s: Settings) {
                 }
             }
             if (shown.size > shownN) item { Spacer(Modifier.height(8.dp)); Btn("Show more (${shown.size - shownN} left)") { shownN += 60 } }
+            if (q.isBlank() && muscle.isBlank() && equip.isBlank()) item { SupplementsCard() }
             item { Spacer(Modifier.height(8.dp)); Note("Photos and instructions for the full library come from the public-domain free-exercise-db; they load from the web app and are cached on the phone. Your plan exercises keep their drawn diagrams and cues.", size = 11); Spacer(Modifier.height(24.dp)) }
         }
     }
@@ -94,5 +95,23 @@ fun LibraryScreen(s: Settings) {
 private fun Chip(label: String, on: Boolean, onClick: () -> Unit) {
     Box(Modifier.clip(RoundedCornerShape(16.dp)).background(if (on) P.acc else P.inset).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp)) {
         MonoText(label, color = if (on) P.accInk else P.ink, size = 11)
+    }
+}
+
+/** Reference card: the few supplements with evidence behind them. Lives here because it never changes. */
+@Composable
+fun SupplementsCard() {
+    Spacer(Modifier.height(16.dp))
+    H2("Supplements", key = "supplements")
+    Card {
+        val month = java.time.LocalDate.now().monthValue
+        com.hybridsix.engine.Plans.foods.supplements.forEachIndexed { i, sp ->
+            if (sp.name.startsWith("Vitamin D") && !com.hybridsix.engine.Nutrition.showVitaminD(month)) return@forEachIndexed
+            if (i > 0) Divider()
+            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                Column(Modifier.weight(1f)) { Note(sp.name, color = P.ink, size = 14); Note(sp.evidence, size = 12) }
+                Column(horizontalAlignment = Alignment.End) { MonoText(sp.dose, color = P.ink, size = 12); MonoText(sp.`when`, size = 11) }
+            }
+        }
     }
 }

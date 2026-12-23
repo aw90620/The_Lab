@@ -54,30 +54,9 @@ fun ProgressScreen(s: Settings) {
     SectionColumn(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
         if (allSets.none { it.done } && checkIns.isEmpty()) Card(accent = P.mute) { H3("Nothing here yet"); Note("After your first session the calendar fills in; after the first Sunday check-in the bodyweight and expenditure cards appear; lift charts start once a main lift is logged.", size = 13) }
         HistorySection(s, sessions, allSets)
+        GarminCard(s)
         PhotosSection(s, latestRow?.avgWeight?.d())
 
-        // Sets per muscle this week, from the exercise guide's muscle tags (first two muscles of each exercise count).
-        run {
-            val thisWeek = s.today().week.coerceIn(1, 6)
-            val counts = linkedMapOf<String, Int>()
-            allSets.filter { it.week == thisWeek && it.done && !it.exerciseId.startsWith("wu:") }.forEach { log ->
-                s.guide(log.exerciseId)?.muscles?.take(2)?.forEach { m -> counts[m] = (counts[m] ?: 0) + 1 }
-            }
-            if (counts.isNotEmpty()) {
-                H2("Sets by muscle · W$thisWeek", modifier = Modifier.padding(top = 22.dp), key = "sets-by-muscle-w")
-                Card {
-                    val max = counts.values.max().coerceAtLeast(1)
-                    counts.entries.sortedByDescending { it.value }.take(10).forEach { (m, n) ->
-                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                            MonoText(m.uppercase(), size = 11, modifier = Modifier.width(110.dp))
-                            Box(Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(P.inset)) { Box(Modifier.fillMaxWidth(n.toFloat() / max).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(if (n >= 10) P.ok else if (n >= 6) P.acc else P.warn)) }
-                            Spacer(Modifier.width(10.dp)); MonoText("$n", color = P.ink, size = 12)
-                        }
-                    }
-                    Note("10–20 hard sets a week per muscle is the usual growth range; under 6 is maintenance.", size = 12)
-                }
-            }
-        }
 
         AnalyticsSection(s, allSets, sessions, bw, s.today().week.coerceIn(1, 6))
         H2("Estimated 1RM (kg)", modifier = Modifier.padding(top = 22.dp), key = "estimated-1rm-kg")
@@ -150,8 +129,8 @@ fun ProgressScreen(s: Settings) {
                 Adapt.WeekLog(w, bwW, if (kcal.isEmpty()) 0.0 else kcal.average(), kcal.size)
             }
             val t = Adapt.tdee(logs)
-            H2("Expenditure", modifier = Modifier.padding(top = 22.dp), key = "expenditure")
-            Card {
+            if (t != null) H2("Expenditure", modifier = Modifier.padding(top = 22.dp), key = "expenditure")
+            if (t != null) Card {
                 if (t == null) Note("Needs two consecutive weeks with a Sunday weigh-in and at least four logged days each. Then the app works out what you actually burn and sets calories from it.", size = 13)
                 else {
                     val rate = if (s.goalMode == GoalMode.CUT) 0.75 else 0.0
@@ -200,7 +179,7 @@ fun ProgressScreen(s: Settings) {
         Note("Fill in every Sunday: the week's average morning weight (3–4 weigh-ins), sleep, energy and soreness. Average protein fills in from the food log.")
         val todayWeek = s.today().week
         var openWeeks by remember { mutableStateOf(setOf(todayWeek)) }
-        (1..6).forEach { w ->
+        (1..todayWeek.coerceIn(1, 6)).forEach { w ->
             val row = checkIns.firstOrNull { it.week == w } ?: CheckInRow(CheckInRow.id(plan.id, s.cycle, w), s.cycle, w, plan = plan.id)
             if (w !in openWeeks) {
                 Card { Row(Modifier.fillMaxWidth().clickable { openWeeks = openWeeks + w }, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { H3("W$w", size = 18); MonoText(if (row.avgWeight.isNotBlank()) "${row.avgWeight} kg · sleep ${row.avgSleep.ifBlank { "–" }} h · energy ${row.energy.ifBlank { "–" }} · soreness ${row.soreness.ifBlank { "–" }}" else "not filled in · tap", size = 11) } }
@@ -240,8 +219,8 @@ fun ProgressScreen(s: Settings) {
             }
         }
 
-        // Suggestion
-        Card {
+        // Suggestion — only when there is one to make.
+        if (suggestions.any { !it.text.contains("needed before") }) Card {
             H3("Suggestion", size = 18)
             if (latestRow != null) MonoText("Based on W${latestRow.week}" + (entries.firstOrNull { it.week == absWeek(s.cycle, latestRow.week) - 2 }?.let { " vs two weeks earlier" } ?: ""), size = 11)
             suggestions.forEach { sg ->
@@ -272,8 +251,15 @@ fun ProgressScreen(s: Settings) {
             }
         }
 
-        RunContent(s)
 
+        Running.parseTime(s.current5k)?.let { t5 ->
+        H2("Race predictor", modifier = Modifier.padding(top = 22.dp), key = "race-predictor")
+            Card {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Predict.races(t5).forEach { r -> KV(Running.formatTime(r.seconds), r.name, if (r.name == "5 km") P.ink else P.run, Modifier.weight(1f)) } }
+                Note("From your ${s.current5k} 5 k. Riegel's formula assumes the endurance is there; add 2–4% if your long runs are under an hour.", size = 12)
+            }
+        }
+        if (s.today().week >= 5 || s.today().complete) {
         H2("Next cycle", modifier = Modifier.padding(top = 22.dp), key = "next-cycle")
         Card {
             Note("Cycle ${s.cycle} started ${s.start.format(DateTimeFormatter.ofPattern("d MMM yyyy"))}. Start next cycle sets each lift's start load to its last completed Week 6 load (or keeps the current start if none was logged), moves the start date on 6 weeks and keeps every log.")
@@ -291,6 +277,7 @@ fun ProgressScreen(s: Settings) {
                 app.save { it.copy(cycle = it.cycle + 1, startDate = it.start.plusDays(42).toString(), lifts = newLifts, deloadWeek = null) }
                 arm = false
             }
+        }
         }
         Spacer(Modifier.height(24.dp))
     }

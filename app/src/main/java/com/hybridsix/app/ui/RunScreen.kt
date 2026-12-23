@@ -59,7 +59,6 @@ fun RunContent(s: Settings) {
             }
         }
 
-        GarminCard(s)
 
         if (s.plan.id == "hyrox") {
             val t = com.hybridsix.engine.Hyrox.targets(s.hyroxGoal)
@@ -76,30 +75,7 @@ fun RunContent(s: Settings) {
             }
         }
         // Race predictor from the 5 k time (Riegel).
-        Running.parseTime(s.current5k)?.let { t5 ->
-            H2("Race predictor", modifier = Modifier.padding(top = 22.dp), key = "race-predictor")
-            Card {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Predict.races(t5).forEach { r -> KV(Running.formatTime(r.seconds), r.name, if (r.name == "5 km") P.ink else P.run, Modifier.weight(1f)) } }
-                Note("From your ${s.current5k} 5 k. Riegel's formula assumes the endurance is there; add 2–4% if your long runs are under an hour.", size = 12)
-            }
-        }
 
-        H2("5 km test", modifier = Modifier.padding(top = 22.dp), key = "5-km-test")
-        Card {
-            Note("Optional. Run one in Week 1 and again in Week 6 to see the change.")
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
-                Labeled("Week 1 (m:ss)", Modifier.weight(1f)) { Field(trial.week1, { v -> app.io { dao.upsert(trial.copy(week1 = v)) } }, placeholder = s.current5k) }
-                Labeled("Week 6 (m:ss)", Modifier.weight(1f)) { Field(trial.week6, { v -> app.io { dao.upsert(trial.copy(week6 = v)) } }, placeholder = s.goal5k) }
-            }
-            val a = Running.parseTime(trial.week1); val b = Running.parseTime(trial.week6)
-            if (a != null && b != null && a > 0) {
-                val r = Running.timeTrial(a, b)
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    KV((if (r.savedSeconds >= 0) "−" else "+") + Running.formatTime(kotlin.math.abs(r.savedSeconds)), "Time saved", if (r.savedSeconds > 0) P.ok else P.acc, Modifier.weight(1f))
-                    KV("%.1f%%".format(r.improvementPct), "Improvement", P.run, Modifier.weight(1f))
-                }
-            } else { Spacer(Modifier.height(6.dp)); Note("Enter both times to see the change.", size = 12) }
-        }
     }
 }
 

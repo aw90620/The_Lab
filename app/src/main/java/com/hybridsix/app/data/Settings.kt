@@ -84,6 +84,8 @@ data class Settings(
     val haptics: Boolean = true,
     /** Section headers the user has folded away, by key. */
     val collapsed: Set<String> = emptySet(),
+    /** Section keys the user has folded or unfolded by hand (so defaults no longer apply to them). */
+    val foldsTouched: Set<String> = emptySet(),
     /** Hyrox goal finish time, minutes. Drives race pace and station budgets. */
     val hyroxGoal: Int = 90,
     /** "kg" or "lb" for display and entry; storage is always kg. */

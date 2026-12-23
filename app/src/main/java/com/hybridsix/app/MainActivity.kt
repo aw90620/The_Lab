@@ -14,6 +14,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.material3.DropdownMenu
@@ -72,6 +74,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Root() {
     val app = App.instance
@@ -120,7 +123,7 @@ fun Shell(s: Settings) {
             Spacer(Modifier.weight(1f))
             // Sun / moon: one tap between light and dark.
             val light = s.theme == "light"
-            Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).clickable { App.instance.save { st -> st.copy(theme = if (light) "dark" else "light") } }.semantics { contentDescription = if (light) "Switch to dark mode" else "Switch to light mode" }, contentAlignment = Alignment.Center) { Text(if (light) "☾" else "☀", fontSize = 20.sp, color = P.ink) }
+            Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).combinedClickable(onLongClick = { App.instance.save { st -> st.copy(theme = "system") }; android.widget.Toast.makeText(App.instance, "Theme follows the phone", android.widget.Toast.LENGTH_SHORT).show() }) { App.instance.save { st -> st.copy(theme = if (light) "dark" else "light") } }.semantics { contentDescription = if (light) "Switch to dark mode" else "Switch to light mode" }, contentAlignment = Alignment.Center) { Text(if (light) "☾" else "☀", fontSize = 20.sp, color = P.ink) }
             Row(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).clickable { tab = Tab.SETUP }.padding(start = 10.dp, top = 2.dp, bottom = 2.dp, end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(s.profileName.uppercase().ifBlank { "PROFILE" }, fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, letterSpacing = 1.sp, color = P.mute)
                 Spacer(Modifier.width(8.dp))

@@ -71,7 +71,7 @@ fun PhotosSection(s: Settings, latestWeight: Double?) {
 
     H2("Progress photos", modifier = Modifier.padding(top = 22.dp), key = "progress-photos")
     Card {
-        Note("Same spot, same light, same pose — front, side, back. Sunday morning after the weigh-in is the habit.", size = 12)
+        if (photos.isEmpty()) Note("Same spot, same light, same pose, Sunday mornings.", size = 12)
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Btn("Upload", primary = true, small = true) { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
             Btn("Take photo", small = true) {
@@ -79,7 +79,7 @@ fun PhotosSection(s: Settings, latestWeight: Double?) {
                 camera.launch(FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f))
             }
         }
-        if (photos.isEmpty()) { Spacer(Modifier.height(6.dp)); Note("No photos yet.", size = 12) }
+
         else {
             // Compare: first vs latest unless two are picked.
             val left = photos.firstOrNull { it.id == a } ?: photos.first(); val right = photos.firstOrNull { it.id == b } ?: photos.last()
@@ -232,6 +232,8 @@ fun GarminCard(s: Settings) {
             }
         }
         if (result.isNotBlank()) { Spacer(Modifier.height(6.dp)); Note(result, color = P.ink, size = 12) }
-        Note("Garmin doesn't let apps push workouts to the watch without a partner licence, so the calendar carries the targets instead; the watch's own run then imports back here.", size = 11)
+        var how by remember { mutableStateOf(false) }
+        if (how) Note("In Garmin Connect open the run → ⋯ → Export to TCX / GPX / Original (FIT), or Activities → Export CSV for the lot. Each run lands on its date's session. Garmin doesn't let apps push workouts to the watch without a partner licence, so the calendar carries the targets instead.", size = 11)
+        else MonoText("HOW DOES IT WORK?", size = 10, modifier = Modifier.clickable { how = true })
     }
 }

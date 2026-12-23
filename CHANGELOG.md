@@ -1,3 +1,13 @@
+## v1.44 — Less
+Every page reviewed section by section; what wasn't earning its place went.
+- Train: one line per exercise (load · sets × reps · progress) until you tap it; the Running reference now lives here, folded.
+- Today: the ease-off prompt is a quiet link unless readiness says otherwise.
+- Fuel: one search box with Scan / Recipe / Custom chips; the protein-floor line only appears after 18:00 when you're behind; Meals folded by default; the weekly macro table and Supplements are gone (Supplements now sit at the bottom of the Library).
+- Progress: Sets-by-muscle removed (the body map has it); Expenditure, the Suggestion and Next cycle appear only when they have something to say; check-in shows this week plus past weeks; Garmin sits under History with a one-line "how"; the 5 km test boxes are gone; Race predictor folded.
+- Setup: unselected plans collapse to a line; Start loads show start, increment and the W6 target with the recent-set helper underneath; nutrition g/kg and weekday tiers are under Advanced, folded; Appearance section removed (long-press the sun/moon for System); copy/paste backup removed.
+- Library opens on "In your plans".
+- Fixed: the top bar label stuck on the previous tab during a workout.
+
 ## v1.43 — Import, video, polish
 - Import from Hevy or Strong: open their CSV export in Setup → Data. Sets come in under "imported" history, main lifts (squat, bench, deadlift, press, pull-ups, cleans…) match by name so PRs and relative strength carry over; everything else joins your library as custom exercises.
 - Watch ▶ on every exercise guide: opens a video search for the movement.

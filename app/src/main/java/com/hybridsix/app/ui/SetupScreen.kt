@@ -30,7 +30,7 @@ fun SetupScreen(s: Settings) {
         Card {
             Note("Each plan keeps its own logs; macros follow the plan.", size = 12)
             Spacer(Modifier.height(8.dp))
-            Plans.all.forEach { p -> PlanCard(p, s.planId == p.id) { if (s.planId != p.id) save { it.copy(planId = p.id, tierOverride = null) } } }
+            Plans.all.forEach { p -> PlanCard(p, s.planId == p.id, compact = true) { if (s.planId != p.id) save { it.copy(planId = p.id, tierOverride = null) } } }
         }
 
         if (s.plan.id == "hyrox") { var goalTxt by remember(s.hyroxGoal) { mutableStateOf(s.hyroxGoal.toString()) }; Spacer(Modifier.height(8.dp)); Labeled("Hyrox goal finish time (minutes)") { Field(goalTxt, { v -> goalTxt = v; v.toIntOrNull()?.let { g -> if (g in 45..180) save { it.copy(hyroxGoal = g) } } }, placeholder = "90") } }
@@ -69,7 +69,7 @@ fun SetupScreen(s: Settings) {
         Card {
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 Column {
-                    Row { SCell("Lift", 150, head = true); SCell("Start", 64, head = true); SCell("+/wk", 64, head = true); (1..6).forEach { SCell("W$it", 56, head = true) }; SCell("Sets × reps", 150, head = true) }
+                    Row { SCell("Lift", 150, head = true); SCell("Start", 64, head = true); SCell("+/wk", 64, head = true); SCell("W6", 56, head = true); SCell("Sets × reps", 150, head = true) }
                     s.plan.lifts.forEach { l ->
                         val cur = s.lifts[l.id] ?: LiftSetting(l.start, l.increment)
                         val cfg = s.liftConfig(l.id)
@@ -78,7 +78,7 @@ fun SetupScreen(s: Settings) {
                             SCell(l.name, 150)
                             Box(Modifier.width(64.dp).padding(2.dp)) { Field(cur.start.kg(), { v -> v.d()?.let { x -> save { it.copy(lifts = it.lifts + (l.id to cur.copy(start = x))) } } }, decimal = true, center = true) }
                             Box(Modifier.width(64.dp).padding(2.dp)) { Field(cur.increment.kg(), { v -> v.d()?.let { x -> save { it.copy(lifts = it.lifts + (l.id to cur.copy(increment = x))) } } }, decimal = true, center = true) }
-                            (1..6).forEach { w -> SCell(s.plan.target(cfg, w, s.deloadWeek).kg(), 56, big = true, accent = s.deloadWeek == w || s.plan.deloadWeek == w) }
+                            SCell(s.plan.target(cfg, 6, s.deloadWeek).kg(), 56, big = true)
                             SCell(schemeString(l), 150)
                         }
                     }
@@ -86,16 +86,16 @@ fun SetupScreen(s: Settings) {
             }
         }
 
-        H2("Start load helper", modifier = Modifier.padding(top = 22.dp), key = "start-load-helper")
-        Note("Optional. Enter a recent best set and the app suggests a start load: 75% of the Epley estimated 1RM, rounded to the lift's step.")
+        H3("From a recent set", size = 16)
+        Note("Enter a recent best set and the app suggests a start load: 75% of the Epley estimated 1RM, rounded to the lift's step.")
         Card { BestSetHelper(s) }
 
-        H2("Nutrition", modifier = Modifier.padding(top = 22.dp), key = "nutrition")
+        H2("Advanced · nutrition", modifier = Modifier.padding(top = 22.dp), key = "advanced-nutrition")
         Note("Grams per kg of bodyweight. Carbs follow the day's training load; fat and protein stay close to flat.")
         ModeCard("Cut", s.cut) { m -> save { it.copy(cut = m) } }
         ModeCard("Maintain", s.maintain) { m -> save { it.copy(maintain = m) } }
 
-        H2("Tier per weekday", modifier = Modifier.padding(top = 22.dp), key = "tier-per-weekday")
+        H2("Advanced · tier per weekday", modifier = Modifier.padding(top = 22.dp), key = "advanced-tier-per-weekday")
         Card {
             Weekday.values().forEach { d ->
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.padding(vertical = 3.dp)) {
@@ -119,15 +119,6 @@ fun SetupScreen(s: Settings) {
             }
         }
 
-        H2("Appearance", modifier = Modifier.padding(top = 22.dp), key = "appearance")
-        Card {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Chip("Dark", s.theme == "dark", modifier = Modifier.weight(1f)) { save { it.copy(theme = "dark") } }
-                Chip("Light", s.theme == "light", modifier = Modifier.weight(1f)) { save { it.copy(theme = "light") } }
-                Chip("System", s.theme == "system", modifier = Modifier.weight(1f)) { save { it.copy(theme = "system") } }
-            }
-            Note("Dark is the wolf. Light keeps the amber on a warm bone background. System follows the phone.", size = 12)
-        }
 
         H2("Rest timer and reminders", modifier = Modifier.padding(top = 22.dp), key = "rest-timer-and-reminders")
         Card {
@@ -237,7 +228,6 @@ fun Toggle(text: String, on: Boolean, onClick: () -> Unit) {
 private fun DataSection(s: Settings) {
     val app = App.instance; val dao = app.db.dao(); val ctx = androidx.compose.ui.platform.LocalContext.current
     var msg by remember { mutableStateOf("") }
-    var pasted by remember { mutableStateOf("") }
     var arm by remember { mutableStateOf(false) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val saveXlsx = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) { uri ->
@@ -271,13 +261,6 @@ private fun DataSection(s: Settings) {
     }
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Btn("Copy backup", small = true) {
-            scope.launch {
-                val b = com.hybridsix.app.data.Backup.export(dao, s)
-                val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
-                cm.setPrimaryClip(android.content.ClipData.newPlainText("The Wolf backup", b)); msg = "Backup copied to the clipboard."
-            }
-        }
         Btn(if (arm) "Tap again to erase" else "Erase all logs", small = true) {
             if (!arm) { arm = true; scope.launch { kotlinx.coroutines.delay(4000); arm = false }; return@Btn }
             scope.launch { dao.clearSets(); dao.clearSessions(); dao.clearRecovery(); dao.clearEntries(); dao.clearCheckIns(); dao.clearTimeTrials(); msg = "All logs erased. Settings kept."; arm = false }
@@ -289,11 +272,6 @@ private fun DataSection(s: Settings) {
     Btn("Open backup file", small = true) { openJson.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "*/*")) }
     Spacer(Modifier.height(6.dp)); Note("Moving from Hevy or Strong? Export their CSV (Hevy: Settings → Export data · Strong: Settings → Export) and open it here: your sets come in, main lifts match by name, the rest join your library.", size = 12)
     Btn("Import Hevy / Strong CSV", small = true) { openJson.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*")) }
-    Spacer(Modifier.height(10.dp)); Labeled("Or paste a copied backup") { Field(pasted, { pasted = it }, mono = false, singleLine = false) }
-    Spacer(Modifier.height(8.dp))
-    Btn("Import pasted backup", small = true, enabled = pasted.isNotBlank()) {
-        scope.launch { msg = when (val r = com.hybridsix.app.data.Backup.import(pasted, dao, app.settings)) { is com.hybridsix.app.data.Backup.Result.Ok -> { pasted = ""; r.message }; is com.hybridsix.app.data.Backup.Result.Err -> r.message } }
-    }
     if (msg.isNotBlank()) { Spacer(Modifier.height(8.dp)); Note(msg, color = P.ink) }
     Spacer(Modifier.height(10.dp))
     MonoText("The Wolf v${BuildConfig.VERSION_NAME} · ${s.plan.name} · cycle ${s.cycle}", size = 12)

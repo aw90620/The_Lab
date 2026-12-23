@@ -45,13 +45,17 @@ fun H1(text: String, color: Color = P.ink, size: Int = 26) =
 fun H2(text: String, size: Int = 24, modifier: Modifier = Modifier, key: String? = null) {
     if (key == null) { Text(text.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = size.sp, color = P.ink, lineHeight = (size * 1.0).sp, modifier = modifier); return }
     val s by App.instance.settings.flow.collectAsStateWithLifecycle(initialValue = null)
-    val off = key in (s?.collapsed ?: emptySet())
+    val off = isFolded(s, key)
     val rot by androidx.compose.animation.core.animateFloatAsState(if (off) -90f else 0f, label = "chev")
-    Row(modifier.fillMaxWidth().layoutId("sec:$key").clickable { App.instance.save { st -> st.copy(collapsed = if (key in st.collapsed) st.collapsed - key else st.collapsed + key) } }, verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().layoutId("sec:$key").clickable { App.instance.save { st -> val cur = isFolded(st, key); st.copy(collapsed = if (cur) st.collapsed - key else st.collapsed + key, foldsTouched = st.foldsTouched + key) } }, verticalAlignment = Alignment.CenterVertically) {
         Text(text.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = size.sp, color = P.ink, lineHeight = (size * 1.0).sp, modifier = Modifier.weight(1f))
         Text("⌄", fontSize = 22.sp, color = P.mute, modifier = Modifier.graphicsLayer { rotationZ = rot })
     }
 }
+
+/** Sections folded until the user opens them once. */
+val DEFAULT_FOLDED = setOf("meals", "running", "race-predictor", "advanced-nutrition", "advanced-tier-per-weekday", "cloud-sync")
+fun isFolded(s: com.hybridsix.app.data.Settings?, key: String): Boolean = if (s == null) false else if (key in s.foldsTouched) key in s.collapsed else key in s.collapsed || key in DEFAULT_FOLDED
 
 /**
  * A vertical column that knows about foldable headers: every child after a collapsed `H2(key=…)` is left out
@@ -60,7 +64,7 @@ fun H2(text: String, size: Int = 24, modifier: Modifier = Modifier, key: String?
 @Composable
 fun SectionColumn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val s by App.instance.settings.flow.collectAsStateWithLifecycle(initialValue = null)
-    val collapsed = s?.collapsed ?: emptySet()
+    val collapsed = s?.let { st -> (st.collapsed + DEFAULT_FOLDED.filter { it !in st.foldsTouched }).toSet() } ?: emptySet()
     androidx.compose.ui.layout.Layout(content, modifier) { measurables, constraints ->
         val c = constraints.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity, minWidth = 0)
         var hidden = false

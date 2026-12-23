@@ -47,7 +47,7 @@ fun SyncCard(s: Settings) {
     var msg by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }
     H2("Cloud sync", modifier = Modifier.padding(top = 22.dp), key = "cloud-sync")
     Card(accent = P.run) {
-        Note("Your own relay (a free Cloudflare Worker — sync-worker/README.md in the repo has the five steps). Everything is encrypted on the phone with the passphrase; the relay only stores ciphertext. Use the same URL and passphrase on every phone, Android or iPhone.", size = 12)
+        Note("Your own relay (sync-worker/README.md in the repo). Encrypted with the passphrase before it leaves the phone; same URL and passphrase on every device.", size = 12)
         Spacer(Modifier.height(8.dp))
         Labeled("Relay URL") { Field(s.syncUrl, { v -> app.save { it.copy(syncUrl = v.trim()) } }, placeholder = "https://wolf-sync.you.workers.dev", mono = false) }
         Spacer(Modifier.height(8.dp))
