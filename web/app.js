@@ -122,7 +122,7 @@ function tick(w, day, e, r, i, opts = {}) {
 /* ---------- Profile ---------- */
 const avatarSrc = () => S.cfg.avatar || 'icons/wolf.png';
 const profileEditor = () => `<div class="row c"><img class="avatar big" src="${avatarSrc()}" alt="" style="flex:0 0 72px"><div><label class="lbl">Your name</label><input class="t" data-p="cfg.name" placeholder="e.g. Alex" value="${esc(S.cfg.name)}"><div style="display:flex;gap:8px;margin-top:8px"><label class="btn sm" style="cursor:pointer">Choose photo<input type="file" accept="image/*" id="avatarFile" hidden></label>${S.cfg.avatar ? '<button class="btn sm" data-act="wolfavatar">Use the wolf</button>' : ''}</div></div></div>`;
-function setAvatar(file) { const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 256; const s = Math.min(img.width, img.height); c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256); S.cfg.avatar = c.toDataURL('image/jpeg', 0.85); persist(); render(); }; img.src = r.result; }; r.readAsDataURL(file); }
+function setAvatar(file) { const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 1024; const s = Math.min(img.width, img.height); c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 1024, 1024); S.cfg.avatar = c.toDataURL('image/jpeg', 0.85); persist(); render(); }; img.src = r.result; }; r.readAsDataURL(file); }
 
 /* ---------- Views ---------- */
 function welcome() {
@@ -324,22 +324,27 @@ function summaryView(def, w, res) {
   h += `<button class="btn pri w" style="margin-top:16px" data-act="shareimg">Share</button><button class="btn w" style="margin-top:8px" data-act="exitworkout">Done</button>`;
   return h;
 }
-/* Share card: 1080×1350 PNG, same layout as Android. Falls back to a download where the share sheet can't take files. */
+/* Share card: 1080×1350 PNG. Your profile photo as the background; the session name, four numbers, the lifts. */
 function shareImage() {
   const d = ui.shareData; if (!d) return; const W = 1080, H = 1350; const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const acc = '#E8851C', ink = '#ECE8E1', mute = '#8C8780', ok = '#62C48C', card = '#17171A'; x.fillStyle = '#0A0A0B'; x.fillRect(0, 0, W, H);
-  const text = (t, px, py, size, color, bold = true, right = false) => { x.fillStyle = color; x.font = `${bold ? '700' : '400'} ${size}px system-ui, sans-serif`; x.textAlign = right ? 'right' : 'left'; x.fillText(t, px, py); };
+  const acc = '#E8851C', ink = '#FFFFFF', mute = '#C9C4BC', ok = '#62C48C';
+  const text = (t, px, py, size, color, bold = true, right = false) => { x.fillStyle = color; x.font = `${bold ? '700' : '400'} ${size}px system-ui, sans-serif`; x.textAlign = right ? 'right' : 'left'; x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 6; x.shadowOffsetY = 2; x.fillText(t, px, py); x.shadowBlur = 0; x.shadowOffsetY = 0; };
   const rr = (px, py, w, h, r, color) => { x.fillStyle = color; x.beginPath(); x.roundRect(px, py, w, h, r); x.fill(); };
-  const draw = () => {
-    text('THE WOLF', 200, 118, 44, acc); text((S.cfg.name || plan().name).toUpperCase(), 200, 156, 26, mute); text(d.date.toUpperCase(), W - 80, 118, 26, mute, true, true);
-    text(d.title.toUpperCase(), 80, 300, 84, ink); text(`WEEK ${d.week}`, 80, 346, 28, mute);
-    const tiles = [[String(d.mins), 'MIN'], [String(d.sets), 'SETS'], [dk(d.vol), UNIT().toUpperCase() + ' LIFTED'], [String(d.prs), 'PRS']]; const tw = (W - 160 - 48) / 4;
-    tiles.forEach(([v, l], i) => { const px = 80 + i * (tw + 16); rr(px, 400, tw, 160, 20, card); text(v, px + 20, 500, v.length > 4 ? 48 : 64, i === 2 ? acc : i === 3 && d.prs ? ok : ink); text(l, px + 20, 538, 22, mute); });
-    let y = 650; d.lines.slice(0, 10).forEach(b => { const nm = b.name.replace(/^[A-D]\d /, '').slice(0, 26); text(nm, 80, y, 34, ink, false); if (b.pr) { x.font = '400 34px system-ui, sans-serif'; const wN = x.measureText(nm).width; rr(80 + wN + 16, y - 30, 64, 34, 10, ok); text('PR', 80 + wN + 30, y - 4, 24, '#0A0A0B'); } text(b.best, W - 80, y, 34, ink, true, true); text(`${b.sets} sets`, W - 80, y + 28, 22, mute, false, true); y += 72; });
-    text('thewolf · hybrid training', 80, H - 70, 24, mute, false);
+  const draw = (photo, logo) => {
+    x.fillStyle = '#0A0A0B'; x.fillRect(0, 0, W, H);
+    if (photo) { const sc = Math.max(W / photo.width, H / photo.height); const dw = photo.width * sc, dh = photo.height * sc; x.drawImage(photo, (W - dw) / 2, (H - dh) / 2, dw, dh); }
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,.33)'); g.addColorStop(0.45, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(10,10,11,.95)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    text(d.date.toUpperCase() + ' · W' + d.week, 80, 640, 26, mute);
+    text(d.title.toUpperCase(), 80, 730, d.title.length > 14 ? 72 : 92, ink);
+    const tiles = [[String(d.mins), 'MIN'], [String(d.sets), 'SETS'], [dk(d.vol), UNIT().toUpperCase()], [String(d.prs), d.prs === 1 ? 'PR' : 'PRS']]; const tw = (W - 160 - 48) / 4;
+    tiles.forEach(([v, l], i) => { const px = 80 + i * (tw + 16); rr(px, 780, tw, 150, 20, 'rgba(16,16,18,.55)'); text(v, px + 20, 876, v.length > 4 ? 48 : 64, i === 2 ? acc : i === 3 && d.prs ? ok : ink); text(l, px + 20, 912, 22, mute); });
+    let y = 1010; d.lines.slice(0, 5).forEach(b => { text(b.name.slice(0, 24) + (b.pr ? '  ★ PR' : ''), 80, y, 32, b.pr ? ok : ink, false); text(b.best, W - 80, y, 32, ink, true, true); y += 50; });
+    if (logo) x.drawImage(logo, 80, H - 110, 56, 56); text('THE WOLF', 152, H - 70, 28, acc);
+    if (d.lines.length > 5) text(`+${d.lines.length - 5} more lifts`, W - 80, H - 70, 24, mute, false, true);
     c.toBlob(async blob => { const file = new File([blob], 'wolf-workout.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Workout' }); return; } catch (e) { if (e.name === 'AbortError') return; } } download(blob, 'wolf-workout.png'); }, 'image/png');
   };
-  const logo = new Image(); logo.onload = () => { x.drawImage(logo, 80, 70, 96, 96); draw(); }; logo.onerror = draw; logo.src = 'icons/icon-192.png';
+  const load = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  Promise.all([load(avatarSrc()), load('icons/icon-192.png')]).then(([photo, logo]) => draw(photo, logo));
 }
 function autoAdvance() { if (!ui.workout || ui.finished) return; const { w, day } = ui.workout, p = plan(), def = p.days.find(d => d.day === day), cfgs = liftCfgs(); const res = exercisesOf(def).map(e => resolve(p, e, w, cfgs, num(S.cfg.deload, null), day)); const groups = E.groups(res.map(r => r.name)); const g = groups[ui.gi]; if (!g) return; const done = g.every(i => res[i].skipped || [...Array(res[i].sets)].every((_, k) => getSet(w, day, exercisesOf(def)[i].id, k).done)); if (!done) return; if (ui.gi < groups.length - 1) ui.gi++; else { ui.finished = true; setSes(w, day, { done: true }); } render(); }
 

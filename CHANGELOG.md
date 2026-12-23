@@ -1,3 +1,6 @@
+## v1.26
+- Share card: your profile photo is the background; only the date, the session name, the four numbers and the top five lifts; avatars now stored at 1024 px so they look sharp there (re-pick yours once)
+
 ## v1.25
 - Finish screen redesigned: Workout complete, four stat tiles (min · sets · lifted · PRs), one line per exercise with the best set and a PR badge, Share, Done. Finishing marks the session done; the rest timer is cleared
 - Share card redesigned to match (wolf mark, athlete name, date, tiles, exercise list); on iPhone it goes to the share sheet as an image

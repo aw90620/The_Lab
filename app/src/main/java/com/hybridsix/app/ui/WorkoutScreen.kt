@@ -298,33 +298,39 @@ private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>,
     }
 }
 
-/** Draws the share card (1080×1350, Instagram portrait) and opens the share sheet. */
+/** Share card (1080×1350): your profile photo as the background, the session name, four numbers, the lifts. */
 fun shareSummary(ctx: Context, s: Settings, title: String, week: Int, sum: Summary) {
     val w = 1080; val h = 1350
     val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val c = Canvas(bmp)
     c.drawColor(0xFF0A0A0B.toInt())
     val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    val acc = 0xFFE8851C.toInt(); val ink = 0xFFECE8E1.toInt(); val mute = 0xFF8C8780.toInt(); val ok = 0xFF62C48C.toInt(); val card = 0xFF17171A.toInt()
-    fun text(t: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean = true, right: Boolean = false) { p.color = color; p.textSize = size; p.typeface = Typeface.create(Typeface.DEFAULT, if (bold) Typeface.BOLD else Typeface.NORMAL); p.textAlign = if (right) Paint.Align.RIGHT else Paint.Align.LEFT; c.drawText(t, x, y, p) }
-    // Header: wolf mark, app name, athlete.
-    runCatching { val logo = android.graphics.BitmapFactory.decodeResource(ctx.resources, com.hybridsix.app.R.drawable.wolf); c.drawBitmap(Bitmap.createScaledBitmap(logo, 96, 96, true), 80f, 70f, null) }
-    text("THE WOLF", 200f, 118f, 44f, acc); text(s.profileName.ifBlank { s.plan.name }.uppercase(), 200f, 156f, 26f, mute)
-    text(java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")).uppercase(), w - 80f, 118f, 26f, mute, right = true)
-    // Title
-    text(title.uppercase(), 80f, 300f, 84f, ink); text("WEEK $week", 80f, 346f, 28f, mute)
-    // Stat tiles
-    val tiles = listOf("${sum.minutes}" to "MIN", "${sum.sets}" to "SETS", s.dk(sum.volumeKg.toDouble()) to s.units.uppercase() + " LIFTED", "${sum.prs.size}" to "PRS")
-    val tw = (w - 160 - 3 * 16) / 4f
-    tiles.forEachIndexed { i, (v, l) -> val x = 80f + i * (tw + 16); p.color = card; c.drawRoundRect(x, 400f, x + tw, 560f, 20f, 20f, p); text(v, x + 20f, 500f, if (v.length > 4) 48f else 64f, if (i == 2) acc else if (i == 3 && sum.prs.isNotEmpty()) ok else ink); text(l, x + 20f, 538f, 22f, mute) }
-    // Exercise list: name left, best set right
-    var y = 650f
-    sum.bestLines.take(10).forEach { b ->
-        text(b.name.take(26), 80f, y, 34f, ink, bold = false)
-        if (b.pr) { p.color = ok; c.drawRoundRect(80f + p.measureText(b.name.take(26)) + 16f, y - 30f, 80f + p.measureText(b.name.take(26)) + 80f, y + 4f, 10f, 10f, p); text("PR", 80f + p.measureText(b.name.take(26)) + 30f, y - 4f, 24f, 0xFF0A0A0B.toInt()) }
-        text(b.best, w - 80f, y, 34f, ink, right = true); text("${b.sets} sets", w - 80f, y + 28f, 22f, mute, bold = false, right = true)
-        y += 72f
+    // Background: the profile photo (or the wolf), cover-scaled, under a gradient that keeps the numbers readable.
+    val photo = s.avatarFile.takeIf { it.isNotBlank() }?.let { File(ctx.filesDir, it) }?.takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.path) }
+        ?: android.graphics.BitmapFactory.decodeResource(ctx.resources, com.hybridsix.app.R.drawable.wolf)
+    if (photo != null) {
+        val sc = maxOf(w.toFloat() / photo.width, h.toFloat() / photo.height)
+        val dw = photo.width * sc; val dh = photo.height * sc
+        c.drawBitmap(photo, null, android.graphics.RectF((w - dw) / 2, (h - dh) / 2, (w + dw) / 2, (h + dh) / 2), Paint(Paint.FILTER_BITMAP_FLAG))
     }
-    text("thewolf · hybrid training", 80f, h - 70f, 24f, mute, bold = false)
+    p.shader = android.graphics.LinearGradient(0f, 0f, 0f, h.toFloat(), intArrayOf(0x55000000, 0x99000000.toInt(), 0xF20A0A0B.toInt()), floatArrayOf(0f, 0.45f, 1f), android.graphics.Shader.TileMode.CLAMP)
+    c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p); p.shader = null
+    val acc = 0xFFE8851C.toInt(); val ink = 0xFFFFFFFF.toInt(); val mute = 0xFFC9C4BC.toInt(); val ok = 0xFF62C48C.toInt()
+    fun text(t: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean = true, right: Boolean = false) { p.color = color; p.textSize = size; p.typeface = Typeface.create(Typeface.DEFAULT, if (bold) Typeface.BOLD else Typeface.NORMAL); p.textAlign = if (right) Paint.Align.RIGHT else Paint.Align.LEFT; p.setShadowLayer(6f, 0f, 2f, 0x99000000.toInt()); c.drawText(t, x, y, p); p.clearShadowLayer() }
+    // Only the session name and the date above the numbers.
+    text(java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")).uppercase() + " · W$week", 80f, 640f, 26f, mute)
+    text(title.uppercase(), 80f, 730f, if (title.length > 14) 72f else 92f, ink)
+    val tiles = listOf("${sum.minutes}" to "MIN", "${sum.sets}" to "SETS", s.dk(sum.volumeKg.toDouble()) to s.units.uppercase(), "${sum.prs.size}" to "PR${if (sum.prs.size == 1) "" else "S"}")
+    val tw = (w - 160 - 3 * 16) / 4f
+    tiles.forEachIndexed { i, (v, l) -> val x = 80f + i * (tw + 16); p.color = 0x8C101012.toInt(); c.drawRoundRect(x, 780f, x + tw, 930f, 20f, 20f, p); text(v, x + 20f, 876f, if (v.length > 4) 48f else 64f, if (i == 2) acc else if (i == 3 && sum.prs.isNotEmpty()) ok else ink); text(l, x + 20f, 912f, 22f, mute) }
+    var y = 1010f
+    sum.bestLines.take(5).forEach { b ->
+        text(b.name.take(24) + (if (b.pr) "  ★ PR" else ""), 80f, y, 32f, if (b.pr) ok else ink, bold = false)
+        text(b.best, w - 80f, y, 32f, ink, right = true)
+        y += 50f
+    }
+    runCatching { val logo = android.graphics.BitmapFactory.decodeResource(ctx.resources, com.hybridsix.app.R.drawable.wolf); c.drawBitmap(Bitmap.createScaledBitmap(logo, 56, 56, true), 80f, h - 110f, null) }
+    text("THE WOLF", 152f, h - 70f, 28f, acc)
+    if (sum.bestLines.size > 5) text("+${sum.bestLines.size - 5} more lifts", w - 80f, h - 70f, 24f, mute, bold = false, right = true)
     val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
     val f = File(dir, "wolf-workout.png"); f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)

@@ -28,7 +28,7 @@ import java.io.File
 fun saveAvatar(ctx: Context, uri: Uri): String? = runCatching {
     val src = ctx.contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it) } ?: return null
     val s = minOf(src.width, src.height); val sq = Bitmap.createBitmap(src, (src.width - s) / 2, (src.height - s) / 2, s, s)
-    val out = Bitmap.createScaledBitmap(sq, 256, 256, true)
+    val out = Bitmap.createScaledBitmap(sq, 1024, 1024, true)
     val name = "avatar_${System.currentTimeMillis()}.jpg"
     File(ctx.filesDir, name).outputStream().use { out.compress(Bitmap.CompressFormat.JPEG, 88, it) }
     ctx.filesDir.listFiles()?.filter { it.name.startsWith("avatar_") && it.name != name }?.forEach { it.delete() }
