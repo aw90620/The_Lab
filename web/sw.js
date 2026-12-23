@@ -1,4 +1,4 @@
-const V = 'wolf-v34';
+const V = 'wolf-v35';
 const FILES = ['./', 'index.html', 'app.js', 'engine.js', 'garmin.js', 'sync.js', 'manifest.webmanifest', 'plans/athx.json', 'lib/library.json', 'plans/fullbody.json', 'plans/hyrox.json', 'plans/foods.json', 'plans/meals.json', 'plans/exercises.json', 'plans/bodymap.json', 'plans/diagrams.json', 'icons/wolf.png', 'icons/wolf_done.png', 'icons/wolf_white.png', 'icons/wolf_done_white.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== V + '-img').map(k => caches.delete(k)))).then(() => self.clients.claim())); });

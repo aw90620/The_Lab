@@ -6,7 +6,7 @@ import kotlinx.serialization.json.*
 
 @Serializable
 data class BackupFile(
-    val app: String = "The Wolf",
+    val app: String = "The Lab",
     val v: Int = 1,
     val exportedAt: Long = System.currentTimeMillis(),
     val settings: Settings,
@@ -38,7 +38,7 @@ object Backup {
         val root = runCatching { json.parseToJsonElement(text.trim()).jsonObject }.getOrNull()
             ?: return Result.Err("That does not look like a backup. Copy the whole text again and retry.")
         return when {
-            root["app"]?.jsonPrimitive?.contentOrNull in setOf("The Wolf", "Hybrid Six") -> restore(root, dao, store)
+            root["app"]?.jsonPrimitive?.contentOrNull in setOf("The Lab", "The Wolf", "Hybrid Six") -> restore(root, dao, store)
             root["cfg"] != null && root["logs"] != null -> importHtml(root, dao, store)
             root["cfg"] != null && root["sets"] != null -> Sync.importWeb(root, dao, store, store.current())
             else -> Result.Err("That text is not a Wolf or Six Week Hybrid Log backup.")

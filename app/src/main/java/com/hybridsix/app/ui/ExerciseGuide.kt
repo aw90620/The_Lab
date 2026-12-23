@@ -90,7 +90,7 @@ fun ExerciseSheet(s: Settings, e: ExerciseDef, onDismiss: () -> Unit) {
             else {
                 Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { g.muscles.take(4).forEach { Pill(it.uppercase(), P.mute) } }
                 val lx = s.libEx(e.id)
-                if (lx != null && lx.img > 0) { Spacer(Modifier.height(8.dp)); Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { (0 until lx.img).forEach { i -> coil.compose.AsyncImage(model = lx.imageUrl(i), contentDescription = null, modifier = Modifier.weight(1f).aspectRatio(1.33f).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).background(P.inset), contentScale = androidx.compose.ui.layout.ContentScale.Crop) } }; MonoText("${lx.eq.uppercase()} · ${lx.lvl.uppercase()} · ${lx.cat.uppercase()}", size = 10) }
+                if (lx != null && lx.img > 0) { Spacer(Modifier.height(8.dp)); Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { (0 until lx.img).forEach { i -> LibImage(lx, i, Modifier.weight(1f).aspectRatio(1.33f).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).background(P.inset)) } }; MonoText("${lx.eq.uppercase()} · ${lx.lvl.uppercase()} · ${lx.cat.uppercase()}", size = 10) }
                 else if (s.swaps[e.id] == null) { Spacer(Modifier.height(8.dp)); Diagram(g.pattern) }
                 Spacer(Modifier.height(8.dp))
                 if (s.swaps[e.id] == null) {

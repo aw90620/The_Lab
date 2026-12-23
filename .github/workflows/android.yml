@@ -60,16 +60,16 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle :app:assembleRelease --no-daemon
       - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk HybridSix-${VERSION_NAME}.apk
+        run: cp app/build/outputs/apk/release/app-release.apk TheLab-${VERSION_NAME}.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: HybridSix-apk
-          path: HybridSix-*.apk
+          name: TheLab-apk
+          path: TheLab-*.apk
       - name: GitHub Release (every push to main, and v* tags)
         if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION_NAME }}
           name: v${{ env.VERSION_NAME }}
-          files: HybridSix-*.apk
+          files: TheLab-*.apk
           generate_release_notes: true

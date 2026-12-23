@@ -124,7 +124,7 @@ object Garmin {
 
     /** A calendar (.ics) of the week's planned runs at the training time, with the targets in the description. */
     fun ics(events: List<IcsEvent>): String {
-        val sb = StringBuilder("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//The Wolf//EN\r\n")
+        val sb = StringBuilder("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//The Lab//EN\r\n")
         events.forEach { e ->
             sb.append("BEGIN:VEVENT\r\nUID:${e.uid}@thewolf\r\nDTSTART:${e.startLocal}\r\nDURATION:PT${e.minutes}M\r\nSUMMARY:${esc(e.title)}\r\nDESCRIPTION:${esc(e.description)}\r\nEND:VEVENT\r\n")
         }

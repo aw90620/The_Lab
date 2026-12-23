@@ -1,4 +1,4 @@
-# The Wolf
+# The Lab
 
 Android app for six-week hybrid programmes (Hybrid ATHX, Full Body Hybrid) with Macros v2 nutrition. Spec: `docs/BUILD_PLAN.md`.
 
@@ -17,7 +17,7 @@ Open the Releases page in the phone's browser, download the `.apk`, tap it, and 
 
 ### If direct installs are blocked
 Android is phasing in developer verification. If the phone refuses the APK:
-- **ADB over USB:** enable Developer options → USB debugging, then on a computer with platform-tools: `adb install -r HybridSix-x.y.z.apk`.
+- **ADB over USB:** enable Developer options → USB debugging, then on a computer with platform-tools: `adb install -r TheLab-x.y.z.apk`.
 - **Advanced flow:** Settings → Security → the one-time "install from unverified developers" flow (name varies by phone), then install as normal.
 - **Limited-distribution account:** register a free hobbyist developer account and add the phone's device ID.
 

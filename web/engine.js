@@ -1,4 +1,4 @@
-// The Wolf — calculation engine (JavaScript port of engine/ in the Android app). Pure functions, no DOM.
+// The Lab — calculation engine (JavaScript port of engine/ in the Android app). Pure functions, no DOM.
 'use strict';
 const Engine = (() => {
   const roundHalfUp = x => Math.floor(x + 0.5);

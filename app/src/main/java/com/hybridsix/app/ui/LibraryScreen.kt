@@ -71,7 +71,7 @@ fun LibraryScreen(s: Settings) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.width(96.dp).height(64.dp).clip(RoundedCornerShape(8.dp)).background(P.inset)) {
                             val x = e.lib
-                            if (x != null && x.img > 0) coil.compose.AsyncImage(model = x.imageUrl(0), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            if (x != null && x.img > 0) LibImage(x, 0, Modifier.fillMaxSize())
                             else if (e.g.pattern.isNotBlank()) Diagram(e.g.pattern, Modifier.fillMaxSize())
                         }
                         Column(Modifier.weight(1f)) {
@@ -114,4 +114,12 @@ fun SupplementsCard() {
             }
         }
     }
+}
+
+
+/** Library photo: tries the current web address, then the old one (the repo was renamed), so it works before and after. */
+@Composable
+fun LibImage(x: LibEx, i: Int, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Crop) {
+    var fallback by remember(x.id, i) { mutableStateOf(false) }
+    coil.compose.AsyncImage(model = if (fallback) x.imageUrlOld(i) else x.imageUrl(i), contentDescription = null, modifier = modifier, contentScale = contentScale, onError = { if (!fallback) fallback = true })
 }

@@ -114,8 +114,12 @@ data class FoodDef(val id: String, val name: String, val serving: String, val pr
 @Serializable data class ExerciseGuide(val name: String, val muscles: List<String>, val pattern: String, val setup: String, val cues: List<String>, val mistake: String, val alts: List<String> = emptyList(), val q: String = "")
 @Serializable data class LibEx(val id: String, val name: String, val pm: List<String> = emptyList(), val sm: List<String> = emptyList(), val eq: String = "other", val lvl: String = "", val cat: String = "", val mech: String = "", val force: String = "", val steps: List<String> = emptyList(), val img: Int = 0) {
     val muscles get() = (pm + sm).map { LIB_MUSCLE[it] ?: it }
-    fun imageUrl(i: Int) = "https://aw90620.github.io/hybrid-six-android/lib/img/${id}_$i.jpg"
-    companion object { val LIB_MUSCLE = mapOf("abdominals" to "core", "abductors" to "glutes", "middle back" to "upper back", "quadriceps" to "quads") }
+    fun imageUrl(i: Int) = "$WEB_BASE/lib/img/${id}_$i.jpg"
+    fun imageUrlOld(i: Int) = "$WEB_BASE_OLD/lib/img/${id}_$i.jpg"
+    companion object {
+        const val WEB_BASE = "https://aw90620.github.io/the-lab"
+        const val WEB_BASE_OLD = "https://aw90620.github.io/hybrid-six-android"
+        val LIB_MUSCLE = mapOf("abdominals" to "core", "abductors" to "glutes", "middle back" to "upper back", "quadriceps" to "quads") }
 }
 @Serializable data class BodyMap(val body: List<List<Double>> = emptyList(), val front: Map<String, List<List<Double>>> = emptyMap(), val back: Map<String, List<List<Double>>> = emptyMap(), val alias: Map<String, String> = emptyMap()) { fun key(m: String) = alias[m] ?: m }
 @Serializable data class DiagramFrame(val lines: List<List<Double>> = emptyList(), val circles: List<List<Double>> = emptyList(), val rects: List<List<Double>> = emptyList())

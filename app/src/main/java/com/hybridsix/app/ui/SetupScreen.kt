@@ -256,8 +256,8 @@ private fun DataSection(s: Settings) {
     Note("Your logs save to this phone. Export gives you an Excel file with one sheet per day plus nutrition, targets, check-ins and estimated 1RM.", size = 13)
     Spacer(Modifier.height(10.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Btn("Export spreadsheet", primary = true, small = true) { saveXlsx.launch("The Wolf log.xlsx") }
-        Btn("Save backup file", small = true) { saveJson.launch("The Wolf backup.json") }
+        Btn("Export spreadsheet", primary = true, small = true) { saveXlsx.launch("The Lab log.xlsx") }
+        Btn("Save backup file", small = true) { saveJson.launch("The Lab backup.json") }
     }
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -274,5 +274,5 @@ private fun DataSection(s: Settings) {
     Btn("Import Hevy / Strong CSV", small = true) { openJson.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*")) }
     if (msg.isNotBlank()) { Spacer(Modifier.height(8.dp)); Note(msg, color = P.ink) }
     Spacer(Modifier.height(10.dp))
-    MonoText("The Wolf v${BuildConfig.VERSION_NAME} · ${s.plan.name} · cycle ${s.cycle}", size = 12)
+    MonoText("The Lab v${BuildConfig.VERSION_NAME} · ${s.plan.name} · cycle ${s.cycle}", size = 12)
 }

@@ -57,7 +57,7 @@ class WolfWidget : GlanceAppWidget() {
     private fun Content(st: State?) {
         val bg = ColorProvider(Color(0xFF131315)); val ink = ColorProvider(Color(0xFFECE8E1)); val mute = ColorProvider(Color(0xFF8C8780)); val acc = ColorProvider(Color(0xFFE8851C)); val ok = ColorProvider(Color(0xFF62C48C))
         Column(GlanceModifier.fillMaxSize().background(bg).cornerRadius(16.dp).padding(14.dp).clickable(actionStartActivity<MainActivity>())) {
-            if (st == null) { Text("The Wolf", style = TextStyle(color = acc, fontWeight = FontWeight.Bold, fontSize = 14.sp)); Text("Open the app to set up.", style = TextStyle(color = mute, fontSize = 12.sp)); return@Column }
+            if (st == null) { Text("The Lab", style = TextStyle(color = acc, fontWeight = FontWeight.Bold, fontSize = 14.sp)); Text("Open the app to set up.", style = TextStyle(color = mute, fontSize = 12.sp)); return@Column }
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("TODAY · ${st.title.uppercase()}", style = TextStyle(color = acc, fontWeight = FontWeight.Bold, fontSize = 12.sp))
                 Spacer(GlanceModifier.defaultWeight())

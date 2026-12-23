@@ -1,5 +1,5 @@
 /**
- * The Wolf sync relay: one encrypted blob per sync key. The server never sees a passphrase or plaintext.
+ * The Lab sync relay: one encrypted blob per sync key. The server never sees a passphrase or plaintext.
  *   GET  /v1/<id>  → { updatedAt, data }   (404 when nothing is stored)
  *   PUT  /v1/<id>  ← body = ciphertext     → { ok, updatedAt }
  * Deploy on Cloudflare Workers (free plan is plenty): see README.md in this folder.

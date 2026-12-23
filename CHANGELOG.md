@@ -1,3 +1,10 @@
+# The Lab — changelog
+
+## v1.46 — The Lab
+- The app is now called The Lab (home-screen name, title bar, widget, backups, exports). Your data, logs and settings carry over untouched; backups made as The Wolf still restore.
+- Repo moves to github.com/aw90620/the-lab (rename it in GitHub Settings); library photos load from either address.
+- APK is now TheLab-<version>.apk.
+
 ## v1.45 — Says what it means
 - Every card with data now ends with one plain sentence about what the numbers mean for you: body map, showing up (was "Consistency": each square is a day you trained, with planned-vs-done), PR timeline, relative strength, volume, run pace, estimated 1RM, bodyweight rate vs the 0.5–1% band, training load, the history month, and today's fuel pace.
 - Lines are computed from your data and change tone (green = fine, amber = act).
