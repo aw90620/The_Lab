@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.role
@@ -59,9 +60,9 @@ fun H2(text: String, size: Int = 24, modifier: Modifier = Modifier, key: String?
 @Composable
 fun SoWhat(text: String, tone: Color? = null) {
     if (text.isBlank()) return
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(0.dp, 8.dp, 8.dp, 0.dp)).background(P.inset)) {
-        Box(Modifier.width(3.dp).fillMaxHeight().background(tone ?: P.acc))
-        Text(text, fontFamily = Body, fontSize = 13.sp, lineHeight = 18.sp, color = P.ink, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
+    val bar = tone ?: P.acc; val barPx = with(androidx.compose.ui.platform.LocalDensity.current) { 3.dp.toPx() }
+    Box(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(0.dp, 8.dp, 8.dp, 0.dp)).background(P.inset).drawBehind { drawRect(bar, size = androidx.compose.ui.geometry.Size(barPx, size.height)) }) {
+        Text(text, fontFamily = Body, fontSize = 13.sp, lineHeight = 18.sp, color = P.ink, modifier = Modifier.padding(start = 13.dp, end = 10.dp, top = 8.dp, bottom = 8.dp))
     }
 }
 
@@ -119,10 +120,9 @@ fun Card(accent: Color? = null, modifier: Modifier = Modifier, content: @Composa
             .background(P.card)
             .border(1.dp, P.line, RoundedCornerShape(10.dp))
     ) {
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-            if (accent != null) Box(Modifier.width(5.dp).fillMaxHeight().background(accent))
-            Column(Modifier.weight(1f).padding(14.dp), content = content)
-        }
+        // The accent bar is drawn, not laid out: measuring the content by intrinsic size squeezed complex children (the calendar grid) to nothing.
+        val barPx = with(androidx.compose.ui.platform.LocalDensity.current) { 5.dp.toPx() }
+        Column(Modifier.fillMaxWidth().then(if (accent != null) Modifier.drawBehind { drawRect(accent, size = androidx.compose.ui.geometry.Size(barPx, size.height)) } else Modifier).padding(start = if (accent != null) 5.dp else 0.dp).padding(14.dp), content = content)
     }
 }
 

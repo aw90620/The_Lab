@@ -19,6 +19,8 @@ private val NOTES: List<Pair<String, List<String>>> = listOf(
     ),
 )
 
+fun whatsNewPending(s: Settings): Boolean { val v = BuildConfig.VERSION_NAME; return s.whatsNewSeen != v && NOTES.any { it.first == v.split(".").take(2).joinToString(".") } }
+
 @Composable
 fun WhatsNewCard(s: Settings) {
     val v = BuildConfig.VERSION_NAME; val major = v.split(".").take(2).joinToString(".")

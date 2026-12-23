@@ -55,7 +55,8 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     val sets = setsLoaded ?: emptyList()
     val prevSets by dao.sets(plan.id, s.cycle, week - 1, day.name).collectAsStateWithLifecycle(emptyList())
     val allSets by dao.allSets(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
-    val sessions by dao.sessions(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
+    val sessionsLoaded by dao.sessions(plan.id, s.cycle).collectAsStateWithLifecycle(null)
+    val sessions = sessionsLoaded ?: emptyList()
     val session = sessions.firstOrNull { it.week == week && it.day == day.name } ?: SessionLog(SessionLog.id(plan.id, s.cycle, week, day.name), s.cycle, week, day.name, plan = plan.id)
     val setMap = sets.associateBy { it.id }
     fun doneCount(i: Int) = sets.count { it.exerciseId == s.exercises(def)[i].id && it.done }
@@ -92,7 +93,8 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
         }
     }
     // Finishing lifting marks the session done; one tap less.
-    LaunchedEffect(finished) { if (finished && !session.done) app.io { dao.upsert(session.copy(done = true)) } }
+    // Never write the session before it has loaded: an upsert of the blank default would erase the run log and the watch record.
+    LaunchedEffect(finished, sessionsLoaded != null) { if (finished && sessionsLoaded != null && !session.done) app.io { dao.upsert(session.copy(done = true)) } }
 
     Column(Modifier.fillMaxSize().background(P.bg).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -107,7 +109,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
         }
 
         if (s.exercises(def).isEmpty() || finished) {
-            SummaryView(s, def, week, sets, prs, session, clock, onEdit = { finished = false }, onReopen = { finished = false; app.io { dao.upsert(session.copy(done = false)) } }) { onExit() }
+            SummaryView(s, def, week, sets, prs, session, clock, loaded = sessionsLoaded != null, onEdit = { finished = false }, onReopen = { finished = false; app.io { dao.upsert(session.copy(done = false)) } }) { onExit() }
             return@Column
         }
         // A session already marked done stays fully editable; one tap back to its summary.
@@ -275,8 +277,12 @@ fun summarise(s: Settings, sets: List<SetLog>, prs: List<String>, def: DayDef, c
     val runLine = if (ri != null && session != null && session.runSwap != "Rest") BestLine(
         if (swapped) "${session.runSwap} · replacing the run" else ri.title,
         listOfNotNull((watch?.minutes ?: runMin)?.let { "$it min" }, if (runKm > 0.3) "%.1f km".format(runKm) else null, (watch?.hr ?: runHr)?.let { "$it bpm" }).joinToString(" · ").ifBlank { if (session.runLogged()) "✓" else "–" }, 0, false) else null
-    val title = if (swapped) session!!.runSwap else def.title
-    val mins = watch?.minutes ?: (runMin?.let { it + (clock?.let { c -> Running.parseTime(c) }?.div(60) ?: 0) }) ?: clock?.let { Running.parseTime(it) }?.div(60) ?: if (ts.size >= 2) ((ts.max() - ts.min()) / 60000).toInt() else 0
+    val title = if (swapped && vol > 0) "${def.title} + ${session!!.runSwap}" else if (swapped) session!!.runSwap else def.title
+    val liftMin = clock?.let { Running.parseTime(it) }?.div(60) ?: if (ts.size >= 2) ((ts.max() - ts.min()) / 60000).toInt() else 0
+    val watchIsLift = watch != null && Regex("strength|training|hiit|cardio|gym", RegexOption.IGNORE_CASE).containsMatchIn(watch.sport)
+    val cardioMin = watch?.takeIf { !watchIsLift }?.minutes ?: runMin
+    // Watch covered the whole session → its minutes; watch covered only the cardio → cardio + the lifting clock.
+    val mins = if (watch != null && (watchIsLift || vol <= 0.0)) watch.minutes else (cardioMin ?: 0) + liftMin
     val exs = s.exercises(def)
     val best = exs.mapNotNull { e ->
         val ss = work.filter { it.exerciseId == e.id }; if (ss.isEmpty()) return@mapNotNull null
@@ -303,12 +309,12 @@ fun tilesOf(s: Settings, sum: Summary): List<Triple<String, String, Int>> {
 }
 
 @Composable
-private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>, prs: List<String>, session: SessionLog, clock: String?, onEdit: () -> Unit = {}, onReopen: () -> Unit = {}, onExit: () -> Unit) {
+private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>, prs: List<String>, session: SessionLog, clock: String?, loaded: Boolean = true, onEdit: () -> Unit = {}, onReopen: () -> Unit = {}, onExit: () -> Unit) {
     val app = App.instance; val dao = app.db.dao(); val ctx = LocalContext.current
     val plan = s.plan
     val sum = summarise(s, sets, prs, def, clock, com.hybridsix.engine.Watch.parse(session.watch), session, week)
     // Finishing marks the session done; no extra tap.
-    LaunchedEffect(Unit) { if (!session.done) dao.upsert(session.copy(done = true)) }
+    LaunchedEffect(loaded, session.done) { if (loaded && !session.done) dao.upsert(session.copy(done = true)) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Box(Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(16.dp))) {
             Image(painterResource(if (s.theme == "light") com.hybridsix.app.R.drawable.wolf_done_white else com.hybridsix.app.R.drawable.wolf_done), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(), alignment = Alignment.TopCenter)
@@ -335,7 +341,7 @@ private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>,
             (listOfNotNull(sum.run) + sum.bestLines).forEachIndexed { i, b ->
                 if (i > 0) Divider()
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Row(verticalAlignment = Alignment.CenterVertically) { Note(b.name, color = P.ink, size = 15); if (b.pr) { Spacer(Modifier.width(8.dp)); Pill("PR", P.ok) } }
+                    Row(Modifier.weight(1f).padding(end = 10.dp), verticalAlignment = Alignment.CenterVertically) { Note(b.name, color = P.ink, size = 15); if (b.pr) { Spacer(Modifier.width(8.dp)); Pill("PR", P.ok) } }
                     Column(horizontalAlignment = Alignment.End) { MonoText(b.best, color = P.ink, size = 13); if (b.sets > 1 || (b.sets == 1 && b.best != "✓")) MonoText("${b.sets} set${if (b.sets == 1) "" else "s"}", size = 10) }
                 }
             }

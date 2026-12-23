@@ -38,7 +38,8 @@ fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }, init
 
     val sets by dao.sets(plan.id, s.cycle, week, day.name).collectAsStateWithLifecycle(emptyList())
     val prevSets by dao.sets(plan.id, s.cycle, week - 1, day.name).collectAsStateWithLifecycle(emptyList())
-    val sessions by dao.sessions(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
+    val sessionsLoaded by dao.sessions(plan.id, s.cycle).collectAsStateWithLifecycle(null)
+    val sessions = sessionsLoaded ?: emptyList()
     val ticks by dao.recovery(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
     val session = sessions.firstOrNull { it.week == week && it.day == day.name } ?: SessionLog(SessionLog.id(plan.id, s.cycle, week, day.name), s.cycle, week, day.name, plan = plan.id)
     val setMap = sets.associateBy { it.id }
@@ -49,7 +50,8 @@ fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }, init
     plateKg?.let { PlateSheet(it) { plateKg = null } }
     var expanded by remember { mutableStateOf(setOf<String>()) }
 
-    fun saveSession(f: (SessionLog) -> SessionLog) = app.io { dao.upsert(f(session)) }
+    // Writes go through the loaded row only: upserting the blank default before the DB answers would erase the day's run log and watch record.
+    fun saveSession(f: (SessionLog) -> SessionLog) { if (sessionsLoaded != null) app.io { dao.upsert(f(session)) } }
 
     Column(Modifier.fillMaxSize()) {
         // Sticky top: brand, week chips, day chips

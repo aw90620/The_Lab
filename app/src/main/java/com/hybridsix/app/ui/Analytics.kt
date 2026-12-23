@@ -83,10 +83,10 @@ fun AnalyticsSection(s: Settings, sets: List<SetLog>, sessions: List<SessionLog>
     sessions.filter { it.done || it.runA.isNotBlank() || it.runDistance.isNotBlank() || it.condTime.isNotBlank() }.forEach { ses -> val d = s.start.plusDays(((ses.week - 1) * 7 + Weekday.valueOf(ses.day).ordinal).toLong()); days[d] = maxOf(days[d] ?: 0, 1) }
     val tdy = LocalDate.now(); val end = tdy.plusDays((6 - tdy.dayOfWeek.ordinal).toLong()); val start = end.minusDays(16L * 7 - 1)
     val active = days.keys.count { !it.isBefore(start) }
-    val plannedDone = run { var pl = 0; var dn = 0; val tw = thisWeek; for (w in maxOf(1, tw - 3)..tw) plan.days.filter { it.tier != com.hybridsix.engine.Tier.REST }.forEach { d -> val dd = s.start.plusDays(((w - 1) * 7 + d.day.ordinal).toLong()); if (dd.isAfter(tdy)) return@forEach; pl++; if (sessions.any { it.week == w && it.day == d.day.name && it.done } || done.any { it.week == w && it.day == d.day.name }) dn++ }; dn to pl }
+    val plannedDone = run { var pl = 0; var dn = 0; val tw = thisWeek; for (w in maxOf(1, tw - 3)..tw) plan.days.filter { it.tier != com.hybridsix.engine.Tier.REST }.forEach { d -> val dd = s.start.plusDays(((w - 1) * 7 + d.day.ordinal).toLong()); val isDone = sessions.any { it.week == w && it.day == d.day.name && it.done } || done.any { it.week == w && it.day == d.day.name }; if (dd.isAfter(tdy) || (dd == tdy && !isDone)) return@forEach; pl++; if (isDone) dn++ }; dn to pl }
     var streak = 0; run { var d = tdy; if ((days[d] ?: 0) == 0) d = d.minusDays(1); while ((days[d] ?: 0) > 0 && streak < 400) { streak++; d = d.minusDays(1) } }
     Card {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { H3("Showing up · 16 weeks"); MonoText("${plannedDone.first} / ${plannedDone.second} PLANNED" + (if (streak > 0) " · $streak-DAY STREAK" else ""), size = 10) }
+        H3("Showing up · 16 weeks"); MonoText("${plannedDone.first} / ${plannedDone.second} PLANNED IN THE LAST ${minOf(4, thisWeek)} WEEK${if (minOf(4, thisWeek) == 1) "" else "S"}" + (if (streak > 0) " · $streak-DAY STREAK" else ""), size = 10)
         val inset = P.inset; val ok = P.ok; val warn = P.warn; val mute = P.mute; val ink = P.ink; val card = P.card
         val tm = androidx.compose.ui.text.rememberTextMeasurer()
         val lbl = androidx.compose.ui.text.TextStyle(fontFamily = Mono, fontSize = 8.sp, color = mute); val lblB = lbl.copy(color = ink, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)

@@ -83,7 +83,7 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
             }
         }
 
-        if (s.tourSeen) { if (s.whatsNewSeen == com.hybridsix.app.BuildConfig.VERSION_NAME) HealthPrompt(s) else WhatsNewCard(s) }
+        if (s.tourSeen) { if (whatsNewPending(s)) WhatsNewCard(s) else HealthPrompt(s) }
         // Readiness, when the watch feeds Health Connect; otherwise a quiet one-line ease-off.
         if (!s.hasReadiness() && today.day != Weekday.SUN) {
             MorningCheck(s)
