@@ -1,3 +1,6 @@
+## v1.32
+- New wolf pair: the richer black wolf is the dark master (icon, avatar, share, ignited variant regenerated); the white wolf with black eyes is light mode
+
 ## v1.31
 - White wolf for light mode redrawn: fur-forward, the body lifted off a grey ground, black eyes and nose
 
