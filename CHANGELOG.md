@@ -1,3 +1,7 @@
+## v1.27
+- The new wolf: launcher icon, default avatar, welcome, widget and web icons all cut from the same 1080 master
+- Session complete: an "ignited" wolf (eyes lit, warm vignette — same photo, no loss of detail) heads the finish screen and is the share-card background when you have no profile photo; footer removed from the card
+
 ## v1.26
 - Share card: your profile photo is the background; only the date, the session name, the four numbers and the top five lifts; avatars now stored at 1024 px so they look sharp there (re-pick yours once)
 

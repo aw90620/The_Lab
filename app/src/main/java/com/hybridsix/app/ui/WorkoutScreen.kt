@@ -10,6 +10,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.rememberScrollState
@@ -272,9 +277,11 @@ private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>,
     // Finishing marks the session done; no extra tap.
     LaunchedEffect(Unit) { if (!session.done) dao.upsert(session.copy(done = true)) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Spacer(Modifier.height(8.dp))
-        MonoText("${def.title.uppercase()} · W$week · ${java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM"))}", size = 11)
-        H1("Workout complete", size = 36)
+        Box(Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(16.dp))) {
+            Image(painterResource(com.hybridsix.app.R.drawable.wolf_done), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(), alignment = Alignment.TopCenter)
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC0A0A0B)))))
+            Column(Modifier.align(Alignment.BottomStart).padding(14.dp)) { MonoText("${def.title.uppercase()} · W$week · ${java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM"))}", color = P.ink, size = 11); H1("Workout complete", size = 34) }
+        }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Stat("${sum.minutes}", "min", Modifier.weight(1f)); Stat("${sum.sets}", "sets", Modifier.weight(1f)); Stat("${s.dk(sum.volumeKg.toDouble())}", "${s.units} lifted", Modifier.weight(1f), P.acc); Stat("${sum.prs.size}", "PR${if (sum.prs.size == 1) "" else "s"}", Modifier.weight(1f), if (sum.prs.isNotEmpty()) P.ok else P.mute)
@@ -306,7 +313,7 @@ fun shareSummary(ctx: Context, s: Settings, title: String, week: Int, sum: Summa
     val p = Paint(Paint.ANTI_ALIAS_FLAG)
     // Background: the profile photo (or the wolf), cover-scaled, under a gradient that keeps the numbers readable.
     val photo = s.avatarFile.takeIf { it.isNotBlank() }?.let { File(ctx.filesDir, it) }?.takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.path) }
-        ?: android.graphics.BitmapFactory.decodeResource(ctx.resources, com.hybridsix.app.R.drawable.wolf)
+        ?: android.graphics.BitmapFactory.decodeResource(ctx.resources, com.hybridsix.app.R.drawable.wolf_done)
     if (photo != null) {
         val sc = maxOf(w.toFloat() / photo.width, h.toFloat() / photo.height)
         val dw = photo.width * sc; val dh = photo.height * sc
@@ -328,9 +335,7 @@ fun shareSummary(ctx: Context, s: Settings, title: String, week: Int, sum: Summa
         text(b.best, w - 80f, y, 32f, ink, right = true)
         y += 50f
     }
-    runCatching { val logo = android.graphics.BitmapFactory.decodeResource(ctx.resources, com.hybridsix.app.R.drawable.wolf); c.drawBitmap(Bitmap.createScaledBitmap(logo, 56, 56, true), 80f, h - 110f, null) }
-    text("THE WOLF", 152f, h - 70f, 28f, acc)
-    if (sum.bestLines.size > 5) text("+${sum.bestLines.size - 5} more lifts", w - 80f, h - 70f, 24f, mute, bold = false, right = true)
+    if (sum.bestLines.size > 5) text("+${sum.bestLines.size - 5} more lifts", 80f, h - 70f, 24f, mute, bold = false)
     val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
     val f = File(dir, "wolf-workout.png"); f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
