@@ -1,5 +1,10 @@
 # The Lab — changelog
 
+## v1.51 — Replacements are time, not reps
+- Replace the run with Stairmaster / bike / row / SkiErg and the step becomes a time card: the run's minutes at a steady heart rate (Zone 2 shown), logged as minutes + avg HR — no pace targets, no "reps / times" box. Rest = run skipped.
+- The watch fills it: importing the Garmin activity (or Health Connect on Android) on a replaced day logs the minutes, HR and distance automatically; a "From the watch" button does the same from the session card.
+- Replaced days are left out of the run-pace analytics and interval verdicts, so a Stairmaster never scores as a slow run.
+
 ## v1.50 — The watch owns the card
 - The share card and the workout-complete screen now take their numbers from the watch when it recorded the day: minutes, average HR, calories, then kg lifted (or km for a run day), with sport, time, max HR and distance along the bottom. Without a watch record it shows what the app counted, and says how to fill it in.
 - Garmin import keeps every activity, not just runs: a strength, HYROX or cardio activity attaches to its day (longest of the day wins). FIT, TCX and the Activities CSV now carry calories and max HR.

@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hybridsix.app.App
 import com.hybridsix.app.data.*
 import com.hybridsix.engine.*
+import kotlin.math.roundToInt
 import java.io.File
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
@@ -195,6 +196,12 @@ suspend fun applyRuns(s: Settings, dao: LogDao, runs: List<Activity>, source: St
         val withWatch = if (prev == null || a.seconds >= prev.sec) (cur0 ?: SessionLog(id, s.cycle, t.week, t.day.name, plan = plan.id)).copy(watch = a.watch().encode()) else cur0
         if (withWatch !== cur0) { pending[id] = withWatch!! }
         val cur = pending[id] ?: cur0
+        val sw = cur?.runSwap ?: ""
+        if (sw.isNotBlank() && sw != "Rest") {
+            val base = cur ?: SessionLog(id, s.cycle, t.week, t.day.name, plan = plan.id)
+            if (base.runA.isBlank() || base.runNotes in setOf("", "garmin", "health")) pending[id] = base.copy(runA = "${(a.seconds / 60.0).roundToInt()}", runHr = a.avgHr?.toString() ?: "", runDistance = if (a.distanceKm > 0.3) "%.2f".format(a.distanceKm) else "", runNotes = source)
+            lines += "${t.day.name.lowercase().replaceFirstChar { it.uppercase() }} W${t.week}: $sw · ${(a.seconds / 60.0).roundToInt()} min" + (a.avgHr?.let { " · $it bpm" } ?: "") + (a.calories?.let { " · $it kcal" } ?: ""); return@forEach
+        }
         if (!a.isRun || a.distanceKm <= 0.3) { lines += "${t.day.name.lowercase().replaceFirstChar { it.uppercase() }} W${t.week}: ${a.sport} · ${Running.formatTime(a.seconds)}" + (a.avgHr?.let { " · $it bpm" } ?: "") + (a.calories?.let { " · $it kcal" } ?: ""); return@forEach }
         if (cur != null && cur.runLogged() && cur.runNotes !in setOf("", "done", "garmin", "health")) { lines += "${t.day.name.lowercase().replaceFirstChar { it.uppercase() }} W${t.week}: already logged by hand, kept"; return@forEach }
         // Rep-by-rep verdicts when the session is intervals and the watch recorded laps.

@@ -76,6 +76,11 @@ const Engine = (() => {
   const pad = n => String(n).padStart(2, '0');
   const formatTime = sec => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`; };
   const weekPace = (cur, goal, w) => { const b = cur / 5, g = goal / 5; return roundHalfUp(b - (b - g) * (w - 1) / 5); };
+  /** How long a cardio replacement should take to stand in for a run session (30–60 min, nearest 5). */
+  const swapMinutes = session => { const m = /(\d+)\s*[×x]\s*(\d+(?:\.\d+)?)\s*(km|m|min|s)\b/.exec(session); let total;
+    if (m) { const reps = +m[1], n = +m[2]; const work = m[3] === 'km' ? n * 5.5 * 60 : m[3] === 'm' ? n / 1000 * 5.5 * 60 : m[3] === 'min' ? n * 60 : n; const r = /(\d+)\s*(min|s)\s*(rest|jog|walk|easy)/.exec(session); const rest = r ? +r[1] * (r[2] === 'min' ? 60 : 1) : 90; total = 15 * 60 + reps * (work + rest); }
+    else { const r = /(\d+)\s*(?:–\s*(\d+)\s*)?min/.exec(session); total = r ? +r[1] * 60 : 35 * 60; }
+    return Math.min(60, Math.max(30, Math.round(total / 60 / 5) * 5)); };
   const zone2 = hr => [roundHalfUp(hr * 0.685), roundHalfUp(hr * 0.79)];
   const hardReps = hr => [roundHalfUp(hr * 0.90), roundHalfUp(hr * 0.95)];
   const estimateMaxHr = age => roundHalfUp(208 - 0.7 * age);
@@ -109,7 +114,7 @@ const Engine = (() => {
   const plates = (total, bar = 20) => { let side = (total - bar) / 2; const out = []; if (side <= 0) return out; for (const p of [25, 20, 15, 10, 5, 2.5, 1.25]) while (side >= p - 1e-9) { out.push(p); side -= p; } return out; };
   const supersetKey = name => { const m = /^([A-D])[1-3] /.exec(name); return m ? m[1] : null; };
   const groups = names => { const out = []; names.forEach((n, i) => { const k = supersetKey(n), last = out[out.length - 1]; if (k && last && supersetKey(names[last[last.length - 1]]) === k) last.push(i); else out.push([i]); }); return out; };
-  return { importParse, importMapLift, importSlug, HYROX_STATIONS, HYROX_OPEN, hyroxTargets, hyroxPredict, hyroxPredictSim, hyroxSimCount, hyroxBrick, hyroxGains, hyroxRunsFromLaps, emptySim, roundHalfUp, TIERS, DAYS, CUT, MAINTAIN, kcal, daily, proteinFloor, week, weeklyAverage, fatShareWarning, caffeineMg, showVitaminD, MEALS, mealPlan, preCarbsGkg, roundToStep, epley, estimated1RM, suggestedStart, missedLastWeek, target, resolve, parseTime, formatTime, weekPace, zone2, hardReps, estimateMaxHr, progressionGroup, ZONE2, VO2MAX, INTERVALS, bands, paceRange, suggest, weeksToTarget, label, warmup, plates, supersetKey, groups };
+  return { swapMinutes, importParse, importMapLift, importSlug, HYROX_STATIONS, HYROX_OPEN, hyroxTargets, hyroxPredict, hyroxPredictSim, hyroxSimCount, hyroxBrick, hyroxGains, hyroxRunsFromLaps, emptySim, roundHalfUp, TIERS, DAYS, CUT, MAINTAIN, kcal, daily, proteinFloor, week, weeklyAverage, fatShareWarning, caffeineMg, showVitaminD, MEALS, mealPlan, preCarbsGkg, roundToStep, epley, estimated1RM, suggestedStart, missedLastWeek, target, resolve, parseTime, formatTime, weekPace, zone2, hardReps, estimateMaxHr, progressionGroup, ZONE2, VO2MAX, INTERVALS, bands, paceRange, suggest, weeksToTarget, label, warmup, plates, supersetKey, groups };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
 

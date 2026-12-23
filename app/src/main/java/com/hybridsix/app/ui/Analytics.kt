@@ -185,7 +185,7 @@ fun AnalyticsSection(s: Settings, sets: List<SetLog>, sessions: List<SessionLog>
 
     // 6. Run pace by week, from logged runs with a distance.
     data class R(val w: Int, val pace: Double, val hard: Boolean)
-    val runs = sessions.mapNotNull { ses -> val dist = ses.runDistance.d(); val secs = if (ses.runA.contains(":")) Running.parseTime(ses.runA)?.toDouble() else ses.runA.d()?.let { it * 60 }; if (dist != null && dist > 0 && secs != null && secs > 0) R(ses.week, secs / dist, Regex("interval|tempo|threshold|hard|rep", RegexOption.IGNORE_CASE).containsMatchIn(plan.day(Weekday.valueOf(ses.day)).run ?: "")) else null }
+    val runs = sessions.filter { it.runSwap.isBlank() }.mapNotNull { ses -> val dist = ses.runDistance.d(); val secs = if (ses.runA.contains(":")) Running.parseTime(ses.runA)?.toDouble() else ses.runA.d()?.let { it * 60 }; if (dist != null && dist > 0 && secs != null && secs > 0) R(ses.week, secs / dist, Regex("interval|tempo|threshold|hard|rep", RegexOption.IGNORE_CASE).containsMatchIn(plan.day(Weekday.valueOf(ses.day)).run ?: "")) else null }
     if (runs.size >= 2) Card {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { H3("Run pace · by week"); MonoText("MIN / KM · HIGHER = FASTER", size = 10) }
         val wks = runs.map { it.w }.distinct().sorted().takeLast(8)

@@ -25,6 +25,18 @@ object Running {
     }
 
     /** Zone 2 = 68.5–79% of max HR. */
+    /** How long a cardio replacement (Stairmaster, bike…) should take to stand in for a run session: the session's own time, or reps × work + rests plus warm-up/cool-down. 30–60 min, to the nearest 5. */
+    fun swapMinutes(session: String): Int {
+        val m = Regex("(\\d+)\\s*[×x]\\s*(\\d+(?:\\.\\d+)?)\\s*(km|m|min|s)\\b").find(session)
+        val total = if (m != null) {
+            val reps = m.groupValues[1].toInt(); val n = m.groupValues[2].toDouble()
+            val work = when (m.groupValues[3]) { "km" -> n * 5.5 * 60; "m" -> n / 1000 * 5.5 * 60; "min" -> n * 60; else -> n }
+            val rest = Regex("(\\d+)\\s*(min|s)\\s*(rest|jog|walk|easy)").find(session)?.let { r -> r.groupValues[1].toDouble() * (if (r.groupValues[2] == "min") 60 else 1) } ?: 90.0
+            15 * 60 + reps * (work + rest)
+        } else Regex("(\\d+)\\s*(?:–\\s*(\\d+)\\s*)?min").find(session)?.let { r -> r.groupValues[1].toDouble() * 60 } ?: (35 * 60.0)
+        return ((total / 60 / 5).roundToInt() * 5).coerceIn(30, 60)
+    }
+
     fun zone2(maxHr: Int): IntRange = roundHalfUp(maxHr * 0.685)..roundHalfUp(maxHr * 0.79)
 
     /** Hard reps = 90–95% of max HR. */
