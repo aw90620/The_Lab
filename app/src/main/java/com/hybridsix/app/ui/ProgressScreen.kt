@@ -79,6 +79,7 @@ fun ProgressScreen(s: Settings) {
             }
         }
 
+        AnalyticsSection(s, allSets, sessions, bw, s.today().week.coerceIn(1, 6))
         H2("Estimated 1RM (kg)", modifier = Modifier.padding(top = 22.dp))
         Card {
             Row(Modifier.horizontalScroll(rememberScrollState())) {

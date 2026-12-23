@@ -117,6 +117,7 @@ data class FoodDef(val id: String, val name: String, val serving: String, val pr
     fun imageUrl(i: Int) = "https://aw90620.github.io/hybrid-six-android/lib/img/${id}_$i.jpg"
     companion object { val LIB_MUSCLE = mapOf("abdominals" to "core", "abductors" to "glutes", "middle back" to "upper back", "quadriceps" to "quads") }
 }
+@Serializable data class BodyMap(val body: List<List<Double>> = emptyList(), val front: Map<String, List<List<Double>>> = emptyMap(), val back: Map<String, List<List<Double>>> = emptyMap(), val alias: Map<String, String> = emptyMap()) { fun key(m: String) = alias[m] ?: m }
 @Serializable data class DiagramFrame(val lines: List<List<Double>> = emptyList(), val circles: List<List<Double>> = emptyList(), val rects: List<List<Double>> = emptyList())
 @Serializable data class SupplementDef(val name: String, val dose: String, val `when`: String, val evidence: String)
 @Serializable data class FoodsFile(val foods: List<FoodDef>, val tips: Tips, val supplements: List<SupplementDef>)
@@ -138,6 +139,7 @@ object Plans {
     val libraryById: Map<String, LibEx> by lazy { library.associateBy { it.id } }
     val guide: Map<String, ExerciseGuide> by lazy { json.decodeFromString(kotlinx.serialization.builtins.MapSerializer(String.serializer(), ExerciseGuide.serializer()), res("/plan/exercises.json")) }
     /** Two-frame stick figures per movement pattern, as lines / circles / rects in a 100×100 box. */
+    val bodyMap: BodyMap by lazy { json.decodeFromString(BodyMap.serializer(), res("/plan/bodymap.json")) }
     val diagrams: Map<String, List<DiagramFrame>> by lazy { json.decodeFromString(kotlinx.serialization.builtins.MapSerializer(String.serializer(), kotlinx.serialization.builtins.ListSerializer(DiagramFrame.serializer())), res("/plan/diagrams.json")) }
 
     /** Resolve an exercise's name, sets, target reps and kg target for a week. */

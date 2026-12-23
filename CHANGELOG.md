@@ -1,3 +1,11 @@
+## v1.39 — Analytics
+- Body map: front and back figure shaded by this week's sets per muscle.
+- Consistency: 16-week day heatmap, active days and current streak.
+- PR timeline: every time a main lift's e1RM beat your best, with the jump.
+- Relative strength: e1RM ÷ bodyweight on squat, bench, deadlift and press against common standards, with the next band.
+- Volume trend: hard sets per group (legs / push / pull / core) stacked over 8 weeks.
+- Run pace by week, easy vs hard, from logged runs.
+
 ## v1.38 — The library
 - 897 more exercises (public-domain free-exercise-db): photos of start and end position, muscles, equipment, level and step-by-step instructions, alongside the plan's own 56 drawn guides.
 - Library section: search, muscle and equipment chips, "in your plans" / "full library" toggle.

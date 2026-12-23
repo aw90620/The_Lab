@@ -7,7 +7,7 @@ const kg = n => (n == null || isNaN(n)) ? '' : (n % 1 === 0 ? String(n) : String
 const num = (v, d) => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? d : n; };
 const DAYF = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const LS = 'wolf-v1';
-let PLANS = {}, FOODS = null, GUIDE = {}, DIAGRAMS = {}, LIB = [];
+let PLANS = {}, FOODS = null, GUIDE = {}, DIAGRAMS = {}, LIB = [], BODYMAP = null;
 /* The big library: 897 public-domain exercises with photos (free-exercise-db). Loaded lazily the first time it's needed. */
 let libLoading = null; function loadLib() { if (LIB.length || libLoading) return libLoading; libLoading = fetch('lib/library.json').then(r => r.json()).then(l => { LIB = l; render(); }).catch(() => { libLoading = null; }); return libLoading; }
 const libOf = id => LIB.find(x => x.id === id);
@@ -446,6 +446,59 @@ function addFood(dateStr) {
   return `<div style="margin-top:10px"><div class="note ink" style="margin:0;font-size:15px">${esc(p.name)}</div><div class="mono">per ${esc(p.serving)}: P ${kg(p.protein)} · C ${kg(p.carbs)} · F ${kg(p.fat)}</div><div class="row c" style="margin-top:8px"><div><label class="lbl">Servings</label><input id="serv" inputmode="decimal" value="${esc(ui.serv ?? '1')}"></div>${['0.5', '1', '2'].map(q => `<button class="chip${(ui.serv ?? '1') === q ? ' on' : ''}" style="flex:0 0 auto" data-act="serv" data-v="${q}">×${q}</button>`).join('')}</div>${n != null ? `<div class="mono ink" style="margin-top:6px">Adds P ${E.roundHalfUp(p.protein * n)} · C ${E.roundHalfUp(p.carbs * n)} · F ${E.roundHalfUp(p.fat * n)} · ${E.roundHalfUp((4 * (p.protein + p.carbs) + 9 * p.fat) * n)} kcal</div>` : ''}<div style="margin-top:8px;display:flex;gap:8px"><button class="btn pri sm" data-act="addentry" data-date="${dateStr}" ${n > 0 ? '' : 'disabled'}>Add</button><button class="btn sm" data-act="pick" data-id="">Back</button></div></div>`;
 }
 
+
+/* ---------- Analytics: body map, consistency, PR timeline, relative strength, volume trend, run trend ---------- */
+const STD = { sq: [1.25, 1.75, 2.25, 2.75], bp: [1.0, 1.25, 1.5, 2.0], dl: [1.5, 2.0, 2.5, 3.0], ohp: [0.6, 0.8, 1.0, 1.3] };
+const STD_LABEL = ['novice', 'intermediate', 'advanced', 'elite'];
+const muscleKey = m => (BODYMAP && BODYMAP.alias && BODYMAP.alias[m]) || m;
+function heatColor(v, mx) { if (!v) return 'var(--inset)'; const f = Math.min(1, v / mx); return f < 0.34 ? 'var(--warn)' : f < 0.67 ? 'var(--acc)' : 'var(--ok)'; }
+function allDoneSets() { const p = plan(); return Object.entries(S.sets).map(([k, s]) => { const [pl, cy, w, d, ex, i] = k.split('|'); return { pl, cy: +cy, w: +w, d, ex, i: +i, ...s }; }).filter(r => r.pl === p.id && r.done && !r.ex.startsWith('wu:')); }
+function absWeek(cy, w) { return (cy - 1) * 6 + w; }
+function bodyMapSvg(counts, mx, side) {
+  if (!BODYMAP) return ''; const regs = BODYMAP[side];
+  let s = `<svg viewBox="0 0 100 220" class="bodymap">${BODYMAP.body.map(([x, y, w, h, r]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="var(--inset)"/>`).join('')}`;
+  Object.entries(regs).forEach(([m, els]) => { const n = counts[m] || 0; els.forEach(([cx, cy, rx, ry]) => { s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${heatColor(n, mx)}" opacity="${n ? 0.4 + 0.6 * Math.min(1, n / mx) : 0.35}"><title>${esc(m)}: ${n} sets</title></ellipse>`; }); });
+  return s + `<text x="50" y="216" text-anchor="middle" font-size="9" fill="var(--mute)" font-family="var(--mono)">${side.toUpperCase()}</text></svg>`;
+}
+function analyticsView() {
+  const p = plan(), bw = effectiveBw(), T = today(); const sets = allDoneSets(); if (!sets.length) return '';
+  const cur = absWeek(S.cfg.cycle, Math.min(6, Math.max(1, T.week)));
+  let h = '<h2 class="h2">Analytics</h2>';
+  // 1. Body map: this week's sets per muscle (primary + secondary of each exercise), vs the usual growth range.
+  { const counts = {}; sets.filter(r => absWeek(r.cy, r.w) === cur).forEach(r => { const g = guideOf(r.ex); if (g) g.muscles.slice(0, 3).map(muscleKey).forEach((m, i) => counts[m] = (counts[m] || 0) + (i === 0 ? 1 : 0.5)); });
+    const rows = Object.entries(counts).map(([m, n]) => [m, Math.round(n)]).sort((a, b) => b[1] - a[1]);
+    h += `<div class="card"><div class="sb"><h3 class="h3">Body map · this week</h3><span class="mono">SETS PER MUSCLE</span></div><div style="display:flex;gap:12px;align-items:flex-start;margin-top:6px"><div style="display:flex;gap:6px;flex:0 0 150px">${bodyMapSvg(counts, 12, 'front')}${bodyMapSvg(counts, 12, 'back')}</div><div style="flex:1;min-width:0">${rows.slice(0, 9).map(([m, n]) => `<div class="sb" style="padding:2px 0"><span class="mono">${esc(m.toUpperCase())}</span><span class="mono ink">${n}</span></div>`).join('') || '<p class="note">Nothing logged this week yet.</p>'}</div></div><p class="note" style="margin:8px 0 0">Amber under 6, orange 6–11, green 12+ hard sets this week. Secondary muscles count half.</p></div>`; }
+  // 2. Consistency heatmap: last 16 weeks, a cell per day.
+  { const days = {}; sets.forEach(r => { const d = r.ts ? iso(new Date(r.ts)) : dateOf(r.w, r.d); days[d] = (days[d] || 0) + 1; });
+    Object.entries(S.sessions).forEach(([k, s]) => { const [pl, cy, w, d] = k.split('|'); if (pl !== p.id || +cy !== S.cfg.cycle) return; if (s.done || s.runA || s.runDistance || s.condTime) { const dd = dateOf(+w, d); days[dd] = Math.max(days[dd] || 0, 1); } });
+    const end = new Date(); end.setDate(end.getDate() + (7 - ((end.getDay() + 6) % 7) - 1)); const start = new Date(end); start.setDate(end.getDate() - 16 * 7 + 1);
+    const cells = []; for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) cells.push(iso(d));
+    const streakDays = (() => { let n = 0; for (let d = new Date(); ; d.setDate(d.getDate() - 1)) { const k = iso(d); if (days[k]) n++; else if (n || k !== iso(new Date())) break; if (n > 400) break; } return n; })();
+    const active = Object.keys(days).filter(d => d >= cells[0]).length;
+    h += `<div class="card"><div class="sb"><h3 class="h3">Consistency · 16 weeks</h3><span class="mono">${active} ACTIVE DAYS</span></div><div class="heat">${cells.map(d => `<i style="background:${days[d] ? heatColor(days[d], 20) : 'var(--inset)'}" title="${d}${days[d] ? ' · ' + days[d] + ' sets' : ''}"></i>`).join('')}</div><div class="sb" style="margin-top:6px"><span class="mono">MON → SUN, OLDEST LEFT</span><span class="mono ink">${streakDays ? streakDays + '-day streak' : ''}</span></div></div>`; }
+  // 3. PR timeline: every time a main lift's e1RM beat everything before it.
+  { const main = new Set(p.lifts.map(l => l.id).concat(['dl2'])); const best = {}; const events = [];
+    sets.filter(r => main.has(r.ex) && num(r.kg, null) != null && num(r.reps, 0) >= 1).sort((a, b) => (a.ts || 0) - (b.ts || 0) || absWeek(a.cy, a.w) - absWeek(b.cy, b.w)).forEach(r => { const ex = r.ex === 'dl2' ? 'dl' : r.ex; const e1 = E.epley(num(r.kg, 0) + (ex === 'pu' ? bw : 0), num(r.reps, 0)); if (e1 > (best[ex] || 0) + 0.01) { events.push({ ex, e1, prev: best[ex] || null, date: r.ts ? iso(new Date(r.ts)) : dateOf(r.w, r.d), kg: r.kg, reps: r.reps }); best[ex] = e1; } });
+    const recent = events.slice(-8).reverse();
+    h += `<div class="card"><div class="sb"><h3 class="h3">PR timeline</h3><span class="mono">${events.length} PRS</span></div>${recent.map(ev => { const l = p.lifts.find(x => x.id === ev.ex); return `<div class="sb" style="align-items:center;padding:5px 0;border-top:1px solid var(--line)"><div><div class="note ink" style="margin:0">${esc(l ? l.name : ev.ex)}</div><div class="mono">${new Date(ev.date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · ${esc(ev.kg)} ${UNIT()} × ${esc(ev.reps)}</div></div><div style="text-align:right"><b style="font:800 18px var(--disp);color:var(--ok)">${kg(ev.e1)}</b><div class="mono">${ev.prev ? '+' + kg(ev.e1 - ev.prev) : 'first'}</div></div></div>`; }).join('')}</div>`;
+    // 4. Relative strength on the big four.
+    const rows = ['sq', 'bp', 'dl', 'ohp'].filter(id => best[id]).map(id => { const ratio = best[id] / bw; const bands = STD[id]; let lvl = 0; bands.forEach((b, i) => { if (ratio >= b) lvl = i + 1; }); const next = bands[Math.min(lvl, 3)]; return { id, ratio, lvl, next, e1: best[id] }; });
+    if (rows.length) h += `<div class="card"><div class="sb"><h3 class="h3">Relative strength</h3><span class="mono">E1RM ÷ ${kg(bw)} KG</span></div>${rows.map(r => { const l = p.lifts.find(x => x.id === r.id); const f = Math.min(1, r.ratio / r.next); return `<div style="padding:5px 0"><div class="sb"><span class="note ink" style="margin:0">${esc(l.name)}</span><span class="mono ink">${r.ratio.toFixed(2)}× · ${r.lvl === 0 ? 'below novice' : STD_LABEL[r.lvl - 1]}</span></div><div class="bar" style="height:8px"><i style="width:${f * 100}%;background:${r.lvl >= 3 ? 'var(--ok)' : r.lvl >= 1 ? 'var(--acc)' : 'var(--warn)'}"></i></div><div class="mono" style="font-size:10px">${r.lvl < 4 ? `next: ${STD_LABEL[r.lvl]} at ${kg(r.next * bw)} kg` : 'elite'}</div></div>`; }).join('')}<p class="note">Bands are common strength standards for adult men by bodyweight (novice 1.25× squat … elite 2.75×). Rough guide, not a verdict.</p></div>`; }
+  // 5. Volume trend: sets per muscle group, last 8 weeks, stacked.
+  { const groups = { legs: ['quads', 'hamstrings', 'glutes', 'adductors', 'calves'], push: ['chest', 'shoulders', 'triceps'], pull: ['lats', 'upper back', 'biceps', 'traps', 'forearms'], core: ['core', 'lower back'] }; const colors = { legs: 'var(--acc)', push: 'var(--run)', pull: 'var(--ok)', core: 'var(--warn)' };
+    const weeks = []; for (let a = Math.max(1, cur - 7); a <= cur; a++) weeks.push(a);
+    const per = weeks.map(a => { const c = { legs: 0, push: 0, pull: 0, core: 0 }; sets.filter(r => absWeek(r.cy, r.w) === a).forEach(r => { const g = guideOf(r.ex); const m = g && muscleKey(g.muscles[0]); const grp = Object.keys(groups).find(k => groups[k].includes(m)); if (grp) c[grp]++; }); return c; });
+    const mx = Math.max(1, ...per.map(c => c.legs + c.push + c.pull + c.core));
+    h += `<div class="card"><div class="sb"><h3 class="h3">Volume · 8 weeks</h3><span class="mono">HARD SETS</span></div><div class="vol">${per.map((c, i) => `<div class="col" title="W${weeks[i]}: ${c.legs + c.push + c.pull + c.core} sets">${['core', 'pull', 'push', 'legs'].map(k => `<i style="height:${c[k] / mx * 100}%;background:${colors[k]}"></i>`).join('')}<span class="mono">${weeks[i] === cur ? 'now' : 'W' + ((weeks[i] - 1) % 6 + 1)}</span></div>`).join('')}</div><div class="mono" style="margin-top:6px">${Object.keys(groups).map(k => `<span style="color:${colors[k]}">■</span> ${k} `).join(' ')}</div></div>`; }
+  // 6. Run trend: pace by week from logged runs with a distance.
+  { const runs = []; Object.entries(S.sessions).forEach(([k, s]) => { const [pl, cy, w, d] = k.split('|'); if (pl !== p.id) return; const dist = num(s.runDistance, null); const secs = String(s.runA || '').includes(':') ? E.parseTime(s.runA) : num(s.runA, null) != null ? num(s.runA, 0) * 60 : null; if (dist && secs) { const def = p.days.find(x => x.day === d); runs.push({ a: absWeek(+cy, +w), pace: secs / dist, hard: /interval|tempo|threshold|hard|rep/i.test(def && def.run || '') }); } });
+    if (runs.length >= 2) { const byWeek = {}; runs.forEach(r => { const k = r.a + (r.hard ? 'h' : 'e'); (byWeek[k] = byWeek[k] || []).push(r.pace); }); const weeks = [...new Set(runs.map(r => r.a))].sort((a, b) => a - b).slice(-8); const pace = (a, t) => { const v = byWeek[a + t]; return v ? v.reduce((x, y) => x + y, 0) / v.length : null; }; const all = runs.map(r => r.pace); const lo = Math.min(...all) - 10, hi = Math.max(...all) + 10; const fmt = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+      const W = 300, H = 90; const x = i => 10 + i / Math.max(1, weeks.length - 1) * (W - 20), y = v => 8 + (v - lo) / (hi - lo) * (H - 20); const line = (t, col) => { const pts = weeks.map((a, i) => [x(i), pace(a, t)]).filter(q => q[1] != null); return pts.length ? `<polyline fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" points="${pts.map(q => `${q[0]},${y(q[1])}`).join(' ')}"/>${pts.map(q => `<circle cx="${q[0]}" cy="${y(q[1])}" r="3.5" fill="${col}"/>`).join('')}` : ''; };
+      const lastE = [...weeks].reverse().map(a => pace(a, 'e')).find(v => v != null), lastH = [...weeks].reverse().map(a => pace(a, 'h')).find(v => v != null);
+      h += `<div class="card"><div class="sb"><h3 class="h3">Run pace · by week</h3><span class="mono">MIN / KM · HIGHER = FASTER</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:6px">${line('e', 'var(--run)')}${line('h', 'var(--acc)')}</svg><div class="sb"><span class="mono"><span style="color:var(--run)">■</span> easy ${lastE ? fmt(lastE) : '–'}</span><span class="mono"><span style="color:var(--acc)">■</span> hard ${lastH ? fmt(lastH) : '–'}</span></div></div>`; } }
+  return h;
+}
+
 function progView() {
   const p = plan(), cfgs = liftCfgs(), bw = effectiveBw(), cfg = nutrition(), floor = E.proteinFloor(bw, cfg);
   const abs = (c, w) => (c - 1) * 6 + w; const entries = Object.values(S.checkIns).filter(r => r.plan === p.id).map(r => ({ week: abs(r.cycle, r.week), avgWeight: num(r.bw, null), energy: num(r.energy, null), soreness: num(r.sore, null), avgProtein: num(r.protein, null) })).sort((a, b) => a.week - b.week);
@@ -475,6 +528,7 @@ function progView() {
     else { const rate = S.cfg.mode === 'CUT' ? 0.75 : 0; const want = Adapt.intakeFor(t.kcal, bw, rate); const planAvg = E.weeklyAverage(E.week(bw, cfg, weekTiers(), S.cfg.carbAdjust)).kcal; const delta = Adapt.carbDelta(planAvg, want);
       h += `<div class="kv three"><div><b>${t.kcal}</b><span>Burn / day (est.)</span></div><div class="acc"><b>${want}</b><span>${rate ? 'Eat / day for −' + rate + '%/wk' : 'Eat / day to hold'}</span></div><div><b>${planAvg}</b><span>Plan avg now</span></div></div><p class="note">From ${t.weeksUsed} week${t.weeksUsed > 1 ? 's' : ''} of weigh-ins against what you logged. ${Math.abs(delta) < 15 ? `The plan is already within ${Math.abs(want - planAvg)} kcal — leave it.` : `The plan is ${delta < 0 ? 'high' : 'low'} by about ${Math.abs(want - planAvg)} kcal/day.`}</p>${Math.abs(delta) >= 15 ? `<button class="btn pri sm" data-act="applyall" data-g="${delta}">Apply ${delta > 0 ? '+' : ''}${delta} g carbs every day</button>` : ''}`; }
     h += '</div>'; }
+  h += analyticsView();
   // Training load and the acute:chronic ratio.
   { const loads = [1, 2, 3, 4, 5, 6].map(w => { let l = 0; E.DAYS.forEach(d => { const def = p.days.find(x => x.day === d); const ses = getSes(w, d); if (ses.runA || ses.runDistance || ses.runNotes) { let secs = String(ses.runA || '').includes(':') ? E.parseTime(ses.runA) : null; if (secs == null) { const m = num(ses.runA, null); secs = m != null ? m * 60 : (parseInt(def.duration) || 40) * 60; } l += Adapt.runLoad(secs / 60, def.run); } l += Adapt.liftLoad(Object.entries(S.sets).filter(([k, s]) => k.startsWith(`${p.id}|${S.cfg.cycle}|${w}|${d}|`) && s.done && !k.split('|')[4].startsWith('wu:')).length); }); return l; });
     const cur = Math.min(6, Math.max(1, today().week)); const upTo = loads.slice(0, cur); const nz = upTo.filter(x => x > 0); const ratio = Adapt.acwr(nz.length ? nz : upTo);
@@ -786,5 +840,5 @@ document.addEventListener('change', ev => { const el = ev.target; if (el.id === 
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
 
 /* ---------- Boot ---------- */
-Promise.all(['athx', 'fullbody'].map(id => fetch(`plans/${id}.json`).then(r => r.json()))).then(ps => { ps.forEach(p => PLANS[p.id] = p); return Promise.all(['foods', 'exercises', 'diagrams'].map(n => fetch(`plans/${n}.json`).then(r => r.json()))); }).then(([f, g, d]) => { FOODS = f; GUIDE = g; DIAGRAMS = d; render(); }).catch(e => { $('#view').innerHTML = `<p class="note">Could not load the plan files: ${esc(e.message)}. Check the connection and reload.</p>`; });
+Promise.all(['athx', 'fullbody'].map(id => fetch(`plans/${id}.json`).then(r => r.json()))).then(ps => { ps.forEach(p => PLANS[p.id] = p); return Promise.all(['foods', 'exercises', 'diagrams', 'bodymap'].map(n => fetch(`plans/${n}.json`).then(r => r.json()))); }).then(([f, g, d, b]) => { FOODS = f; GUIDE = g; DIAGRAMS = d; BODYMAP = b; render(); }).catch(e => { $('#view').innerHTML = `<p class="note">Could not load the plan files: ${esc(e.message)}. Check the connection and reload.</p>`; });
 })();
