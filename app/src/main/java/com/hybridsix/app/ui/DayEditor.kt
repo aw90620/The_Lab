@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.hybridsix.app.App
@@ -45,9 +46,9 @@ fun DayEditor(s: Settings, def: DayDef, onClose: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Box(Modifier.size(36.dp).pointerInput(list) {
-                    androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress(
+                    detectDragGesturesAfterLongPress(
                         onDragStart = { dragFrom = i; dragTo = i; dragY = 0f },
-                        onDrag = { change, d -> change.consume(); dragY += d.y; val steps = (dragY / rowPx).let { if (it > 0) kotlin.math.floor(it) else kotlin.math.ceil(it) }.toInt(); val nt = (dragFrom + steps).coerceIn(0, list.size - 1); dragTo = nt },
+                        onDrag = { change: androidx.compose.ui.input.pointer.PointerInputChange, d: androidx.compose.ui.geometry.Offset -> change.consume(); dragY += d.y; val steps = (dragY / rowPx).let { if (it > 0) kotlin.math.floor(it) else kotlin.math.ceil(it) }.toInt(); val nt = (dragFrom + steps).coerceIn(0, list.size - 1); dragTo = nt },
                         onDragEnd = { if (dragFrom >= 0 && dragTo >= 0 && dragFrom != dragTo) { val o = order().toMutableList(); o.add(dragTo, o.removeAt(dragFrom)); save(edit.copy(order = o)) }; dragFrom = -1; dragTo = -1; dragY = 0f },
                         onDragCancel = { dragFrom = -1; dragTo = -1; dragY = 0f },
                     )
