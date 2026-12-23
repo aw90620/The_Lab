@@ -90,6 +90,7 @@ fun Root() {
     Shell(s)
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Shell(s: Settings) {
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
