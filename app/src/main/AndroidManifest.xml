@@ -13,6 +13,7 @@
     <uses-permission android:name="android.permission.health.READ_EXERCISE" />
     <uses-permission android:name="android.permission.health.READ_DISTANCE" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
     <queries><package android:name="com.google.android.apps.healthdata" /></queries>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application

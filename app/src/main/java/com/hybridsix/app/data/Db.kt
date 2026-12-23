@@ -39,6 +39,8 @@ data class SessionLog(
     /** The run / conditioning replaced today ("Stairmaster"), empty when done as planned. */
     @ColumnInfo(defaultValue = "") val runSwap: String = "",
     @ColumnInfo(defaultValue = "") val condSwap: String = "",
+    /** What the watch recorded for the day (Garmin file or Health Connect): "sec|hr|maxHr|kcal|sport|km". Longest activity of the day wins. */
+    @ColumnInfo(defaultValue = "") val watch: String = "",
 ) {
     companion object { fun id(plan: String, cycle: Int, week: Int, day: String) = "$plan|$cycle|$week|$day" }
 }
@@ -145,7 +147,7 @@ interface LogDao {
 
 @Database(
     entities = [SetLog::class, SessionLog::class, RecoveryTick::class, Food::class, FoodEntry::class, CheckInRow::class, TimeTrial::class, Photo::class],
-    version = 7, exportSchema = false,
+    version = 8, exportSchema = false,
 )
 abstract class AppDb : RoomDatabase() {
     abstract fun dao(): LogDao
@@ -163,12 +165,13 @@ abstract class AppDb : RoomDatabase() {
         private val M3_4 = object : androidx.room.migration.Migration(3, 4) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) { db.execSQL("CREATE TABLE IF NOT EXISTS photo (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, date TEXT NOT NULL, file TEXT NOT NULL, note TEXT NOT NULL, weightKg TEXT NOT NULL)") }
         }
+        private val M7_8 = object : androidx.room.migration.Migration(7, 8) { override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) { db.execSQL("ALTER TABLE session_log ADD COLUMN watch TEXT NOT NULL DEFAULT ''") } }
         private val M6_7 = object : androidx.room.migration.Migration(6, 7) { override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) { db.execSQL("ALTER TABLE session_log ADD COLUMN runSwap TEXT NOT NULL DEFAULT ''"); db.execSQL("ALTER TABLE session_log ADD COLUMN condSwap TEXT NOT NULL DEFAULT ''") } }
         private val M5_6 = object : androidx.room.migration.Migration(5, 6) { override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) { db.execSQL("ALTER TABLE session_log ADD COLUMN sim TEXT NOT NULL DEFAULT ''") } }
         private val M4_5 = object : androidx.room.migration.Migration(4, 5) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) { db.execSQL("ALTER TABLE session_log ADD COLUMN runLaps TEXT NOT NULL DEFAULT ''") }
         }
         fun build(context: Context): AppDb =
-            Room.databaseBuilder(context, AppDb::class.java, "hybridsix.db").addMigrations(M1_2, M2_3, M3_4, M4_5, M5_6, M6_7).fallbackToDestructiveMigration().build()
+            Room.databaseBuilder(context, AppDb::class.java, "hybridsix.db").addMigrations(M1_2, M2_3, M3_4, M4_5, M5_6, M6_7, M7_8).fallbackToDestructiveMigration().build()
     }
 }

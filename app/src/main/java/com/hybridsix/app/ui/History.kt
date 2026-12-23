@@ -166,7 +166,7 @@ fun HistorySection(s: Settings, sessions: List<SessionLog>, allSets: List<SetLog
                 if (ses?.runLogged() == true) Note("Run: " + listOfNotNull(ses.runA.takeIf { it.isNotBlank() && it != "done" }, ses.runDistance.takeIf { it.isNotBlank() }?.let { "$it km" }, ses.runHr.takeIf { it.isNotBlank() }?.let { "$it bpm" }).joinToString(" · ").ifBlank { "done" }, color = P.ink, size = 13)
                 lapsLine(ses?.runLaps ?: "")?.let { MonoText(it, color = P.ink, size = 12); lapsSummary(ses!!.runLaps)?.let { sm -> Note(sm, size = 12) } }
                 if (ses?.condLogged() == true) Note("Conditioning: " + listOfNotNull(ses.condTime.takeIf { it.isNotBlank() }, ses.condRounds.takeIf { it.isNotBlank() }?.let { "$it rounds" }, ses.condNotes.takeIf { it.isNotBlank() }).joinToString(" · "), color = P.ink, size = 13)
-                if (logged.isNotEmpty()) { val ctx2 = LocalContext.current; Spacer(Modifier.height(6.dp)); Btn("Share this session", small = true) { runCatching { shareSummary(ctx2, s, def.title, w, summarise(s, allSets.filter { it.week == w && it.day == day.name }, emptyList(), def, null)) } }; Spacer(Modifier.height(4.dp)) }
+                if (logged.isNotEmpty()) { val ctx2 = LocalContext.current; Spacer(Modifier.height(6.dp)); Btn("Share this session", small = true) { runCatching { shareSummary(ctx2, s, def.title, w, summarise(s, allSets.filter { it.week == w && it.day == day.name }, emptyList(), def, null, com.hybridsix.engine.Watch.parse(ses?.watch ?: ""))) } }; Spacer(Modifier.height(4.dp)) }
                 if (logged.isEmpty() && ses?.runLogged() != true && ses?.condLogged() != true) Note("Nothing logged.", size = 12)
                 else s.exercises(def).forEach { e ->
                     val sets = logged.filter { it.exerciseId == e.id }.sortedBy { it.setIndex }
@@ -183,12 +183,19 @@ fun HistorySection(s: Settings, sessions: List<SessionLog>, allSets: List<SetLog
 suspend fun applyRuns(s: Settings, dao: LogDao, runs: List<Activity>, source: String): Pair<Int, List<String>> {
     val plan = s.plan; val lines = ArrayList<String>(); val toSave = ArrayList<SessionLog>()
     val existing = dao.sessions(plan.id, s.cycle).first().associateBy { it.id }
+    val pending = HashMap<String, SessionLog>()
     runs.forEach { a ->
         val date = java.time.Instant.ofEpochSecond(a.startUtc).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
         val t = s.today(date)
         if (!t.started || t.complete) { lines += "${date.format(DateTimeFormatter.ofPattern("d MMM"))}: outside the cycle, skipped"; return@forEach }
         val def = plan.day(t.day); val timed = def.run == "ZONE2" || def.run == "EASY"
-        val id = SessionLog.id(plan.id, s.cycle, t.week, t.day.name); val cur = existing[id]
+        val id = SessionLog.id(plan.id, s.cycle, t.week, t.day.name); val cur0 = pending[id] ?: existing[id]
+        // The watch's record of the day — duration, HR, calories — for the share card. The longest activity of the day wins.
+        val prev = com.hybridsix.engine.Watch.parse(cur0?.watch ?: "")
+        val withWatch = if (prev == null || a.seconds >= prev.sec) (cur0 ?: SessionLog(id, s.cycle, t.week, t.day.name, plan = plan.id)).copy(watch = a.watch().encode()) else cur0
+        if (withWatch !== cur0) { pending[id] = withWatch!! }
+        val cur = pending[id] ?: cur0
+        if (!a.isRun || a.distanceKm <= 0.3) { lines += "${t.day.name.lowercase().replaceFirstChar { it.uppercase() }} W${t.week}: ${a.sport} · ${Running.formatTime(a.seconds)}" + (a.avgHr?.let { " · $it bpm" } ?: "") + (a.calories?.let { " · $it kcal" } ?: ""); return@forEach }
         if (cur != null && cur.runLogged() && cur.runNotes !in setOf("", "done", "garmin", "health")) { lines += "${t.day.name.lowercase().replaceFirstChar { it.uppercase() }} W${t.week}: already logged by hand, kept"; return@forEach }
         // Rep-by-rep verdicts when the session is intervals and the watch recorded laps.
         val ri = runInfo(s, def, t.week)
@@ -197,9 +204,10 @@ suspend fun applyRuns(s: Settings, dao: LogDao, runs: List<Activity>, source: St
         val simN = if (plan.id == "hyrox") com.hybridsix.engine.Hyrox.simCount(def.runByWeek.getOrNull(t.week - 1) ?: "") else null
         val simJson = if (simN != null && a.laps.isNotEmpty()) { val sm = com.hybridsix.engine.Hyrox.Sim.parse(cur?.sim ?: ""); val fl = com.hybridsix.engine.Hyrox.runsFromLaps(a.laps, simN); lines += "  ${fl.count { it != null }} km laps → simulation runs"; sm.copy(runs = sm.runs.mapIndexed { i, v -> v ?: fl[i] }).encode() } else cur?.sim ?: ""
         val n = (cur ?: SessionLog(id, s.cycle, t.week, t.day.name, plan = plan.id)).copy(sim = simJson, runA = Garmin.runA(a, timed), runDistance = "%.2f".format(a.distanceKm), runHr = a.avgHr?.toString() ?: "", runNotes = source, runLaps = lapsText)
-        toSave += n
+        pending[id] = n
         lines += "${t.day.name.lowercase().replaceFirstChar { it.uppercase() }} W${t.week}: %.2f km · ${Running.formatTime(a.seconds)}".format(a.distanceKm) + (a.avgHr?.let { " · $it bpm" } ?: "") + (if (def.run == null) " (no run planned that day)" else "") + (laps?.let { " · ${it.on}/${it.reps.size} reps on target" } ?: "")
     }
+    toSave += pending.values
     if (toSave.isNotEmpty()) dao.upsertSessions(toSave)
     return toSave.size to lines
 }

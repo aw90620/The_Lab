@@ -14,6 +14,7 @@ import androidx.health.connect.client.aggregate.AggregateMetric
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.records.RestingHeartRateRecord
@@ -75,7 +76,7 @@ fun SyncCard(s: Settings) {
 private val HC_PERMS = setOf(
     HealthPermission.getReadPermission(SleepSessionRecord::class), HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class),
     HealthPermission.getReadPermission(RestingHeartRateRecord::class), HealthPermission.getReadPermission(WeightRecord::class),
-    HealthPermission.getReadPermission(ExerciseSessionRecord::class), HealthPermission.getReadPermission(DistanceRecord::class), HealthPermission.getReadPermission(HeartRateRecord::class),
+    HealthPermission.getReadPermission(ExerciseSessionRecord::class), HealthPermission.getReadPermission(DistanceRecord::class), HealthPermission.getReadPermission(HeartRateRecord::class), HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class),
 )
 
 data class HealthSnap(val sleepH: Double?, val hrv: Double?, val hrvBase: Double?, val rhr: Int?, val rhrBase: Int?, val weightKg: Double?, val sleepAvg: Double?)
@@ -97,12 +98,15 @@ suspend fun readHealth(ctx: Context): HealthSnap {
 suspend fun readHealthRuns(ctx: Context): List<com.hybridsix.engine.Activity> {
     val c = HealthConnectClient.getOrCreate(ctx); val now = Instant.now()
     val sessions = c.readRecords(ReadRecordsRequest(ExerciseSessionRecord::class, TimeRangeFilter.between(now.minus(14, ChronoUnit.DAYS), now))).records
-        .filter { it.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_RUNNING || it.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL }
     return sessions.mapNotNull { ses ->
-        val agg = c.aggregate(AggregateRequest(setOf(DistanceRecord.DISTANCE_TOTAL, HeartRateRecord.BPM_AVG), TimeRangeFilter.between(ses.startTime, ses.endTime)))
-        val km = agg[DistanceRecord.DISTANCE_TOTAL]?.inKilometers ?: return@mapNotNull null
+        val isRun = ses.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_RUNNING || ses.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL
+        val sport = when (ses.exerciseType) { ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL -> "running"; ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING, ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING -> "strength"; ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING -> "hiit"; ExerciseSessionRecord.EXERCISE_TYPE_ROWING, ExerciseSessionRecord.EXERCISE_TYPE_ROWING_MACHINE -> "rowing"; ExerciseSessionRecord.EXERCISE_TYPE_BIKING, ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY -> "cycling"; ExerciseSessionRecord.EXERCISE_TYPE_WALKING -> "walking"; else -> "training" }
+        val agg = runCatching { c.aggregate(AggregateRequest(setOf(DistanceRecord.DISTANCE_TOTAL, HeartRateRecord.BPM_AVG, HeartRateRecord.BPM_MAX, TotalCaloriesBurnedRecord.ENERGY_TOTAL), TimeRangeFilter.between(ses.startTime, ses.endTime))) }.getOrNull() ?: return@mapNotNull null
+        val km = agg[DistanceRecord.DISTANCE_TOTAL]?.inKilometers ?: 0.0
+        if (isRun && km <= 0.0) return@mapNotNull null
         val laps = ses.laps.mapNotNull { l -> val d = l.length?.inKilometers ?: return@mapNotNull null; com.hybridsix.engine.Lap(d, ChronoUnit.SECONDS.between(l.startTime, l.endTime).toInt(), null) }
-        com.hybridsix.engine.Activity(ses.startTime.epochSecond, "running", km, ChronoUnit.SECONDS.between(ses.startTime, ses.endTime).toInt(), agg[HeartRateRecord.BPM_AVG]?.toInt(), ses.title ?: "", laps)
+        com.hybridsix.engine.Activity(ses.startTime.epochSecond, sport, km, ChronoUnit.SECONDS.between(ses.startTime, ses.endTime).toInt(), agg[HeartRateRecord.BPM_AVG]?.toInt(), ses.title ?: "", laps,
+            calories = agg[TotalCaloriesBurnedRecord.ENERGY_TOTAL]?.inKilocalories?.toInt()?.takeIf { it > 0 }, maxHr = agg[HeartRateRecord.BPM_MAX]?.toInt())
     }
 }
 
@@ -111,7 +115,7 @@ suspend fun refreshHealth(ctx: Context) {
     val app = App.instance; val s = app.settings.current()
     if (!s.healthOn || HealthConnectClient.getSdkStatus(ctx) != HealthConnectClient.SDK_AVAILABLE) return
     runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthWeight = h.weightKg, healthSleepAvg = h.sleepAvg, healthAt = System.currentTimeMillis()) } }
-    runCatching { val runs = readHealthRuns(ctx).filter { it.distanceKm > 0.3 }; if (runs.isNotEmpty()) applyRuns(app.settings.current(), app.db.dao(), runs, "health") }
+    runCatching { val runs = readHealthRuns(ctx).filter { !it.isRun || it.distanceKm > 0.3 }; if (runs.isNotEmpty()) applyRuns(app.settings.current(), app.db.dao(), runs, "health") }
 }
 
 fun readiness(s: Settings, soreness: Int?): Readiness.Score {

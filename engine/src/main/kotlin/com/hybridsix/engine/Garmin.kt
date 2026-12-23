@@ -5,9 +5,29 @@ import kotlin.math.*
 /** One recorded activity from a Garmin export. Distance in km, duration in seconds, times in UTC epoch seconds. */
 data class Lap(val distanceKm: Double, val seconds: Int, val avgHr: Int?) { val paceSecPerKm: Int? get() = if (distanceKm > 0.05) (seconds / distanceKm).roundToInt() else null }
 
-data class Activity(val startUtc: Long, val sport: String, val distanceKm: Double, val seconds: Int, val avgHr: Int?, val title: String = "", val laps: List<Lap> = emptyList()) {
+data class Activity(val startUtc: Long, val sport: String, val distanceKm: Double, val seconds: Int, val avgHr: Int?, val title: String = "", val laps: List<Lap> = emptyList(), val calories: Int? = null, val maxHr: Int? = null) {
     val paceSecPerKm: Int? get() = if (distanceKm > 0.3) (seconds / distanceKm).roundToInt() else null
     val isRun get() = sport.lowercase().contains("run")
+    /** What the watch recorded, in the shape the session keeps and the share card shows. */
+    fun watch() = Watch(seconds, avgHr, maxHr, calories, sport, distanceKm)
+}
+
+/** The watch's record of a session — duration, heart rate, calories — stored on the day as "sec|hr|maxHr|kcal|sport|km". */
+data class Watch(val sec: Int, val hr: Int?, val maxHr: Int?, val kcal: Int?, val sport: String, val km: Double) {
+    val minutes get() = (sec / 60.0).roundToInt()
+    fun encode() = listOf(sec, hr ?: "", maxHr ?: "", kcal ?: "", sport.replace("|", "/"), if (km > 0.05) "%.2f".format(java.util.Locale.US, km) else "").joinToString("|")
+    companion object {
+        fun parse(s: String): Watch? { if (s.isBlank()) return null; val p = s.split("|"); val sec = p.getOrNull(0)?.toIntOrNull() ?: return null
+            return Watch(sec, p.getOrNull(1)?.toIntOrNull(), p.getOrNull(2)?.toIntOrNull(), p.getOrNull(3)?.toIntOrNull(), p.getOrNull(4) ?: "", p.getOrNull(5)?.toDoubleOrNull() ?: 0.0) }
+    }
+}
+
+/** FIT sport (and strength sub-sport) codes as words. */
+fun fitSportName(sport: Int, sub: Int): String = when {
+    sport == 10 && sub == 20 -> "strength"
+    sport == 10 && sub == 26 -> "cardio"
+    sport == 10 -> "training"
+    else -> when (sport) { 1 -> "running"; 2 -> "cycling"; 4 -> "gym cardio"; 5 -> "swimming"; 11 -> "walking"; 15 -> "rowing"; 17 -> "hiking"; 62 -> "hiit"; else -> "sport $sport" }
 }
 
 /**
@@ -51,7 +71,7 @@ object Garmin {
                 defs[local] = Def(little, global, fields, dev)
             } else {
                 val d = defs[local] ?: return out
-                var ts: Long? = null; var dist: Double? = null; var secs: Int? = null; var hr: Int? = null; var sport = 0
+                var ts: Long? = null; var dist: Double? = null; var secs: Int? = null; var hr: Int? = null; var sport = 0; var sub = 0; var kcal: Int? = null; var maxHr: Int? = null
                 for (f in d.fields) {
                     if (d.global == 18 || d.global == 19) when (f.num) {
                         253 -> ts = u32(b, p, d.little)
@@ -59,12 +79,15 @@ object Garmin {
                         9 -> dist = u32(b, p, d.little) / 100000.0
                         16 -> hr = (b[p].toInt() and 0xFF).takeIf { it in 1..254 }
                         5 -> sport = b[p].toInt() and 0xFF
+                        6 -> sub = b[p].toInt() and 0xFF
+                        11 -> kcal = u16(b, p, d.little).takeIf { it in 1..65534 }
+                        17 -> maxHr = (b[p].toInt() and 0xFF).takeIf { it in 1..254 }
                     }
                     p += f.size
                 }
                 p += d.devBytes
                 if (d.global == 19 && dist != null && secs != null) laps += Lap(dist, secs, hr)
-                if (d.global == 18 && dist != null && secs != null) { out += Activity((ts ?: 0L) + FIT_EPOCH - secs, if (sport == 1) "running" else "sport $sport", dist, secs, hr, laps = laps.toList()); laps.clear() }
+                if (d.global == 18 && dist != null && secs != null) { out += Activity((ts ?: 0L) + FIT_EPOCH - secs, fitSportName(sport, sub), dist, secs, hr, laps = laps.toList(), calories = kcal, maxHr = maxHr); laps.clear() }
             }
         }
         return out
@@ -79,7 +102,9 @@ object Garmin {
         val dist = Regex("<DistanceMeters>([\\d.]+)</DistanceMeters>\\s*(?:<MaximumSpeed>|<Calories>)").findAll(body).sumOf { it.groupValues[1].toDouble() } / 1000.0
         val hrs = Regex("<AverageHeartRateBpm>\\s*<Value>(\\d+)").findAll(body).map { it.groupValues[1].toInt() }.toList()
         val laps = Regex("<Lap [^>]*>(.*?)</Lap>", RegexOption.DOT_MATCHES_ALL).findAll(body).map { l -> val lb = l.groupValues[1]; Lap((Regex("<DistanceMeters>([\\d.]+)").find(lb)?.groupValues?.get(1)?.toDouble() ?: 0.0) / 1000.0, (Regex("<TotalTimeSeconds>([\\d.]+)").find(lb)?.groupValues?.get(1)?.toDouble() ?: 0.0).roundToInt(), Regex("<AverageHeartRateBpm>\\s*<Value>(\\d+)").find(lb)?.groupValues?.get(1)?.toInt()) }.toList()
-        Activity(start, m.groupValues[1], dist, secs, hrs.takeIf { it.isNotEmpty() }?.average()?.roundToInt(), laps = laps)
+        val kcal = Regex("<Calories>(\\d+)").findAll(body).sumOf { it.groupValues[1].toInt() }.takeIf { it > 0 }
+        val maxHr = Regex("<MaximumHeartRateBpm>\\s*<Value>(\\d+)").findAll(body).map { it.groupValues[1].toInt() }.maxOrNull()
+        Activity(start, m.groupValues[1], dist, secs, hrs.takeIf { it.isNotEmpty() }?.average()?.roundToInt(), laps = laps, calories = kcal, maxHr = maxHr)
     }.toList()
 
     fun gpx(s: String): List<Activity> {
@@ -101,14 +126,14 @@ object Garmin {
         val lines = s.lines().filter { it.isNotBlank() }; if (lines.size < 2) return emptyList()
         val head = splitCsv(lines[0]).map { it.trim().lowercase() }
         fun col(vararg names: String) = names.map { head.indexOf(it) }.firstOrNull { it >= 0 } ?: -1
-        val cType = col("activity type"); val cDate = col("date"); val cTitle = col("title"); val cDist = col("distance"); val cTime = col("time", "elapsed time", "moving time"); val cHr = col("avg hr")
+        val cType = col("activity type"); val cDate = col("date"); val cTitle = col("title"); val cDist = col("distance"); val cTime = col("time", "elapsed time", "moving time"); val cHr = col("avg hr"); val cMax = col("max hr"); val cCal = col("calories")
         if (cType < 0 || cDate < 0) return emptyList()
         return lines.drop(1).mapNotNull { l ->
             val c = splitCsv(l); if (c.size <= max(cType, cDate)) return@mapNotNull null
             val dist = c.getOrNull(cDist)?.replace(",", "")?.toDoubleOrNull() ?: 0.0
             val secs = c.getOrNull(cTime)?.let { Running.parseTime(it) } ?: 0
             val hr = c.getOrNull(cHr)?.trim()?.toIntOrNull()?.takeIf { it > 0 }
-            Activity(localToEpoch(c[cDate]), c[cType], dist, secs, hr, c.getOrNull(cTitle) ?: "")
+            Activity(localToEpoch(c[cDate]), c[cType], dist, secs, hr, c.getOrNull(cTitle) ?: "", calories = c.getOrNull(cCal)?.replace(",", "")?.trim()?.toDoubleOrNull()?.roundToInt()?.takeIf { it > 0 }, maxHr = c.getOrNull(cMax)?.trim()?.toIntOrNull()?.takeIf { it > 0 })
         }
     }
     private fun splitCsv(l: String): List<String> { val out = ArrayList<String>(); val sb = StringBuilder(); var q = false; for (ch in l) { when { ch == '"' -> q = !q; ch == ',' && !q -> { out += sb.toString(); sb.clear() }; else -> sb.append(ch) } }; out += sb.toString(); return out }

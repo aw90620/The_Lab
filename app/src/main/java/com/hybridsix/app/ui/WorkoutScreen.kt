@@ -262,11 +262,11 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
 
 data class BestLine(val name: String, val best: String, val sets: Int, val pr: Boolean)
 
-fun summarise(s: Settings, sets: List<SetLog>, prs: List<String>, def: DayDef, clock: String?): Summary {
+fun summarise(s: Settings, sets: List<SetLog>, prs: List<String>, def: DayDef, clock: String?, watch: com.hybridsix.engine.Watch? = null): Summary {
     val work = sets.filter { it.done && !it.isWarmup }
     val vol = work.sumOf { (it.kg.d() ?: 0.0) * (it.reps.i() ?: 0) }
     val ts = work.map { it.ts }.filter { it > 0 }
-    val mins = clock?.let { Running.parseTime(it) }?.div(60) ?: if (ts.size >= 2) ((ts.max() - ts.min()) / 60000).toInt() else 0
+    val mins = watch?.minutes ?: clock?.let { Running.parseTime(it) }?.div(60) ?: if (ts.size >= 2) ((ts.max() - ts.min()) / 60000).toInt() else 0
     val exs = s.exercises(def)
     val best = exs.mapNotNull { e ->
         val ss = work.filter { it.exerciseId == e.id }; if (ss.isEmpty()) return@mapNotNull null
@@ -275,14 +275,24 @@ fun summarise(s: Settings, sets: List<SetLog>, prs: List<String>, def: DayDef, c
         BestLine(name, (if (top.kg.isNotBlank()) "${s.dkStr(top.kg)} ${s.units} × " else "") + top.reps.ifBlank { "✓" }, ss.size, e.id in prs)
     }
     val prNames = prs.mapNotNull { id -> exs.firstOrNull { it.id == id }?.let { it.name ?: s.plan.lift(it.lift!!).name } }
-    return Summary(mins, work.size, roundHalfUp(vol), prNames, best)
+    return Summary(mins, work.size, roundHalfUp(vol), prNames, best, watch)
+}
+
+/** The four numbers on the card. From the watch when it recorded the day (minutes, HR, calories, then kg or km); otherwise what the app counted. */
+fun tilesOf(s: Settings, sum: Summary): List<Triple<String, String, Int>> {
+    val w = sum.watch
+    val kg = Triple(s.dk(sum.volumeKg.toDouble()), "${s.units.uppercase()} LIFTED", 1)
+    val prs = Triple("${sum.prs.size}", "PR${if (sum.prs.size == 1) "" else "S"}", if (sum.prs.isNotEmpty()) 2 else 0)
+    if (w == null) return listOf(Triple("${sum.minutes}", "MIN", 0), Triple("${sum.sets}", "SETS", 0), kg, prs)
+    val last = if (sum.volumeKg > 0) kg else if (w.km > 0.3) Triple("%.1f".format(w.km), "KM", 1) else prs
+    return listOf(Triple("${w.minutes}", "MIN", 0), Triple(w.hr?.toString() ?: "–", "AVG BPM", 0), Triple(w.kcal?.toString() ?: "–", "KCAL", 0), last)
 }
 
 @Composable
 private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>, prs: List<String>, session: SessionLog, clock: String?, onEdit: () -> Unit = {}, onReopen: () -> Unit = {}, onExit: () -> Unit) {
     val app = App.instance; val dao = app.db.dao(); val ctx = LocalContext.current
     val plan = s.plan
-    val sum = summarise(s, sets, prs, def, clock)
+    val sum = summarise(s, sets, prs, def, clock, com.hybridsix.engine.Watch.parse(session.watch))
     // Finishing marks the session done; no extra tap.
     LaunchedEffect(Unit) { if (!session.done) dao.upsert(session.copy(done = true)) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
@@ -293,8 +303,10 @@ private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>,
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Stat("${sum.minutes}", "min", Modifier.weight(1f)); Stat("${sum.sets}", "sets", Modifier.weight(1f)); Stat("${s.dk(sum.volumeKg.toDouble())}", "${s.units} lifted", Modifier.weight(1f), P.acc); Stat("${sum.prs.size}", "PR${if (sum.prs.size == 1) "" else "s"}", Modifier.weight(1f), if (sum.prs.isNotEmpty()) P.ok else P.mute)
+            tilesOf(s, sum).forEach { (v, l, tone) -> Stat(v, l.lowercase(), Modifier.weight(1f), when (tone) { 1 -> P.acc; 2 -> P.ok; else -> if (v == "–") P.mute else P.ink }) }
         }
+        sum.watch?.let { w -> MonoText("⌚ ${w.sport} · ${Running.formatTime(w.sec)}" + (w.maxHr?.let { " · max $it bpm" } ?: "") + (if (w.km > 0.3) " · %.2f km".format(w.km) else ""), size = 11, modifier = Modifier.padding(top = 6.dp)) }
+            ?: Note("Heart rate and calories come from the watch: import today's Garmin activity (Progress → Garmin) or connect Health Connect, and this card and the share picture fill in.", size = 11, modifier = Modifier.padding(top = 6.dp))
         Spacer(Modifier.height(12.dp))
         Card {
             sum.bestLines.forEachIndexed { i, b ->
@@ -339,9 +351,9 @@ fun shareSummary(ctx: Context, s: Settings, title: String, week: Int, sum: Summa
     // Only the session name and the date above the numbers.
     text(java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")).uppercase() + " · W$week", 80f, 640f, 26f, mute)
     text(title.uppercase(), 80f, 730f, if (title.length > 14) 72f else 92f, ink)
-    val tiles = listOf("${sum.minutes}" to "MIN", "${sum.sets}" to "SETS", s.dk(sum.volumeKg.toDouble()) to s.units.uppercase(), "${sum.prs.size}" to "PR${if (sum.prs.size == 1) "" else "S"}")
+    val tiles = tilesOf(s, sum)
     val tw = (w - 160 - 3 * 16) / 4f
-    tiles.forEachIndexed { i, (v, l) -> val x = 80f + i * (tw + 16); p.color = 0x8C101012.toInt(); c.drawRoundRect(x, 780f, x + tw, 930f, 20f, 20f, p); text(v, x + 20f, 876f, if (v.length > 4) 48f else 64f, if (i == 2) acc else if (i == 3 && sum.prs.isNotEmpty()) ok else ink); text(l, x + 20f, 912f, 22f, mute) }
+    tiles.forEachIndexed { i, (v, l, tone) -> val x = 80f + i * (tw + 16); p.color = 0x8C101012.toInt(); c.drawRoundRect(x, 780f, x + tw, 930f, 20f, 20f, p); text(v, x + 20f, 876f, if (v.length > 4) 48f else 64f, when (tone) { 1 -> acc; 2 -> ok; else -> ink }); text(l, x + 20f, 912f, 22f, mute) }
     var y = 1010f
     sum.bestLines.take(5).forEach { b ->
         text(b.name.take(24) + (if (b.pr) "  ★ PR" else ""), 80f, y, 32f, if (b.pr) ok else ink, bold = false)
@@ -349,6 +361,7 @@ fun shareSummary(ctx: Context, s: Settings, title: String, week: Int, sum: Summa
         y += 50f
     }
     if (sum.bestLines.size > 5) text("+${sum.bestLines.size - 5} more lifts", 80f, h - 70f, 24f, mute, bold = false)
+    sum.watch?.let { wt -> text("⌚ " + listOfNotNull(wt.sport.uppercase(), Running.formatTime(wt.sec), wt.maxHr?.let { "MAX $it BPM" }, if (wt.km > 0.3) "%.2f KM".format(wt.km) else null).joinToString(" · "), w - 80f, h - 70f, 22f, mute, bold = false, right = true) }
     val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
     val f = File(dir, "wolf-workout.png"); f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)

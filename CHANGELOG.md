@@ -1,5 +1,10 @@
 # The Lab — changelog
 
+## v1.50 — The watch owns the card
+- The share card and the workout-complete screen now take their numbers from the watch when it recorded the day: minutes, average HR, calories, then kg lifted (or km for a run day), with sport, time, max HR and distance along the bottom. Without a watch record it shows what the app counted, and says how to fill it in.
+- Garmin import keeps every activity, not just runs: a strength, HYROX or cardio activity attaches to its day (longest of the day wins). FIT, TCX and the Activities CSV now carry calories and max HR.
+- Android Health Connect pulls every exercise session (strength, HIIT, rowing, cycling, walking too), with calories and max HR.
+
 ## v1.49 — Finished, not half
 - Edit day: change any exercise's sets × reps and rest (blank = as planned). Applies every week of the plan; main lifts keep their loads.
 - Interval verdicts now cover every rep length — 400 m, 600 m, 4-minute reps — not just the kilometre.
