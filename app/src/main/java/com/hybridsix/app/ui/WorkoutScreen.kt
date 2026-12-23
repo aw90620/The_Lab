@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -356,7 +357,7 @@ fun shareSummary(ctx: Context, s: Settings, title: String, week: Int, sum: Summa
 @Composable
 fun PrBanner() {
     val inf = androidx.compose.animation.core.rememberInfiniteTransition(label = "pr")
-    val glow by inf.animateFloat(0.55f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(700), androidx.compose.animation.core.RepeatMode.Reverse), label = "glow")
+    val glow by inf.animateFloat(initialValue = 0.55f, targetValue = 1f, animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(700), androidx.compose.animation.core.RepeatMode.Reverse), label = "glow")
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.ok.copy(alpha = glow)).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),

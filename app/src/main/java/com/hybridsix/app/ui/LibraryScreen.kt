@@ -14,7 +14,6 @@ import androidx.compose.foundation.background
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.unit.dp
 import com.hybridsix.app.data.Settings
-import com.hybridsix.app.data.customExercises
 import com.hybridsix.engine.ExerciseDef
 import com.hybridsix.engine.Plans
 
