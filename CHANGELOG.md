@@ -1,3 +1,7 @@
+## v1.35
+- Share any past session: a Share button on the Train tab for any day with logged sets, and "Share this session" on the history calendar's day detail; the card carries that day's date
+- Both platforms
+
 ## v1.34
 - Ignited wolf for light mode too: the white wolf with burning eyes, an amber halo in the coat and embers; the finish screen and share card use whichever matches the theme
 

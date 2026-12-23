@@ -250,7 +250,7 @@ function trainView() {
   h += `<div class="sb" style="margin-top:12px"><div><h1 class="h1" style="font-size:38px">${DAYF[ui.d]}</h1><p class="note ink">${esc(def.title)}. ${esc(def.subtitle)}${def.duration ? ' ' + esc(def.duration) + '.' : ''}</p>${p.deloadWeek === w ? '<p class="note" style="color:var(--warn)">Deload week: fewer sets, ~90% loads, shorter runs and finishers.</p>' : ''}${p.testWeek === w ? '<p class="note" style="color:var(--acc)">Test week: Monday 5 km time trial, Thursday heavy singles.</p>' : ''}</div><div style="text-align:right"><span class="pill" style="color:${def.load === 'HARD' ? 'var(--acc)' : def.load === 'MODERATE' ? 'var(--warn)' : 'var(--ok)'}">${esc(def.tag)}</span><div class="mono" style="margin-top:4px">Fuel: ${E.label(tier)}</div></div></div>`;
   const ses = getSes(w, day);
   if (day === 'SUN') { h += `<div class="card">${def.recovery.map((it, i) => { const on = !!S.recovery[`${p.id}|${S.cfg.cycle}|${w}|${i}`]; return `<div class="tick">${chk(on, 'recov', `data-i="${i}"`)}<p><b>${esc(it[0])}</b><small>${esc(it[1])}</small></p></div>`; }).join('')}</div><div class="sb" style="margin-top:16px"><span></span><button class="btn ${ses.done ? 'on' : 'pri'}" data-act="sessdone" data-w="${w}" data-d="${day}">${ses.done ? 'Session done' : 'Mark session done'}</button></div>`; return h; }
-  if (day !== 'SUN') h += `<div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri sm" data-act="dayflow" data-w="${w}" data-d="${day}">Start this session</button><button class="btn sm" data-act="editday">${ui.editDay ? 'Close editor' : 'Edit day'}</button></div>`;
+  if (day !== 'SUN') h += `<div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri sm" data-act="dayflow" data-w="${w}" data-d="${day}">Start this session</button><button class="btn sm" data-act="editday">${ui.editDay ? 'Close editor' : 'Edit day'}</button>${Object.entries(S.sets).some(([id, s]) => id.startsWith(`${p.id}|${S.cfg.cycle}|${w}|${day}|`) && !id.includes('|wu:') && s.done) ? `<button class="btn sm" data-act="shareday" data-w="${w}" data-d="${day}">Share</button>` : ''}</div>`;
   if (ui.editDay) h += dayEditor(def);
   if (def.why) h += `<div class="mono ink" style="margin-top:8px" data-act="why">${ui.why ? '▾ WHY THIS DAY' : '▸ WHY THIS DAY'}</div>${ui.why ? `<p class="note">${esc(def.why)}</p>` : ''}`;
   let totalS = 0, done = 0;
@@ -314,15 +314,19 @@ function workoutView() {
   h += `<div class="wbar"><button class="btn sm" data-act="prevg" ${ui.gi > 0 ? '' : 'disabled'}>‹</button>${mid}<button class="btn sm" data-act="nextg" ${ui.gi < groups.length - 1 ? '' : 'disabled'}>›</button></div>`;
   return h;
 }
-function summaryView(def, w, res) {
-  const p = plan(), day = ui.workout.day; const work = Object.entries(S.sets).filter(([id, s]) => id.startsWith(`${p.id}|${S.cfg.cycle}|${w}|${day}|`) && !id.includes('|wu:') && s.done);
+function shareDataFor(def, w, day, prs) {
+  const p = plan(); const work = Object.entries(S.sets).filter(([id, s]) => id.startsWith(`${p.id}|${S.cfg.cycle}|${w}|${day}|`) && !id.includes('|wu:') && s.done);
   const vol = E.roundHalfUp(work.reduce((a, [, s]) => a + num(s.kg, 0) * num(s.reps, 0), 0)); const ts = work.map(([, s]) => s.ts).filter(Boolean); const mins = ts.length >= 2 ? Math.round((Math.max(...ts) - Math.min(...ts)) / 60000) : 0;
-  const exs = exercisesOf(def); const lines = exs.map(e => { const ss = work.filter(([id]) => id.split('|')[4] === e.id); if (!ss.length) return null; const top = ss.map(([, s]) => s).sort((x, y) => (num(y.kg, 0) * 1000 + num(y.reps, 0)) - (num(x.kg, 0) * 1000 + num(x.reps, 0)))[0]; const name = ((S.cfg.swaps || {})[e.id] || e.name || p.lifts.find(l => l.id === e.lift).name).replace(/^[A-D]\d /, ''); return { name, best: (top.kg ? `${dkStr(top.kg)} ${UNIT()} × ` : '') + (top.reps || '✓'), sets: ss.length, pr: ui.prs.includes(e.id) }; }).filter(Boolean);
-  const dateS = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const exs = exercisesOf(def); const lines = exs.map(e => { const ss = work.filter(([id]) => id.split('|')[4] === e.id); if (!ss.length) return null; const top = ss.map(([, s]) => s).sort((x, y) => (num(y.kg, 0) * 1000 + num(y.reps, 0)) - (num(x.kg, 0) * 1000 + num(x.reps, 0)))[0]; const name = ((S.cfg.swaps || {})[e.id] || e.name || p.lifts.find(l => l.id === e.lift).name).replace(/^[A-D]\d /, ''); return { name, best: (top.kg ? `${dkStr(top.kg)} ${UNIT()} × ` : '') + (top.reps || '✓'), sets: ss.length, pr: prs.includes(e.id) }; }).filter(Boolean);
+  const dateS = new Date(dateOf(w, day) + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  return { title: def.title, week: w, mins, sets: work.length, vol, lines, prs: prs.length, date: dateS };
+}
+function summaryView(def, w, res) {
+  const day = ui.workout.day; const d0 = shareDataFor(def, w, day, ui.prs); const { mins, vol, lines, dateS } = { mins: d0.mins, vol: d0.vol, lines: d0.lines, dateS: d0.date }; const work = { length: d0.sets };
   let h = `<div class="hero" style="background-image:url(${isLight() ? 'icons/wolf_done_white.png' : 'icons/wolf_done.png'})"><div><div class="mono ink">${esc(def.title.toUpperCase())} · W${w} · ${dateS.toUpperCase()}</div><h1 class="h1" style="font-size:34px">Workout complete</h1></div></div>`;
   h += `<div class="kv" style="grid-template-columns:repeat(4,1fr);gap:8px"><div><b>${mins}</b><span>min</span></div><div><b>${work.length}</b><span>sets</span></div><div class="acc"><b>${dk(vol)}</b><span>${UNIT()} lifted</span></div><div><b style="color:${ui.prs.length ? 'var(--ok)' : 'var(--mute)'}">${ui.prs.length}</b><span>PR${ui.prs.length === 1 ? '' : 's'}</span></div></div>`;
   h += `<div class="card" style="margin-top:12px">${lines.length ? lines.map((b, i) => `<div class="sb" style="align-items:center;padding:8px 0;${i ? 'border-top:1px solid var(--line)' : ''}"><div style="display:flex;align-items:center;gap:8px"><span class="note ink" style="margin:0;font-size:15px">${esc(b.name)}</span>${b.pr ? '<span class="pill" style="color:var(--ok)">PR</span>' : ''}</div><div style="text-align:right"><div class="mono ink">${esc(b.best)}</div><div class="mono" style="font-size:10px">${b.sets} set${b.sets === 1 ? '' : 's'}</div></div></div>`).join('') : '<p class="note" style="margin:0">No sets logged.</p>'}</div>`;
-  ui.shareData = { title: def.title, week: w, mins, sets: work.length, vol, lines, prs: ui.prs.length, date: dateS };
+  ui.shareData = d0;
   h += `<button class="btn pri w" style="margin-top:16px" data-act="shareimg">Share</button><button class="btn w" style="margin-top:8px" data-act="exitworkout">Done</button><div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm" data-act="editsets">Edit sets</button><button class="btn sm" data-act="unfinish">Not finished yet</button></div><p class="note">Edit keeps the session marked done. Not finished yet reopens it so Today shows it as in progress.</p>`;
   return h;
 }
@@ -538,7 +542,7 @@ function historyView() {
       if (ses.runA || ses.runDistance || ses.runNotes) { any = true; h += `<p class="note ink" style="margin:4px 0">Run: ${esc([ses.runA && ses.runA !== 'done' ? ses.runA : '', ses.runDistance ? ses.runDistance + ' km' : '', ses.runHr ? ses.runHr + ' bpm' : ''].filter(Boolean).join(' · ') || 'done')}</p>`; }
       if (ses.condTime || ses.condRounds || ses.condNotes) { any = true; h += `<p class="note ink" style="margin:4px 0">Conditioning: ${esc([ses.condTime, ses.condRounds ? ses.condRounds + ' rounds' : '', ses.condNotes].filter(Boolean).join(' · '))}</p>`; }
       exercisesOf(i.def).forEach(e => { const sets = []; for (let k = 0; k < 12; k++) { const s = S.sets[sid(i.w, i.day, e.id, k)]; if (s && s.done) sets.push((s.kg ? s.kg + '×' : '') + (s.reps || '✓')); } if (sets.length) { any = true; h += `<div class="sb" style="padding:3px 0"><span class="note ink" style="margin:0">${esc(e.name || p.lifts.find(l => l.id === e.lift).name)}</span><span class="mono">${sets.join(' ')}</span></div>`; } });
-      if (!any) h += '<p class="note" style="margin:4px 0">Nothing logged.</p>'; }
+      if (!any) h += '<p class="note" style="margin:4px 0">Nothing logged.</p>'; else h += `<button class="btn sm" style="margin-top:6px" data-act="shareday" data-w="${i.w}" data-d="${i.day}">Share this session</button>`; }
     h += '</div>'; }
   return h + '</div>';
 }
@@ -647,6 +651,7 @@ document.addEventListener('click', ev => {
   if (a === 'prevg') { ui.gi--; render(); return window.scrollTo(0, 0); } if (a === 'nextg') { ui.gi++; render(); return window.scrollTo(0, 0); }
   if (a === 'finish') { ui.finished = true; cancelRest(); setSes(ui.workout.w, ui.workout.day, { done: true }); render(); return window.scrollTo(0, 0); }
   if (a === 'shareimg') { shareImage(); return; }
+  if (a === 'shareday') { const w = +el.dataset.w, day = el.dataset.d; const def = plan().days.find(d => d.day === day); ui.shareData = shareDataFor(def, w, day, []); shareImage(); return; }
   if (a === 'share') { const text = el.dataset.text; if (navigator.share) navigator.share({ text }).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(text); alert('Copied to clipboard.'); } return; }
   if (a === 'rest+30') { const left = Math.max(0, (rest.end - Date.now()) / 1000); startRest(left + 30, rest.label); return; } if (a === 'restskip') return cancelRest();
   if (a === 'syncup') { const c = S.cfg; if (!/^https?:/.test(c.syncUrl || '') || (c.syncPass || '').length < 6) { ui.syncMsg = 'Enter the relay URL and a passphrase of at least 6 characters.'; return render(); } ui.syncMsg = 'Uploading…'; render(); WolfSync.push(c.syncUrl, c.syncPass, JSON.stringify(S)).then(at => { S.cfg.syncAt = at; persist(); lastPushedT = S.t; ui.syncMsg = 'Uploaded.'; render(); }).catch(e => { ui.syncMsg = 'Upload failed: ' + e.message; render(); }); return; }
