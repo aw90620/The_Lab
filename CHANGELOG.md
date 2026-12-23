@@ -1,3 +1,10 @@
+## v1.43 — Import, video, polish
+- Import from Hevy or Strong: open their CSV export in Setup → Data. Sets come in under "imported" history, main lifts (squat, bench, deadlift, press, pull-ups, cleans…) match by name so PRs and relative strength carry over; everything else joins your library as custom exercises.
+- Watch ▶ on every exercise guide: opens a video search for the movement.
+- "Saved · N sets" toast when you leave a workout mid-way.
+- One-time hint above Share on the finish screen.
+- Fuel: "Log the whole day as planned" is always there; once you've logged something it becomes "Add the rest of the day as planned" and only adds the meals you haven't.
+
 ## v1.42 — Sims, bricks and laps
 - Simulation logger on Hyrox sim days (W5 half, W6 full): a split for every run and station plus roxzone, each coloured against your budget, logged total, projected finish vs goal, and "where you'd gain most".
 - Brick timer on brick days: station → run → next round with one tap each; every round's splits are kept and the total goes to the conditioning log.

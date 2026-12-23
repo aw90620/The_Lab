@@ -287,6 +287,8 @@ private fun DataSection(s: Settings) {
     Note("A Wolf backup, or a backup from the Six Week Hybrid Log web app. This replaces everything currently in the app.", size = 12)
     Spacer(Modifier.height(8.dp))
     Btn("Open backup file", small = true) { openJson.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "*/*")) }
+    Spacer(Modifier.height(6.dp)); Note("Moving from Hevy or Strong? Export their CSV (Hevy: Settings → Export data · Strong: Settings → Export) and open it here: your sets come in, main lifts match by name, the rest join your library.", size = 12)
+    Btn("Import Hevy / Strong CSV", small = true) { openJson.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*")) }
     Spacer(Modifier.height(10.dp)); Labeled("Or paste a copied backup") { Field(pasted, { pasted = it }, mono = false, singleLine = false) }
     Spacer(Modifier.height(8.dp))
     Btn("Import pasted backup", small = true, enabled = pasted.isNotBlank()) {

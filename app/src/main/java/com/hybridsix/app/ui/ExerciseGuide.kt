@@ -80,7 +80,11 @@ fun ExerciseSheet(s: Settings, e: ExerciseDef, onDismiss: () -> Unit) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
             val shown = s.swaps[e.id] ?: g?.name ?: e.name ?: e.id
             var histOpen by remember { mutableStateOf(false) }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Box(Modifier.weight(1f)) { H2(shown, size = 24) }; Btn("History", small = true) { histOpen = true } }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { H2(shown, size = 24) }
+                Btn("Watch ▶", small = true) { val q = java.net.URLEncoder.encode((g?.q?.takeIf { it.isNotBlank() } ?: shown) + " exercise form", "UTF-8"); runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/results?search_query=$q"))) } }
+                Btn("History", small = true) { histOpen = true }
+            }
             if (histOpen) HistorySheet(s, e.id, shown) { histOpen = false }
             if (g == null) { Note("No guide for this one yet.", size = 13) }
             else {

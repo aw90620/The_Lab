@@ -120,9 +120,10 @@ fun FuelScreen(s: Settings) {
                 if (foods.none { it.name.contains(q, ignoreCase = true) }) Note("Nothing called \"$q\". + Add food → scan or type it once.", size = 12)
             }
             // Nothing logged yet: the plan is one tap away.
-            if (entries.isEmpty() && q.isBlank()) {
+            if (q.isBlank()) {
                 Spacer(Modifier.height(8.dp))
-                Btn("Log the whole day as planned (${meals.size} meals)", primary = true, small = true) { app.io { dao.insertEntries(meals.map { m -> FoodEntry(date = dateStr, foodId = "meal:" + m.id, name = m.name + " (as planned)", servings = 1.0, protein = m.macros.protein.toDouble(), carbs = m.macros.carbs.toDouble(), fat = m.macros.fat.toDouble(), ts = System.currentTimeMillis()) }) } }
+                val have = entries.map { it.foodId }.toSet()
+                Btn(if (entries.isEmpty()) "Log the whole day as planned (${meals.size} meals)" else "Add the rest of the day as planned", primary = entries.isEmpty(), small = true) { app.io { dao.insertEntries(meals.filter { "meal:" + it.id !in have }.map { m -> FoodEntry(date = dateStr, foodId = "meal:" + m.id, name = m.name + " (as planned)", servings = 1.0, protein = m.macros.protein.toDouble(), carbs = m.macros.carbs.toDouble(), fat = m.macros.fat.toDouble(), ts = System.currentTimeMillis()) }) } }
             }
             // Recent: the last foods logged, one tap to repeat at the same servings. Copy yesterday when the day repeats.
             val recentAll by dao.entriesBetween(LocalDate.parse(dateStr).minusDays(14).toString(), dateStr).collectAsStateWithLifecycle(emptyList())

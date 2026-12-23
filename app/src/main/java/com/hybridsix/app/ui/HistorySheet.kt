@@ -63,7 +63,7 @@ fun HistorySheet(s: Settings, exerciseId: String, title: String, onDismiss: () -
                     val p = pages[i]
                     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            H3("Week ${p.week} · ${p.day}" + if (p.cycle != s.cycle) " · cycle ${p.cycle}" else "")
+                            H3("Week ${p.week} · ${p.day}" + if (p.cycle == 0) " · imported" else if (p.cycle != s.cycle) " · cycle ${p.cycle}" else "")
                             MonoText("${i + 1} / ${pages.size}", size = 11)
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

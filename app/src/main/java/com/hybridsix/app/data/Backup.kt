@@ -34,6 +34,7 @@ object Backup {
 
     /** Restores a Hybrid Six backup, or imports a Six Week Hybrid Log (HTML) backup. Replaces everything. */
     suspend fun import(text: String, dao: LogDao, store: SettingsStore): Result {
+        if (Regex("^\\s*(title,start_time|\"?date\"?,\"?workout name)", RegexOption.IGNORE_CASE).containsMatchIn(text.take(200))) return importCsv(text, dao, store)
         val root = runCatching { json.parseToJsonElement(text.trim()).jsonObject }.getOrNull()
             ?: return Result.Err("That does not look like a backup. Copy the whole text again and retry.")
         return when {
@@ -59,6 +60,32 @@ object Backup {
     }
 
     /** The HTML log's localStorage format (key hybrid-athx-v1). Weeks there are 0-based; everything lands in cycle 1. */
+    /** Hevy / Strong CSV → sets under cycle 0 of the current plan, main lifts matched by name, the rest as custom exercises. */
+    private suspend fun importCsv(text: String, dao: LogDao, store: SettingsStore): Result {
+        val r = com.hybridsix.engine.LogImport.parse(text) ?: return Result.Err("That CSV isn't a Hevy or Strong export.")
+        val s = store.current(); val plan = s.plan
+        val dates = r.rows.map { it.date }.distinct().sorted(); if (dates.isEmpty()) return Result.Err("${r.source} file read, but no sets in it.")
+        val first = java.time.LocalDate.parse(dates[0]); val firstMon = first.minusDays(first.dayOfWeek.ordinal.toLong())
+        val customs = s.customExercises.toMutableMap(); var mapped = 0; var custom = 0
+        val sets = ArrayList<SetLog>(); val sessions = HashMap<String, SessionLog>(); val seen = HashMap<String, Int>()
+        r.rows.forEach { x ->
+            if (x.exercise.isBlank()) return@forEach
+            var id = com.hybridsix.engine.LogImport.mapLift(x.exercise, plan.lifts)
+            if (id != null) mapped++ else {
+                id = com.hybridsix.engine.LogImport.slug(x.exercise)
+                if (id !in customs) { val lib = com.hybridsix.engine.Plans.library.firstOrNull { it.name.equals(x.exercise.replace(Regex("\\s*\\(.*?\\)"), "").trim(), true) }; customs[id] = CustomEx(id, x.exercise, 3, "10", 90, lib?.muscles ?: emptyList(), "", noLoad = x.kg == null, repLabel = if (x.seconds != null && x.reps == null) "s" else "reps", lib = lib?.id); custom++ }
+            }
+            val d = java.time.LocalDate.parse(x.date); val w = (java.time.temporal.ChronoUnit.DAYS.between(firstMon, d) / 7).toInt() + 1; val day = com.hybridsix.engine.Weekday.values()[d.dayOfWeek.ordinal].name
+            val exId = if (x.warmup) "wu:$id" else id
+            val base = "${plan.id}|0|$w|$day|$exId|${x.setIndex}"; val c = seen[base] ?: 0; seen[base] = c + 1
+            val key = if (c == 0) base else "${plan.id}|0|$w|$day|$exId|${x.setIndex + 100 * c}"
+            sets += SetLog(key, 0, w, day, exId, x.setIndex + 100 * c, kg = x.kg?.let { if (it % 1.0 == 0.0) it.toInt().toString() else it.toString() } ?: "", reps = x.reps?.toString() ?: x.seconds?.let { "$it s" } ?: "", done = true, ts = d.atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), plan = plan.id)
+            val sid = SessionLog.id(plan.id, 0, w, day); sessions[sid] = SessionLog(sid, 0, w, day, done = true, plan = plan.id)
+        }
+        dao.upsertSets(sets); dao.upsertSessions(sessions.values.toList()); store.update { it.copy(customExercises = customs) }
+        return Result.Ok("${r.source}: ${sets.size} sets from ${r.workouts} workouts imported (${dates.first()} → ${dates.last()}). $mapped sets matched your main lifts; $custom other exercises added to your library.")
+    }
+
     private suspend fun importHtml(root: JsonObject, dao: LogDao, store: SettingsStore): Result {
         fun str(o: JsonObject?, k: String) = o?.get(k)?.jsonPrimitive?.contentOrNull ?: ""
         val cfg = root["cfg"]?.jsonObject
