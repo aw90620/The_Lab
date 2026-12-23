@@ -33,11 +33,14 @@ fun SetTable(
     onKg: (SetLog, String) -> Unit,
     onReps: (SetLog, String) -> Unit,
     onTick: (SetLog) -> Unit,
+    unit: String = "kg",
+    toDisplay: (String) -> String = { it },
+    fromDisplay: (String) -> String = { it },
 ) {
     Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(COL_SET)) { Label("Set") }
         Box(Modifier.weight(1f)) { Label("Previous") }
-        if (showKg) Box(Modifier.width(COL_KG), contentAlignment = Alignment.Center) { Label("kg") }
+        if (showKg) Box(Modifier.width(COL_KG), contentAlignment = Alignment.Center) { Label(unit) }
         Spacer(Modifier.width(6.dp))
         Box(Modifier.width(COL_REPS), contentAlignment = Alignment.Center) { Label(repsLabel) }
         Spacer(Modifier.width(6.dp))
@@ -51,7 +54,7 @@ fun SetTable(
         ) {
             Box(Modifier.width(COL_SET), contentAlignment = Alignment.Center) { MonoText("${r.index + 1}", color = P.ink, size = 14) }
             Box(Modifier.weight(1f)) { MonoText(r.previous ?: "—", size = 12) }
-            if (showKg) Box(Modifier.width(COL_KG)) { Field(log.kg, { onKg(log, it) }, placeholder = kgPlaceholder, decimal = true, center = true, okBorder = log.done) }
+            if (showKg) Box(Modifier.width(COL_KG)) { Field(toDisplay(log.kg), { onKg(log, fromDisplay(it)) }, placeholder = kgPlaceholder, decimal = true, center = true, okBorder = log.done) }
             Spacer(Modifier.width(6.dp))
             Box(Modifier.width(COL_REPS)) { Field(log.reps, { onReps(log, it) }, placeholder = repsPlaceholder, numeric = repsNumeric, center = true, okBorder = log.done) }
             Spacer(Modifier.width(6.dp))

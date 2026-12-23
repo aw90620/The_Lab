@@ -159,9 +159,10 @@ fun HistorySection(s: Settings, sessions: List<SessionLog>, allSets: List<SetLog
                 val ses = sessions.firstOrNull { it.week == w && it.day == day.name }
                 val logged = allSets.filter { it.week == w && it.day == day.name && it.done && !it.exerciseId.startsWith("wu:") }
                 if (ses?.runLogged() == true) Note("Run: " + listOfNotNull(ses.runA.takeIf { it.isNotBlank() && it != "done" }, ses.runDistance.takeIf { it.isNotBlank() }?.let { "$it km" }, ses.runHr.takeIf { it.isNotBlank() }?.let { "$it bpm" }).joinToString(" · ").ifBlank { "done" }, color = P.ink, size = 13)
+                lapsLine(ses?.runLaps ?: "")?.let { MonoText(it, color = P.ink, size = 12); lapsSummary(ses!!.runLaps)?.let { sm -> Note(sm, size = 12) } }
                 if (ses?.condLogged() == true) Note("Conditioning: " + listOfNotNull(ses.condTime.takeIf { it.isNotBlank() }, ses.condRounds.takeIf { it.isNotBlank() }?.let { "$it rounds" }, ses.condNotes.takeIf { it.isNotBlank() }).joinToString(" · "), color = P.ink, size = 13)
                 if (logged.isEmpty() && ses?.runLogged() != true && ses?.condLogged() != true) Note("Nothing logged.", size = 12)
-                else def.exercises.forEach { e ->
+                else s.exercises(def).forEach { e ->
                     val sets = logged.filter { it.exerciseId == e.id }.sortedBy { it.setIndex }
                     if (sets.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(top = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) { Note(e.name ?: plan.lift(e.lift!!).name, color = P.ink, size = 13); MonoText(sets.joinToString(" ") { (it.kg.takeIf { k -> k.isNotBlank() }?.let { k -> "$k×" } ?: "") + it.reps.ifBlank { "✓" } }, size = 11) }
                 }
@@ -183,9 +184,13 @@ suspend fun applyRuns(s: Settings, dao: LogDao, runs: List<Activity>, source: St
         val def = plan.day(t.day); val timed = def.run == "ZONE2" || def.run == "EASY"
         val id = SessionLog.id(plan.id, s.cycle, t.week, t.day.name); val cur = existing[id]
         if (cur != null && cur.runLogged() && cur.runNotes !in setOf("", "done", "garmin", "health")) { lines += "${t.day.name.lowercase().replaceFirstChar { it.uppercase() }} W${t.week}: already logged by hand, kept"; return@forEach }
-        val n = (cur ?: SessionLog(id, s.cycle, t.week, t.day.name, plan = plan.id)).copy(runA = Garmin.runA(a, timed), runDistance = "%.2f".format(a.distanceKm), runHr = a.avgHr?.toString() ?: "", runNotes = source)
+        // Rep-by-rep verdicts when the session is intervals and the watch recorded laps.
+        val ri = runInfo(s, def, t.week)
+        val laps = if (ri?.hard == true && ri.band != null && a.laps.size >= 2) Intervals.score(a.laps, ri.repKm ?: 1.0, ri.band) else null
+        val lapsText = laps?.let { r -> r.reps.joinToString("|") { "${Running.formatTime(it.paceSecPerKm)} ${it.verdict}" } + "||" + r.summary } ?: ""
+        val n = (cur ?: SessionLog(id, s.cycle, t.week, t.day.name, plan = plan.id)).copy(runA = Garmin.runA(a, timed), runDistance = "%.2f".format(a.distanceKm), runHr = a.avgHr?.toString() ?: "", runNotes = source, runLaps = lapsText)
         toSave += n
-        lines += "${t.day.name.lowercase().replaceFirstChar { it.uppercase() }} W${t.week}: %.2f km · ${Running.formatTime(a.seconds)}".format(a.distanceKm) + (a.avgHr?.let { " · $it bpm" } ?: "") + (if (def.run == null) " (no run planned that day)" else "")
+        lines += "${t.day.name.lowercase().replaceFirstChar { it.uppercase() }} W${t.week}: %.2f km · ${Running.formatTime(a.seconds)}".format(a.distanceKm) + (a.avgHr?.let { " · $it bpm" } ?: "") + (if (def.run == null) " (no run planned that day)" else "") + (laps?.let { " · ${it.on}/${it.reps.size} reps on target" } ?: "")
     }
     if (toSave.isNotEmpty()) dao.upsertSessions(toSave)
     return toSave.size to lines

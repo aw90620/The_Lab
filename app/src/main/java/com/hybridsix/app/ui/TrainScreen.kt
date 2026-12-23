@@ -98,7 +98,9 @@ fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }) {
                 }
             }
             // Any day can be run as the guided session, not just today — for a day moved or made up later.
-            if (day != Weekday.SUN) { Spacer(Modifier.height(8.dp)); Btn("Start this session", primary = true, small = true) { onStart(week, day) } }
+            var editing by remember { mutableStateOf(false) }
+            if (day != Weekday.SUN) { Spacer(Modifier.height(8.dp)); Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Btn("Start this session", primary = true, small = true) { onStart(week, day) }; Btn(if (editing) "Close editor" else "Edit day", small = true) { editing = !editing } } }
+            if (editing) DayEditor(s, def) { editing = false }
 
             if (day == Weekday.SUN) {
                 Card {
@@ -120,8 +122,8 @@ fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }) {
 
             if (def.why.isNotBlank()) { var why by remember { mutableStateOf(false) }; MonoText(if (why) "▾ WHY THIS DAY" else "▸ WHY THIS DAY", color = P.ink, size = 11, modifier = Modifier.clickable { why = !why }); if (why) Note(def.why, size = 13) }
             var total = 0; var done = 0
-            def.exercises.forEach { e ->
-                val r = resolveEx(s, plan, e, week)
+            s.exercises(def).forEach { e ->
+                val r = resolveEx(s, plan, e, week, day)
                 val tk: Double? = r.targetKg
                 if (r.skipped) { Card { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { H3(r.name); MonoText("SKIPPED THIS WEEK", size = 11) } }; return@forEach }
                 total += r.sets

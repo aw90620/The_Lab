@@ -43,7 +43,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     val app = App.instance; val dao = app.db.dao(); val ctx = LocalContext.current
     val plan = s.plan; val def = plan.day(day)
     val cfgs = s.liftConfigs
-    val resolved = remember(week, day, s) { def.exercises.map { resolveEx(s, plan, it, week) } }
+    val resolved = remember(week, day, s) { s.exercises(def).map { resolveEx(s, plan, it, week, day) } }
     val groups = remember(resolved) { groups(resolved.map { it.name }) }
     val setsLoaded by dao.sets(plan.id, s.cycle, week, day.name).collectAsStateWithLifecycle(null)
     val sets = setsLoaded ?: emptyList()
@@ -52,7 +52,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     val sessions by dao.sessions(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
     val session = sessions.firstOrNull { it.week == week && it.day == day.name } ?: SessionLog(SessionLog.id(plan.id, s.cycle, week, day.name), s.cycle, week, day.name, plan = plan.id)
     val setMap = sets.associateBy { it.id }
-    fun doneCount(i: Int) = sets.count { it.exerciseId == def.exercises[i].id && it.done }
+    fun doneCount(i: Int) = sets.count { it.exerciseId == s.exercises(def)[i].id && it.done }
     // The exercise in view. −1 until the sets have loaded, then the first unfinished group; survives rotation and re-opening.
     var gi by rememberSaveable(plan.id, week, day) { mutableStateOf(-1) }
     var finished by rememberSaveable(plan.id, week, day) { mutableStateOf(false) }
@@ -74,7 +74,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     // Auto-advance: when every set in the current group is done and the rest timer ends, move on.
     val groupDone = groups.getOrNull(gi)?.all { i -> resolved[i].skipped || doneCount(i) >= resolved[i].sets } == true
     LaunchedEffect(groupDone, endAt) {
-        if (s.autoAdvance && groupDone && !finished && def.exercises.isNotEmpty()) {
+        if (s.autoAdvance && groupDone && !finished && s.exercises(def).isNotEmpty()) {
             val end = endAt
             if (end != null) delay((end - System.currentTimeMillis()).coerceAtLeast(0)) else delay(1200)
             if (gi < groups.size - 1) gi++ else finished = true
@@ -95,7 +95,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
             }
         }
 
-        if (def.exercises.isEmpty() || finished) {
+        if (s.exercises(def).isEmpty() || finished) {
             SummaryView(s, def, week, sets, prs, session, clock) { onExit() }
             return@Column
         }
@@ -104,7 +104,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
         val isSuperset = idxs.size > 1
         // Logging one set: fills kg/reps from the plan, flags PRs, starts the rest timer with the lock-screen chain.
         fun tick(gpos: Int, i: Int, log: SetLog) {
-            val e = def.exercises[i]; val r = resolved[i]; val tk: Double? = r.targetKg
+            val e = s.exercises(def)[i]; val r = resolved[i]; val tk: Double? = r.targetKg
             val i2 = log.setIndex; val nowDone = !log.done
             var n = log.copy(done = nowDone, ts = System.currentTimeMillis())
             if (nowDone) {
@@ -121,7 +121,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
         }
         // The next set to log in this group: supersets alternate, so it's the exercise with the fewest done sets.
         val nextUndone: Triple<Int, Int, SetLog>? = idxs.withIndex().filter { !resolved[it.value].skipped && doneCount(it.value) < resolved[it.value].sets }
-            .minByOrNull { doneCount(it.value) }?.let { (gpos, i) -> val k = doneCount(i); val id = SetLog.id(plan.id, s.cycle, week, day.name, def.exercises[i].id, k); Triple(gpos, i, setMap[id] ?: SetLog(id, s.cycle, week, day.name, def.exercises[i].id, k, plan = plan.id)) }
+            .minByOrNull { doneCount(it.value) }?.let { (gpos, i) -> val k = doneCount(i); val id = SetLog.id(plan.id, s.cycle, week, day.name, s.exercises(def)[i].id, k); Triple(gpos, i, setMap[id] ?: SetLog(id, s.cycle, week, day.name, s.exercises(def)[i].id, k, plan = plan.id)) }
 
         var dragX by remember { mutableStateOf(0f) }
         Column(Modifier.weight(1f).pointerInput(gi) { detectHorizontalDragGestures(onDragStart = { dragX = 0f }, onDragEnd = { if (dragX < -120f && gi < groups.size - 1) gi++ else if (dragX > 120f && gi > 0) gi-- }) { _, dx -> dragX += dx } }.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
@@ -142,13 +142,13 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                 }
             }
             idxs.forEachIndexed { gpos, i ->
-                val e = def.exercises[i]; val r = resolved[i]; val tk: Double? = r.targetKg
+                val e = s.exercises(def)[i]; val r = resolved[i]; val tk: Double? = r.targetKg
                 val bwLift = e.lift == "pu" || e.lift == "chin"
                 if (gpos > 0) { Spacer(Modifier.height(14.dp)); Divider(); Spacer(Modifier.height(10.dp)) }
                 // Name, the three numbers, then the table — above the fold. Everything else folds under DETAILS.
                 Row(Modifier.fillMaxWidth().clickable { guideFor = e }, verticalAlignment = Alignment.CenterVertically) { Box(Modifier.weight(1f)) { H1(r.name, size = if (isSuperset) 26 else 32) }; Pill("HOW", P.mute) }
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (tk != null) Box(Modifier.weight(1.2f).clickable { if (!bwLift) plateKg = tk }) { Stat((if (bwLift) "+" else "") + tk.kg(), if (r.pctLabel != null) "kg · ${r.pctLabel!!.lowercase()}" else if (!bwLift) "kg · tap for plates" else "kg added", Modifier, P.acc) }
+                    if (tk != null) Box(Modifier.weight(1.2f).clickable { if (!bwLift) plateKg = tk }) { Stat((if (bwLift) "+" else "") + s.dk(tk), if (r.pctLabel != null) "${s.units} · ${r.pctLabel!!.lowercase()}" else if (!bwLift) "${s.units} · tap for plates" else "${s.units} added", Modifier, P.acc) }
                     Stat("${r.sets}×${r.reps}", "sets × ${if (e.isMainLift) "reps" else e.repLabel}", Modifier.weight(1f))
                     Stat(if (r.rest > 0) Running.formatTime(r.rest) else "—", "rest", Modifier.weight(1f), P.run)
                 }
@@ -160,11 +160,12 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                     if (miss != null) { Spacer(Modifier.height(6.dp)); Note("Set ${miss.first} was ${miss.second} short → next set ${if (bwLift) "+" else ""}${miss.third.kg()} kg (−${if (miss.second >= 3) 10 else 5}%).", color = P.warn, size = 13) }
                     Spacer(Modifier.height(8.dp))
                     SetTable(
-                        rows, showKg = !e.noLoad, kgPlaceholder = (if (miss != null && !bwLift) miss.third.kg() else tk?.kg()) ?: "kg", repsPlaceholder = r.targetReps?.toString() ?: r.reps,
+                        rows, showKg = !e.noLoad, kgPlaceholder = (if (miss != null && !bwLift) s.dk(miss.third) else tk?.let { s.dk(it) }) ?: s.units, repsPlaceholder = r.targetReps?.toString() ?: r.reps,
                         repsLabel = if (e.isMainLift) "reps" else e.repLabel, repsNumeric = r.targetReps != null,
                         onKg = { log, v -> app.io { dao.upsert(log.copy(kg = v, ts = System.currentTimeMillis())) } },
                         onReps = { log, v -> app.io { dao.upsert(log.copy(reps = v, ts = System.currentTimeMillis())) } },
                         onTick = { log -> tick(gpos, i, log) },
+                        unit = s.units, toDisplay = { s.dkStr(it) }, fromDisplay = { s.fromDk(it) },
                     )
                 }
                 // DETAILS: warm-up, effort, notes, one-tap "all as planned".
@@ -227,8 +228,16 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
         val nu = nextUndone
         Row(Modifier.fillMaxWidth().background(P.card).padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Btn("‹", small = true, enabled = gi > 0) { gi-- }
-            if (nu != null) { val (gpos, i, log) = nu; val r = resolved[i]
-                Btn("Set ${log.setIndex + 1} done ✓ · ${(log.kg.ifBlank { r.targetKg?.kg() ?: "" })}${if (log.kg.isNotBlank() || r.targetKg != null) " kg × " else ""}${log.reps.ifBlank { r.targetReps?.toString() ?: r.reps }}", primary = true, modifier = Modifier.weight(1f)) { tick(gpos, i, log) }
+            if (nu != null) { val (gpos, i, log) = nu; val r = resolved[i]; val e = s.exercises(def)[i]
+                val timedSec = Regex("^(\\d+)\\s*s(ec)?$").find((log.reps.ifBlank { r.reps }).trim())?.groupValues?.get(1)?.toIntOrNull() ?: if (e.repLabel == "s" || e.repLabel == "sec") (log.reps.ifBlank { r.reps }).trim().toIntOrNull() else null
+                if (timedSec != null) {
+                    // Timed set: the button runs the clock, then logs the set itself.
+                    var tEnd by remember(log.id) { mutableStateOf<Long?>(null) }
+                    var tNow by remember { mutableStateOf(System.currentTimeMillis()) }
+                    LaunchedEffect(tEnd) { val e2 = tEnd ?: return@LaunchedEffect; while (System.currentTimeMillis() < e2) { tNow = System.currentTimeMillis(); delay(200) }; tEnd = null; haptic(ctx, s, Haptic.SET); tick(gpos, i, log.copy(reps = "$timedSec s")) }
+                    val leftT = tEnd?.let { kotlin.math.ceil((it - tNow) / 1000.0).toInt().coerceAtLeast(0) }
+                    Btn(if (leftT != null) "Hold… $leftT s" else "Start set ${log.setIndex + 1} · $timedSec s ▶", primary = true, modifier = Modifier.weight(1f)) { if (tEnd == null) { haptic(ctx, s, Haptic.TAP); tEnd = System.currentTimeMillis() + timedSec * 1000L } }
+                } else Btn("Set ${log.setIndex + 1} done ✓ · ${(log.kg.ifBlank { r.targetKg?.let { s.dk(it) } ?: "" })}${if (log.kg.isNotBlank() || r.targetKg != null) " ${s.units} × " else ""}${log.reps.ifBlank { r.targetReps?.toString() ?: r.reps }}", primary = true, modifier = Modifier.weight(1f)) { tick(gpos, i, log) }
             } else if (gi < groups.size - 1) Btn("Next exercise ›", primary = true, modifier = Modifier.weight(1f)) { gi++ }
             else Btn("Finish lifting ✓", primary = true, modifier = Modifier.weight(1f)) { finished = true }
             Btn("›", small = true, enabled = gi < groups.size - 1) { gi++ }
@@ -242,11 +251,11 @@ fun summarise(sets: List<SetLog>, prs: List<String>, def: DayDef, clock: String?
     val vol = work.sumOf { (it.kg.d() ?: 0.0) * (it.reps.i() ?: 0) }
     val mins = clock?.let { Running.parseTime(it) }?.div(60) ?: 0
     val best = work.groupBy { it.exerciseId }.mapNotNull { (ex, ss) ->
-        val name = def.exercises.firstOrNull { it.id == ex }?.let { it.name ?: ex } ?: ex
+        val name = s.exercises(def).firstOrNull { it.id == ex }?.let { it.name ?: ex } ?: ex
         val top = ss.maxByOrNull { (it.kg.d() ?: 0.0) * 1000 + (it.reps.i() ?: 0) } ?: return@mapNotNull null
         name + ": " + (if (top.kg.isNotBlank()) "${top.kg} kg × " else "") + top.reps + " (${ss.size} sets)"
     }
-    val prNames = prs.mapNotNull { id -> def.exercises.firstOrNull { it.id == id }?.name ?: id }
+    val prNames = prs.mapNotNull { id -> s.exercises(def).firstOrNull { it.id == id }?.name ?: id }
     return Summary(mins, work.size, roundHalfUp(vol), prNames, best)
 }
 
@@ -256,8 +265,8 @@ private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>,
     val plan = s.plan
     val sum = summarise(sets, prs, def, clock)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        H1(if (def.exercises.isEmpty()) "Conditioning day" else "Lifting done", size = 36)
-        if (def.exercises.isNotEmpty()) {
+        H1(if (s.exercises(def).isEmpty()) "Conditioning day" else "Lifting done", size = 36)
+        if (s.exercises(def).isNotEmpty()) {
             Card(accent = P.ok) {
                 H3("${def.title} · W$week", size = 20)
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

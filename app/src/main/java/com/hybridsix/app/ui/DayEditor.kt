@@ -1,0 +1,75 @@
+package com.hybridsix.app.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.hybridsix.app.App
+import com.hybridsix.app.data.*
+import com.hybridsix.engine.DayDef
+import com.hybridsix.engine.Plans
+
+/** Edit a plan day: reorder, remove, add from the library or make your own exercise. Main lifts stay (they drive the loads). */
+@Composable
+fun DayEditor(s: Settings, def: DayDef, onClose: () -> Unit) {
+    val app = App.instance
+    val key = s.plan.id + "|" + def.day.name
+    val edit = s.dayEdits[key] ?: DayEdit()
+    val list = s.exercises(def)
+    fun save(e: DayEdit) = app.save { it.copy(dayEdits = it.dayEdits + (key to e)) }
+    fun order() = list.map { it.id }
+    var adding by remember { mutableStateOf(false) }
+    var q by remember { mutableStateOf("") }
+    var nName by remember { mutableStateOf("") }; var nSets by remember { mutableStateOf("3") }; var nReps by remember { mutableStateOf("10") }; var nRest by remember { mutableStateOf("90") }; var nMuscles by remember { mutableStateOf("") }; var nPattern by remember { mutableStateOf("") }; var nNoLoad by remember { mutableStateOf(false) }
+
+    Card {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { H3("Edit ${def.day.full()}"); Btn("Done", primary = true, small = true) { onClose() } }
+        Note("Main lifts can't be removed — they drive the loads. Everything else: ↑ ↓ to reorder, ✕ to drop.", size = 12)
+        list.forEachIndexed { i, e ->
+            val name = e.name ?: s.plan.lift(e.lift!!).name
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.weight(1f)) { Note(name, color = P.ink, size = 14); MonoText((if (e.isMainLift) "main lift · " else "") + (e.sets?.let { "$it×${e.reps}" } ?: e.schedule?.getOrNull(0)?.let { "${it.sets}×${it.reps}" } ?: "") + (if (e.id.startsWith("c:")) " · yours" else ""), size = 11) }
+                Btn("↑", small = true, enabled = i > 0) { val o = order().toMutableList(); o.add(i - 1, o.removeAt(i)); save(edit.copy(order = o)) }
+                Btn("↓", small = true, enabled = i < list.size - 1) { val o = order().toMutableList(); o.add(i + 1, o.removeAt(i)); save(edit.copy(order = o)) }
+                Btn("✕", small = true, enabled = !e.isMainLift) { if (e.id in edit.added) save(edit.copy(added = edit.added - e.id, order = edit.order - e.id)) else save(edit.copy(removed = edit.removed + e.id, order = edit.order - e.id)) }
+            }
+        }
+        if (edit.removed.isNotEmpty()) { Spacer(Modifier.height(6.dp)); Note("Removed: " + edit.removed.joinToString { id -> def.exercises.firstOrNull { it.id == id }?.name ?: id }, size = 11); Btn("Restore the plan's exercises", small = true) { save(edit.copy(removed = emptyList())) } }
+        Spacer(Modifier.height(10.dp))
+        if (!adding) Btn("+ Add exercise", small = true) { adding = true }
+        else {
+            Label("From the library"); Field(q, { q = it }, placeholder = "search", mono = false)
+            val lib = (Plans.guide.entries.map { (id, g) -> Triple(id, g.name, g) } + s.customExercises.values.map { Triple(it.id, it.name, null) }).distinctBy { it.second }
+                .filter { q.isNotBlank() && it.second.contains(q, ignoreCase = true) }.take(8)
+            lib.forEach { (id, name, g) ->
+                Row(Modifier.fillMaxWidth().clickable {
+                    val cid = if (id.startsWith("c:")) id else "c:$id:${System.currentTimeMillis() % 100000}"
+                    val ce = s.customExercises[cid] ?: CustomEx(cid, name, 3, "10", 90, g?.muscles ?: emptyList(), g?.pattern ?: "")
+                    app.save { it.copy(customExercises = it.customExercises + (cid to ce), dayEdits = it.dayEdits + (key to edit.copy(added = edit.added + cid))) }; adding = false; q = ""
+                }.padding(vertical = 6.dp)) { Note(name, color = P.ink, size = 14); Spacer(Modifier.weight(1f)); MonoText(g?.muscles?.take(2)?.joinToString(", ") ?: "yours", size = 11) }
+            }
+            Spacer(Modifier.height(10.dp)); Label("Or make your own")
+            Field(nName, { nName = it }, placeholder = "name", mono = false)
+            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Labeled("Sets", Modifier.weight(1f)) { Field(nSets, { nSets = it }, numeric = true, center = true) }
+                Labeled("Reps", Modifier.weight(1f)) { Field(nReps, { nReps = it }, center = true) }
+                Labeled("Rest s", Modifier.weight(1f)) { Field(nRest, { nRest = it }, numeric = true, center = true) }
+            }
+            Spacer(Modifier.height(6.dp)); Field(nMuscles, { nMuscles = it }, placeholder = "muscles, e.g. chest, triceps", mono = false)
+            Spacer(Modifier.height(6.dp)); MonoText("DIAGRAM", size = 11)
+            Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("squat", "hinge", "bench", "ohp", "pullup", "row", "lunge", "curl", "triceps", "plank", "carry").forEach { pat -> Chip(pat, nPattern == pat) { nPattern = if (nPattern == pat) "" else pat } } }
+            Spacer(Modifier.height(6.dp)); Toggle("No load (bodyweight / timed)", nNoLoad) { nNoLoad = !nNoLoad }
+            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Btn("Add to ${def.day.full()}", primary = true, small = true, enabled = nName.isNotBlank()) {
+                    val cid = "c:" + nName.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-') + ":${System.currentTimeMillis() % 100000}"
+                    val ce = CustomEx(cid, nName.trim(), nSets.toIntOrNull() ?: 3, nReps.ifBlank { "10" }, nRest.toIntOrNull() ?: 90, nMuscles.split(",").map { it.trim() }.filter { it.isNotBlank() }, nPattern, nNoLoad, if (nReps.trim().endsWith("s")) "s" else "reps")
+                    app.save { it.copy(customExercises = it.customExercises + (cid to ce), dayEdits = it.dayEdits + (key to edit.copy(added = edit.added + cid))) }
+                    adding = false; nName = ""; nMuscles = ""; nPattern = ""
+                }
+                Btn("Cancel", small = true) { adding = false }
+            }
+        }
+    }
+}

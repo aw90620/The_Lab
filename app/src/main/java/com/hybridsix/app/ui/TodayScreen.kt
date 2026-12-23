@@ -37,7 +37,7 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
     val entries by dao.entries(dateStr).collectAsStateWithLifecycle(emptyList())
     val session = sessions.firstOrNull { it.week == week && it.day == day.name }
     val cfgs = s.liftConfigs
-    val resolved = def.exercises.map { resolveEx(s, plan, it, week) }
+    val resolved = s.exercises(def).map { resolveEx(s, plan, it, week, day) }
     val active = resolved.filter { !it.skipped }
     val totalSets = active.sumOf { it.sets }; val doneSets = sets.count { it.done }
     val restTotal = resolved.sumOf { it.rest * (it.sets - 1).coerceAtLeast(0) }
@@ -59,16 +59,18 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
         // Readiness, when the watch feeds Health Connect.
         if (s.healthOn && s.healthAt > 0) {
             val r = readiness(s, null)
+            val eased = s.isEased()
             Row(Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { onOpen(Tab.PROG) }, verticalAlignment = Alignment.CenterVertically) {
-                Pill("READINESS ${r.score} · ${r.label.uppercase()}", if (r.score >= 75) P.ok else if (r.score >= 55) P.warn else P.acc)
-                Spacer(Modifier.width(8.dp)); Note(r.advice, size = 12)
+                Pill(if (eased) "EASED TODAY" else "READINESS ${r.score} · ${r.label.uppercase()}", if (eased) P.run else if (r.score >= 75) P.ok else if (r.score >= 55) P.warn else P.acc)
+                Spacer(Modifier.width(8.dp)); Note(if (eased) "One set fewer per accessory; the hard run is an easy run." else r.advice, size = 12, modifier = Modifier.weight(1f))
             }
+            if (r.score < 55 || eased) { val d = java.time.LocalDate.now().toString(); Btn(if (eased) "Undo ease-off" else "Ease off today", small = true, primary = !eased) { app.save { it.copy(easeDays = if (eased) it.easeDays - d else it.easeDays + d) } }; Spacer(Modifier.height(8.dp)) }
         }
 
         // The day in order
         val condLogged = session?.condLogged() == true
         val runLogged = session?.runLogged() == true
-        val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session?.done == true, runLogged, condLogged)
+        val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session?.done == true, runLogged, condLogged, session?.runLaps ?: "")
         Card(accent = if (day == Weekday.SUN) P.ok else P.acc) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) { MonoText("TODAY · ${day.full().uppercase()}", size = 11); H1(def.title, size = 34) }

@@ -24,6 +24,7 @@ import androidx.glance.unit.ColorProvider
 import com.hybridsix.app.App
 import com.hybridsix.app.MainActivity
 import com.hybridsix.app.data.today
+import com.hybridsix.app.data.exercises
 import com.hybridsix.app.ui.condLogged
 import com.hybridsix.app.ui.dayBlocks
 import com.hybridsix.app.ui.resolveEx
@@ -38,7 +39,7 @@ class WolfWidget : GlanceAppWidget() {
     private suspend fun load(): State {
         val app = App.instance; val s = app.settings.current(); val dao = app.db.dao()
         val t = s.today(); val plan = s.plan; val def = plan.day(t.day); val week = t.week
-        val resolved = def.exercises.map { resolveEx(s, plan, it, week) }
+        val resolved = s.exercises(def).map { resolveEx(s, plan, it, week, t.day) }
         val sets = dao.sets(plan.id, s.cycle, week, t.day.name).first(); val ses = dao.sessions(plan.id, s.cycle).first().firstOrNull { it.week == week && it.day == t.day.name }
         val total = resolved.filter { !it.skipped }.sumOf { it.sets }; val done = sets.count { it.done }
         val blocks = dayBlocks(s, def, week, resolved, done, total, ses?.done == true, ses?.runLogged() == true, ses?.condLogged() == true)

@@ -12,6 +12,7 @@ import com.hybridsix.app.App
 import com.hybridsix.app.data.Settings
 import com.hybridsix.app.data.TimeTrial
 import com.hybridsix.engine.Running
+import com.hybridsix.engine.Predict
 
 @Composable
 fun RunContent(s: Settings) {
@@ -59,6 +60,15 @@ fun RunContent(s: Settings) {
         }
 
         GarminCard(s)
+
+        // Race predictor from the 5 k time (Riegel).
+        Running.parseTime(s.current5k)?.let { t5 ->
+            H2("Race predictor", modifier = Modifier.padding(top = 22.dp))
+            Card {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Predict.races(t5).forEach { r -> KV(Running.formatTime(r.seconds), r.name, if (r.name == "5 km") P.ink else P.run, Modifier.weight(1f)) } }
+                Note("From your ${s.current5k} 5 k. Riegel's formula assumes the endurance is there; add 2–4% if your long runs are under an hour.", size = 12)
+            }
+        }
 
         H2("5 km test", modifier = Modifier.padding(top = 22.dp))
         Card {

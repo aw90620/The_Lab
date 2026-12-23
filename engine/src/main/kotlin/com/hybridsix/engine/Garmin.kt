@@ -3,7 +3,9 @@ package com.hybridsix.engine
 import kotlin.math.*
 
 /** One recorded activity from a Garmin export. Distance in km, duration in seconds, times in UTC epoch seconds. */
-data class Activity(val startUtc: Long, val sport: String, val distanceKm: Double, val seconds: Int, val avgHr: Int?, val title: String = "") {
+data class Lap(val distanceKm: Double, val seconds: Int, val avgHr: Int?) { val paceSecPerKm: Int? get() = if (distanceKm > 0.05) (seconds / distanceKm).roundToInt() else null }
+
+data class Activity(val startUtc: Long, val sport: String, val distanceKm: Double, val seconds: Int, val avgHr: Int?, val title: String = "", val laps: List<Lap> = emptyList()) {
     val paceSecPerKm: Int? get() = if (distanceKm > 0.3) (seconds / distanceKm).roundToInt() else null
     val isRun get() = sport.lowercase().contains("run")
 }
@@ -36,7 +38,7 @@ object Garmin {
         var p = headerSize; val end = min(b.size, headerSize + dataSize)
         data class Field(val num: Int, val size: Int, val base: Int)
         data class Def(val little: Boolean, val global: Int, val fields: List<Field>, val devBytes: Int)
-        val defs = HashMap<Int, Def>(); val out = ArrayList<Activity>()
+        val defs = HashMap<Int, Def>(); val out = ArrayList<Activity>(); val laps = ArrayList<Lap>()
         while (p < end) {
             val h = b[p].toInt() and 0xFF; p++
             val compressed = h and 0x80 != 0
@@ -51,7 +53,7 @@ object Garmin {
                 val d = defs[local] ?: return out
                 var ts: Long? = null; var dist: Double? = null; var secs: Int? = null; var hr: Int? = null; var sport = 0
                 for (f in d.fields) {
-                    if (d.global == 18) when (f.num) {
+                    if (d.global == 18 || d.global == 19) when (f.num) {
                         253 -> ts = u32(b, p, d.little)
                         7 -> secs = (u32(b, p, d.little) / 1000.0).roundToInt()
                         9 -> dist = u32(b, p, d.little) / 100000.0
@@ -61,7 +63,8 @@ object Garmin {
                     p += f.size
                 }
                 p += d.devBytes
-                if (d.global == 18 && dist != null && secs != null) out += Activity((ts ?: 0L) + FIT_EPOCH - secs, if (sport == 1) "running" else "sport $sport", dist, secs, hr)
+                if (d.global == 19 && dist != null && secs != null) laps += Lap(dist, secs, hr)
+                if (d.global == 18 && dist != null && secs != null) { out += Activity((ts ?: 0L) + FIT_EPOCH - secs, if (sport == 1) "running" else "sport $sport", dist, secs, hr, laps = laps.toList()); laps.clear() }
             }
         }
         return out
@@ -75,7 +78,8 @@ object Garmin {
         val secs = Regex("<TotalTimeSeconds>([\\d.]+)").findAll(body).sumOf { it.groupValues[1].toDouble() }.roundToInt()
         val dist = Regex("<DistanceMeters>([\\d.]+)</DistanceMeters>\\s*(?:<MaximumSpeed>|<Calories>)").findAll(body).sumOf { it.groupValues[1].toDouble() } / 1000.0
         val hrs = Regex("<AverageHeartRateBpm>\\s*<Value>(\\d+)").findAll(body).map { it.groupValues[1].toInt() }.toList()
-        Activity(start, m.groupValues[1], dist, secs, hrs.takeIf { it.isNotEmpty() }?.average()?.roundToInt())
+        val laps = Regex("<Lap [^>]*>(.*?)</Lap>", RegexOption.DOT_MATCHES_ALL).findAll(body).map { l -> val lb = l.groupValues[1]; Lap((Regex("<DistanceMeters>([\\d.]+)").find(lb)?.groupValues?.get(1)?.toDouble() ?: 0.0) / 1000.0, (Regex("<TotalTimeSeconds>([\\d.]+)").find(lb)?.groupValues?.get(1)?.toDouble() ?: 0.0).roundToInt(), Regex("<AverageHeartRateBpm>\\s*<Value>(\\d+)").find(lb)?.groupValues?.get(1)?.toInt()) }.toList()
+        Activity(start, m.groupValues[1], dist, secs, hrs.takeIf { it.isNotEmpty() }?.average()?.roundToInt(), laps = laps)
     }.toList()
 
     fun gpx(s: String): List<Activity> {
@@ -130,3 +134,39 @@ object Garmin {
 }
 /** startLocal as yyyyMMdd'T'HHmmss (floating local time). */
 data class IcsEvent(val uid: String, val startLocal: String, val minutes: Int, val title: String, val description: String)
+
+
+/** Scores an interval session rep by rep against a pace band, from the watch's laps. */
+object Intervals {
+    data class Rep(val n: Int, val distanceKm: Double, val seconds: Int, val paceSecPerKm: Int, val verdict: String)   // "on", "fast", "slow"
+    data class Report(val reps: List<Rep>, val on: Int, val summary: String)
+
+    /**
+     * Work reps are laps between 0.6× and 1.4× the rep distance (recovery jogs and warm-up are shorter or slower). A rep is
+     * "on" inside the band ±3 s, "fast" below it, "slow" above. Null when the file has no usable laps.
+     */
+    fun score(laps: List<Lap>, repKm: Double, band: IntRange): Report? {
+        val work = laps.filter { it.distanceKm in repKm * 0.6..repKm * 1.4 && it.paceSecPerKm != null && it.paceSecPerKm!! < band.last + 90 }
+        if (work.size < 2) return null
+        val reps = work.mapIndexed { i, l -> val p = l.paceSecPerKm!!; Rep(i + 1, l.distanceKm, l.seconds, p, if (p < band.first - 3) "fast" else if (p > band.last + 3) "slow" else "on") }
+        val on = reps.count { it.verdict == "on" }
+        val fast = reps.count { it.verdict == "fast" }; val slow = reps.count { it.verdict == "slow" }
+        val summary = when {
+            on == reps.size -> "All ${reps.size} reps on target."
+            fast > 0 && slow > 0 && reps.first().verdict == "fast" -> "Rep 1 too fast, then faded — start on the slow side of the band."
+            slow >= reps.size / 2 -> "$slow of ${reps.size} reps slow — the target may be a touch ambitious this week, or fatigue."
+            fast >= reps.size / 2 -> "$fast of ${reps.size} reps fast and held — the 5 k time is probably out of date; retest."
+            else -> "$on of ${reps.size} on target."
+        }
+        return Report(reps, on, summary)
+    }
+}
+
+/** Race predictions from a recent time (Riegel, exponent 1.06) and sleep debt. */
+object Predict {
+    data class Race(val name: String, val km: Double, val seconds: Int)
+    fun riegel(seconds: Int, fromKm: Double, toKm: Double): Int = (seconds * Math.pow(toKm / fromKm, 1.06)).roundToInt()
+    fun races(fiveKSeconds: Int): List<Race> = listOf("5 km" to 5.0, "10 km" to 10.0, "Half" to 21.0975, "Marathon" to 42.195).map { (n, km) -> Race(n, km, riegel(fiveKSeconds, 5.0, km)) }
+    /** Hours short of the target over the window, e.g. 7 nights × 7.5 h. Positive = in debt. */
+    fun sleepDebt(avgHours: Double, nights: Int, targetHours: Double = 7.5): Double = (targetHours - avgHours) * nights
+}

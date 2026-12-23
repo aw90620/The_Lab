@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hybridsix.app.App
 import com.hybridsix.app.data.SessionLog
 import com.hybridsix.app.data.Settings
+import com.hybridsix.app.data.exercises
 import com.hybridsix.engine.ExerciseDef
 import com.hybridsix.engine.Plans
 import com.hybridsix.engine.Weekday
@@ -32,7 +33,7 @@ import com.hybridsix.engine.Weekday
 fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     val app = App.instance; val dao = app.db.dao()
     val plan = s.plan; val def = plan.day(day)
-    val resolved = remember(week, day, s) { def.exercises.map { resolveEx(s, plan, it, week) } }
+    val resolved = remember(week, day, s) { s.exercises(def).map { resolveEx(s, plan, it, week, day) } }
     val setsLoaded by dao.sets(plan.id, s.cycle, week, day.name).collectAsStateWithLifecycle(null)
     val sessionsLoaded by dao.sessions(plan.id, s.cycle).collectAsStateWithLifecycle(null)
     val sets = setsLoaded ?: emptyList(); val sessions = sessionsLoaded ?: emptyList()
@@ -40,7 +41,7 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     fun save(f: (SessionLog) -> SessionLog) = app.io { dao.upsert(f(session)) }
     val totalSets = resolved.filter { !it.skipped }.sumOf { it.sets }
     val doneSets = sets.count { it.done }
-    val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session.done, session.runLogged(), session.condLogged())
+    val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session.done, session.runLogged(), session.condLogged(), session.runLaps)
     var step by rememberSaveable(plan.id, week, day) { mutableStateOf(-1) }
     var liftOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(setsLoaded != null && sessionsLoaded != null) { if (step < 0 && setsLoaded != null && sessionsLoaded != null) { step = blocks.indexOfFirst { !it.done }.let { if (it < 0) blocks.size else it }; if (blocks.getOrNull(step)?.kind == "lift") liftOpen = true } }
@@ -82,6 +83,7 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                         Note(ri.text, color = P.ink, size = 15)
                         ri.stats.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { pair.forEach { (v, l) -> Stat(v, l, Modifier.weight(1f), P.run) } } }
                         if (ri.warmup.isNotBlank()) { Spacer(Modifier.height(6.dp)); Note(ri.warmup, size = 12) }
+                        lapsLine(session.runLaps)?.let { Spacer(Modifier.height(8.dp)); MonoText(it, color = P.ink, size = 12); lapsSummary(session.runLaps)?.let { sm -> Note(sm, color = P.ink, size = 13) } }
                     }
                     Card {
                         MonoText("LOG (OPTIONAL)", size = 11)
@@ -97,7 +99,7 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                 }
                 "lift" -> {
                     Card {
-                        def.exercises.forEachIndexed { i, e -> val r = resolved[i]; if (!r.skipped) Row(Modifier.fillMaxWidth().clickable { guideFor = e }.padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) { Note(r.name, color = P.ink, size = 15); MonoText((r.targetKg?.let { (if (e.lift == "pu" || e.lift == "chin") "+" else "") + it.kg() + " kg · " } ?: "") + "${r.sets}×${r.reps}", color = P.ink, size = 13) } }
+                        s.exercises(def).forEachIndexed { i, e -> val r = resolved[i]; if (!r.skipped) Row(Modifier.fillMaxWidth().clickable { guideFor = e }.padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) { Note(r.name, color = P.ink, size = 15); MonoText((r.targetKg?.let { (if (e.lift == "pu" || e.lift == "chin") "+" else "") + it.kg() + " kg · " } ?: "") + "${r.sets}×${r.reps}", color = P.ink, size = 13) } }
                     }
                     Spacer(Modifier.height(4.dp))
                     Btn(if (doneSets > 0) "Continue lifting" else "Start lifting", primary = true, modifier = Modifier.fillMaxWidth()) { liftOpen = true }

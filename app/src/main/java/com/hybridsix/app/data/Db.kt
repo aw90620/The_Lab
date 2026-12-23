@@ -32,6 +32,8 @@ data class SessionLog(
     val condTime: String = "", val condRounds: String = "", val condNotes: String = "",
     val runA: String = "", val runDistance: String = "", val runHr: String = "", val runNotes: String = "",
     @ColumnInfo(defaultValue = "athx") val plan: String = "athx",
+    /** Rep-by-rep verdicts from the watch's laps: "4:18 on|4:27 on|4:41 slow" then "||summary". */
+    @ColumnInfo(defaultValue = "") val runLaps: String = "",
 ) {
     companion object { fun id(plan: String, cycle: Int, week: Int, day: String) = "$plan|$cycle|$week|$day" }
 }
@@ -138,7 +140,7 @@ interface LogDao {
 
 @Database(
     entities = [SetLog::class, SessionLog::class, RecoveryTick::class, Food::class, FoodEntry::class, CheckInRow::class, TimeTrial::class, Photo::class],
-    version = 4, exportSchema = false,
+    version = 5, exportSchema = false,
 )
 abstract class AppDb : RoomDatabase() {
     abstract fun dao(): LogDao
@@ -156,7 +158,10 @@ abstract class AppDb : RoomDatabase() {
         private val M3_4 = object : androidx.room.migration.Migration(3, 4) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) { db.execSQL("CREATE TABLE IF NOT EXISTS photo (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, date TEXT NOT NULL, file TEXT NOT NULL, note TEXT NOT NULL, weightKg TEXT NOT NULL)") }
         }
+        private val M4_5 = object : androidx.room.migration.Migration(4, 5) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) { db.execSQL("ALTER TABLE session ADD COLUMN runLaps TEXT NOT NULL DEFAULT ''") }
+        }
         fun build(context: Context): AppDb =
-            Room.databaseBuilder(context, AppDb::class.java, "hybridsix.db").addMigrations(M1_2, M2_3, M3_4).fallbackToDestructiveMigration().build()
+            Room.databaseBuilder(context, AppDb::class.java, "hybridsix.db").addMigrations(M1_2, M2_3, M3_4, M4_5).fallbackToDestructiveMigration().build()
     }
 }

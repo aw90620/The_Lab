@@ -22,10 +22,24 @@ import com.hybridsix.app.data.Settings
 import com.hybridsix.engine.ExerciseDef
 import com.hybridsix.engine.Plans
 import com.hybridsix.engine.Programme
+import com.hybridsix.engine.Weekday
+import com.hybridsix.app.data.exercises
+import com.hybridsix.app.data.isEased
+import com.hybridsix.app.data.toDisplay
+import com.hybridsix.app.data.fromDisplay
 
-/** Plans.resolve plus the user's swap: a chosen alternative replaces the name, logs stay under the plan's id. */
-fun resolveEx(s: Settings, plan: Programme, e: ExerciseDef, week: Int): Plans.Resolved {
-    val r = Plans.resolve(plan, e, week, s.liftConfigs, s.deloadWeek)
+/** The built-in guide, or a thin one for your own exercises. */
+fun Settings.guide(id: String): com.hybridsix.engine.ExerciseGuide? = Plans.guide[id] ?: customExercises[id]?.let { c -> com.hybridsix.engine.ExerciseGuide(c.name, c.muscles, c.pattern, "", emptyList(), "", emptyList(), c.name) }
+
+/** kg → the display unit, as text. */
+fun Settings.dk(kg: Double): String = toDisplay(kg).let { if (units == "lb") Math.round(it).toString() else it.kg() }
+fun Settings.dkStr(kg: String): String = kg.d()?.let { dk(it) } ?: kg
+fun Settings.fromDk(v: String): String = if (units == "lb") v.d()?.let { fromDisplay(it).kg() } ?: v else v
+
+/** Plans.resolve plus the user's swap and an eased day: a chosen alternative replaces the name, logs stay under the plan's id. */
+fun resolveEx(s: Settings, plan: Programme, e: ExerciseDef, week: Int, day: Weekday? = null): Plans.Resolved {
+    var r = Plans.resolve(plan, e, week, s.liftConfigs, s.deloadWeek)
+    if (day != null && s.isEased(s.start.plusWeeks((week - 1).toLong()).plusDays(day.ordinal.toLong())) && !e.isMainLift && !r.skipped && r.sets > 1) r = r.copy(sets = r.sets - 1)
     val sw = s.swaps[e.id] ?: return r
     val prefix = Regex("^[A-D]\\d ").find(r.name)?.value ?: ""
     return r.copy(name = prefix + sw)
@@ -53,7 +67,7 @@ fun Diagram(pattern: String, modifier: Modifier = Modifier) {
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun ExerciseSheet(s: Settings, e: ExerciseDef, onDismiss: () -> Unit) {
-    val g = Plans.guide[e.id]
+    val g = s.guide(e.id)
     val ctx = LocalContext.current; val app = App.instance
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = P.card) {

@@ -306,3 +306,22 @@ class ReadinessTest {
         org.junit.jupiter.api.Assertions.assertEquals(70, Readiness.score(null, null, null, null, null, null).score)
     }
 }
+
+
+class IntervalsTest {
+    @org.junit.jupiter.api.Test fun scoring() {
+        // 5 × 1 km at a 265–270 s/km band with 400 m jogs between; rep 1 fast, rep 4 slow.
+        val laps = listOf(Lap(1.0, 258, 170), Lap(0.4, 180, 140), Lap(1.0, 267, 174), Lap(0.4, 182, 141), Lap(1.0, 269, 176), Lap(0.4, 185, 142), Lap(1.0, 281, 177), Lap(0.4, 180, 141), Lap(1.0, 268, 178))
+        val r = Intervals.score(laps, 1.0, 265..270)!!
+        org.junit.jupiter.api.Assertions.assertEquals(5, r.reps.size); org.junit.jupiter.api.Assertions.assertEquals(listOf("fast", "on", "on", "slow", "on"), r.reps.map { it.verdict }); org.junit.jupiter.api.Assertions.assertEquals(3, r.on)
+        org.junit.jupiter.api.Assertions.assertNull(Intervals.score(listOf(Lap(5.0, 1500, 150)), 1.0, 265..270))
+    }
+    @org.junit.jupiter.api.Test fun predictAndSleep() {
+        val r = Predict.races(25 * 60); org.junit.jupiter.api.Assertions.assertEquals(1500, r[0].seconds); org.junit.jupiter.api.Assertions.assertEquals(3127, r[1].seconds)   // 25:00 → 52:07
+        org.junit.jupiter.api.Assertions.assertEquals(3.5, Predict.sleepDebt(7.0, 7), 1e-9)
+    }
+    @org.junit.jupiter.api.Test fun tcxLaps() {
+        val tcx = """<TrainingCenterDatabase><Activities><Activity Sport="Running"><Id>2026-12-21T07:05:00.000Z</Id><Lap StartTime="x"><TotalTimeSeconds>268.0</TotalTimeSeconds><DistanceMeters>1000.0</DistanceMeters><Calories>60</Calories></Lap><Lap StartTime="y"><TotalTimeSeconds>180.0</TotalTimeSeconds><DistanceMeters>400.0</DistanceMeters><Calories>20</Calories></Lap></Activity></Activities></TrainingCenterDatabase>"""
+        val a = Garmin.tcx(tcx).single(); org.junit.jupiter.api.Assertions.assertEquals(2, a.laps.size); org.junit.jupiter.api.Assertions.assertEquals(268, a.laps[0].paceSecPerKm)
+    }
+}

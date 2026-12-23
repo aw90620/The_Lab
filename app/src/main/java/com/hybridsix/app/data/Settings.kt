@@ -36,6 +36,13 @@ data class ModeSetting(
 
 /** Everything on the Setup screen, stored as one JSON document in DataStore. */
 @Serializable
+data class CustomEx(val id: String, val name: String, val sets: Int = 3, val reps: String = "10", val rest: Int = 90, val muscles: List<String> = emptyList(), val pattern: String = "", val noLoad: Boolean = false, val repLabel: String = "reps") {
+    fun toDef() = com.hybridsix.engine.ExerciseDef(id = id, name = name, sets = sets, reps = reps, rest = rest, noLoad = noLoad, repLabel = repLabel)
+}
+@Serializable
+data class DayEdit(val removed: List<String> = emptyList(), val added: List<String> = emptyList(), val order: List<String> = emptyList())
+
+@Serializable
 data class Settings(
     val onboarded: Boolean = false,
     val planId: String = "athx",
@@ -71,6 +78,14 @@ data class Settings(
     val restBeeps: Boolean = true,
     /** Vibration patterns for set done / PR / rest over. */
     val haptics: Boolean = true,
+    /** "kg" or "lb" for display and entry; storage is always kg. */
+    val units: String = "kg",
+    /** Your own exercises, by id ("c:..."). */
+    val customExercises: Map<String, CustomEx> = emptyMap(),
+    /** Per plan day ("planId|MON"): removed ids, added ids, and the order. */
+    val dayEdits: Map<String, DayEdit> = emptyMap(),
+    /** Dates (yyyy-mm-dd) on which you chose to ease off: one set fewer per accessory, hard run becomes easy. */
+    val easeDays: List<String> = emptyList(),
     val remindCheckIn: Boolean = false,
     val remindSupplements: Boolean = false,
     /** Exercise id → chosen alternative name (shown in place of the plan's exercise; logs stay under the same id). */
@@ -138,3 +153,16 @@ class SettingsStore(private val context: Context) {
     suspend fun replace(s: Settings) = update { s }
     suspend fun current(): Settings = flow.first()
 }
+
+
+/** The day's exercises after your edits: removed ones gone, your additions appended, then your order. */
+fun Settings.exercises(def: com.hybridsix.engine.DayDef): List<com.hybridsix.engine.ExerciseDef> {
+    val e = dayEdits[plan.id + "|" + def.day.name] ?: return def.exercises
+    val base = def.exercises.filter { it.id !in e.removed } + e.added.mapNotNull { customExercises[it]?.toDef() }
+    if (e.order.isEmpty()) return base
+    val byId = base.associateBy { it.id }
+    return e.order.mapNotNull { byId[it] } + base.filter { it.id !in e.order }
+}
+fun Settings.isEased(date: java.time.LocalDate = java.time.LocalDate.now()) = date.toString() in easeDays
+fun Settings.toDisplay(kg: Double) = if (units == "lb") kg * 2.2046226 else kg
+fun Settings.fromDisplay(v: Double) = if (units == "lb") v / 2.2046226 else v

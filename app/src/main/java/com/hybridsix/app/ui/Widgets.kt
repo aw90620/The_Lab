@@ -38,8 +38,8 @@ fun H3(text: String, size: Int = 22) =
     Text(text.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = size.sp, color = P.ink, lineHeight = (size * 1.0).sp)
 
 @Composable
-fun Note(text: String, color: Color = P.mute, size: Int = 13) =
-    Text(text, fontFamily = Body, fontSize = size.sp, color = color, lineHeight = (size * 1.4).sp)
+fun Note(text: String, color: Color = P.mute, size: Int = 13, modifier: Modifier = Modifier) =
+    Text(text, fontFamily = Body, fontSize = size.sp, color = color, lineHeight = (size * 1.4).sp, modifier = modifier)
 
 @Composable
 fun MonoText(text: String, color: Color = P.mute, size: Int = 12, weight: FontWeight = FontWeight.Medium, modifier: Modifier = Modifier) =

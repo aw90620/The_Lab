@@ -26,6 +26,7 @@ import com.hybridsix.app.data.Backup
 import com.hybridsix.app.data.Settings
 import com.hybridsix.app.data.Sync
 import com.hybridsix.engine.Readiness
+import com.hybridsix.engine.Predict
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -100,7 +101,8 @@ suspend fun readHealthRuns(ctx: Context): List<com.hybridsix.engine.Activity> {
     return sessions.mapNotNull { ses ->
         val agg = c.aggregate(AggregateRequest(setOf(DistanceRecord.DISTANCE_TOTAL, HeartRateRecord.BPM_AVG), TimeRangeFilter.between(ses.startTime, ses.endTime)))
         val km = agg[DistanceRecord.DISTANCE_TOTAL]?.inKilometers ?: return@mapNotNull null
-        com.hybridsix.engine.Activity(ses.startTime.epochSecond, "running", km, ChronoUnit.SECONDS.between(ses.startTime, ses.endTime).toInt(), agg[HeartRateRecord.BPM_AVG]?.toInt(), ses.title ?: "")
+        val laps = ses.laps.mapNotNull { l -> val d = l.length?.inKilometers ?: return@mapNotNull null; com.hybridsix.engine.Lap(d, ChronoUnit.SECONDS.between(l.startTime, l.endTime).toInt(), null) }
+        com.hybridsix.engine.Activity(ses.startTime.epochSecond, "running", km, ChronoUnit.SECONDS.between(ses.startTime, ses.endTime).toInt(), agg[HeartRateRecord.BPM_AVG]?.toInt(), ses.title ?: "", laps)
     }
 }
 
@@ -133,6 +135,7 @@ fun HealthCard(s: Settings, soreness: Int?) {
             KV(s.healthRhr?.toString() ?: "–", "rest HR" + (s.healthRhrBase?.let { " (base $it)" } ?: ""), P.ink, Modifier.weight(1f))
         }
         Spacer(Modifier.height(6.dp)); Note(r.advice, color = P.ink, size = 13)
+        s.healthSleepAvg?.let { avg -> val debt = Predict.sleepDebt(avg, 7); MonoText("7-night average %.1f h · %s".format(avg, if (debt > 1.0) "sleep debt %.1f h vs 7.5".format(debt) else "no sleep debt"), color = if (debt > 3.5) P.warn else P.mute, size = 11) }
         if (r.parts.isNotEmpty()) MonoText(r.parts.joinToString(" · ") { "${it.first} ${it.second}" }, size = 11)
         Spacer(Modifier.height(8.dp))
         when {

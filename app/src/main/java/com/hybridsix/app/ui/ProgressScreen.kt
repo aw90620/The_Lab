@@ -58,7 +58,7 @@ fun ProgressScreen(s: Settings) {
             val thisWeek = s.today().week.coerceIn(1, 6)
             val counts = linkedMapOf<String, Int>()
             allSets.filter { it.week == thisWeek && it.done && !it.exerciseId.startsWith("wu:") }.forEach { log ->
-                Plans.guide[log.exerciseId]?.muscles?.take(2)?.forEach { m -> counts[m] = (counts[m] ?: 0) + 1 }
+                s.guide(log.exerciseId)?.muscles?.take(2)?.forEach { m -> counts[m] = (counts[m] ?: 0) + 1 }
             }
             if (counts.isNotEmpty()) {
                 H2("Sets by muscle · W$thisWeek", modifier = Modifier.padding(top = 22.dp))
