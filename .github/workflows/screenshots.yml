@@ -20,7 +20,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.13" }
       - name: Build debug APK
-        run: gradle :app:assembleDebug --no-daemon
+        run: VERSION_NAME=$(cat VERSION).$GITHUB_RUN_NUMBER VERSION_CODE=$GITHUB_RUN_NUMBER gradle :app:assembleDebug --no-daemon
       - name: Run on emulator and capture every screen
         uses: reactivecircus/android-emulator-runner@v2
         with:

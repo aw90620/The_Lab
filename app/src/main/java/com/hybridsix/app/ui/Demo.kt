@@ -16,7 +16,7 @@ object Demo {
             healthOn = kind.startsWith("demo"), healthAt = if (kind.startsWith("demo")) System.currentTimeMillis() else 0, healthSleepH = 7.2, healthRhr = 52, healthRhrBase = 54, healthHrv = 61.0, healthHrvBase = 58.0,
             healthKcal = 2140, healthActiveKcal = 610, healthSteps = 8420, healthBurnDay = today) }
         val dao = app.db.dao()
-        val wed = SessionLog(SessionLog.id("athx", 1, 1, "WED"), 1, 1, "WED", plan = "athx", runSwap = "Stairmaster", watch = "2460|142|160|410|Stairmaster|", runA = "41", runHr = "142", runNotes = "health")
+        val wed = SessionLog(SessionLog.id("athx", 1, 1, "MON"), 1, 1, "MON", plan = "athx", runSwap = "Stairmaster", watch = "2460|142|160|410|Stairmaster|", runA = "41", runHr = "142", runNotes = "health")
         dao.upsert(wed)
         if (kind == "demo-food") dao.insert(FoodEntry(date = today, foodId = "oats", name = "Oats", servings = 1.0, protein = 13.0, carbs = 60.0, fat = 7.0, ts = System.currentTimeMillis()))
     }
