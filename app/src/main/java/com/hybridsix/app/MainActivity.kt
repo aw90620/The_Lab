@@ -38,6 +38,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hybridsix.app.data.Settings
 import com.hybridsix.app.ui.*
 import com.hybridsix.engine.Weekday
+import com.hybridsix.app.BuildConfig
+
+/** Launch flags for the screenshot harness. */
+object LaunchTab { var tab: String? = null; var day: String? = null }
 
 enum class Tab(val label: String) { TODAY("Today"), TRAIN("Train"), FUEL("Fuel"), PROG("Progress"), LIB("Library"), SETUP("Setup") }
 
@@ -46,6 +50,8 @@ class MainActivity : ComponentActivity() {
     override fun onStop() { super.onStop(); App.instance.io { com.hybridsix.app.ui.autoSync(this@MainActivity); com.hybridsix.app.widget.WolfWidget.refresh(this@MainActivity) } }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Screenshot harness (debug builds only): `am start --es seed demo --es tab TRAIN --es day WED` seeds a demo state and opens that tab.
+        if (BuildConfig.DEBUG) { intent.getStringExtra("seed")?.let { com.hybridsix.app.ui.Demo.seed(this, it) }; LaunchTab.tab = intent.getStringExtra("tab"); LaunchTab.day = intent.getStringExtra("day") }
         val crashFile = java.io.File(filesDir, "crash.txt")
         setContent {
             var crash by remember { mutableStateOf(if (crashFile.exists()) crashFile.readText() else null) }
@@ -93,7 +99,7 @@ fun Root() {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Shell(s: Settings) {
-    var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
+    var tab by rememberSaveable { mutableStateOf(LaunchTab.tab?.let { runCatching { Tab.valueOf(it) }.getOrNull() } ?: Tab.TODAY) }
     var workoutKey by rememberSaveable { mutableStateOf("") }
     val workout: Pair<Int, Weekday>? = workoutKey.split("|").takeIf { it.size == 2 }?.let { it[0].toIntOrNull()?.let { w -> runCatching { Weekday.valueOf(it[1]) }.getOrNull()?.let { d -> w to d } } }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -134,7 +140,7 @@ fun Shell(s: Settings) {
         Box(Modifier.weight(1f)) {
             when (tab) {
                 Tab.TODAY -> TodayScreen(s, onOpen = { tab = it }, onStartWorkout = { wk, d -> workoutKey = "$wk|${d.name}" })
-                Tab.TRAIN -> TrainScreen(s, onStart = { wk, d -> workoutKey = "$wk|${d.name}" })
+                Tab.TRAIN -> TrainScreen(s, onStart = { wk, d -> workoutKey = "$wk|${d.name}" }, initialDay = LaunchTab.day?.let { runCatching { Weekday.valueOf(it) }.getOrNull() })
                 Tab.FUEL -> FuelScreen(s)
                 Tab.PROG -> ProgressScreen(s)
                 Tab.LIB -> LibraryScreen(s)

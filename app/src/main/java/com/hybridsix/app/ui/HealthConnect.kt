@@ -35,16 +35,19 @@ fun ConnectHealthButton(s: Settings, label: String = "Connect Health Connect", p
 /** A one-time prompt on Today until Health Connect is connected (or dismissed): what it feeds, and the button. */
 @Composable
 fun HealthPrompt(s: Settings) {
-    if (s.healthOn || s.healthPromptSeen) return
+    val ctx = LocalContext.current
+    var missing by remember { mutableStateOf(false) }
+    LaunchedEffect(s.healthOn, s.healthAt) { missing = s.healthOn && runCatching { HealthConnectClient.getSdkStatus(ctx) == HealthConnectClient.SDK_AVAILABLE && HC_PERMS.any { it !in HealthConnectClient.getOrCreate(ctx).permissionController.getGrantedPermissions() } }.getOrDefault(false) }
+    if ((s.healthOn && !missing) || (!s.healthOn && s.healthPromptSeen)) return
     val app = App.instance; var msg by remember { mutableStateOf("") }
     Card(accent = P.ok) {
         MonoText("PHONE + WATCH", size = 11)
-        H3("Connect Health Connect")
+        H3(if (missing) "Allow steps & calories" else "Connect Health Connect")
         Note("Steps and calories burned today, the watch's workouts (minutes, heart rate, calories on the share card), sleep, HRV and resting HR for readiness. One permission screen; Garmin Connect must have Health Connect switched on.", color = P.ink, size = 14)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ConnectHealthButton(s) { msg = it }
-            Btn("Not now", small = true) { app.save { it.copy(healthPromptSeen = true) } }
+            ConnectHealthButton(s, if (missing) "Allow steps & calories" else "Connect Health Connect") { msg = it; missing = false }
+            if (!missing) Btn("Not now", small = true) { app.save { it.copy(healthPromptSeen = true) } }
         }
         if (msg.isNotBlank()) Note(msg, color = P.ink, size = 12, modifier = Modifier.padding(top = 6.dp))
     }

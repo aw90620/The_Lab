@@ -27,11 +27,11 @@ import kotlinx.coroutines.delay
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }) {
+fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }, initialDay: Weekday? = null) {
     val app = App.instance; val dao = app.db.dao(); val ctx = LocalContext.current
     val today = remember(s.startDate) { s.today() }
     var week by rememberSaveable { mutableStateOf(today.week) }
-    var dayIdx by rememberSaveable { mutableStateOf(today.day.ordinal) }
+    var dayIdx by rememberSaveable { mutableStateOf((initialDay ?: today.day).ordinal) }
     val day = Weekday.values()[dayIdx]
     val plan = s.plan
     val def = plan.day(day)

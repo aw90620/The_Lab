@@ -1,5 +1,10 @@
 # The Lab — changelog
 
+## v1.55 — Visible
+- "New in this version" card at the top of Today after every update: what changed, and the one button it needs (Connect Health Connect / Allow steps & calories). Dismiss with Got it.
+- If Health Connect was connected before 1.50, the steps & calories permission was never asked for and today's burn stayed empty. Today now asks for it directly.
+- Screenshots: every build now captures Today, Train, Fuel, Progress and Setup on an emulator (Actions → Screenshots), so changes are shown, not described.
+
 ## v1.54 — Health Connect where you need it
 - Connecting Health Connect was only possible from a card under Progress, so the watch data, today's burn and "Pull from the watch" never appeared. Now: a one-time prompt on Today, a Connect button under Fuel targets, on the replacement card and on the session summary. Partial permission grants are accepted; connecting reads everything once and reports what it got.
 
