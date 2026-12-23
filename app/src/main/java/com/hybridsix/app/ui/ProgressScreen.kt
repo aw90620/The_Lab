@@ -61,10 +61,10 @@ fun ProgressScreen(s: Settings) {
         AnalyticsSection(s, allSets, sessions, bw, s.today().week.coerceIn(1, 6))
         H2("Estimated 1RM (kg)", modifier = Modifier.padding(top = 22.dp), key = "estimated-1rm-kg")
         Card {
+            val liftChanges = ArrayList<Pair<String, Double?>>()
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 Column {
                     Row { Cell("Lift", 150, head = true); (1..6).forEach { Cell("W$it", 58, head = true) }; Cell("Change", 70, head = true) }
-                    val liftChanges = ArrayList<Pair<String, Double?>>()
                     (plan.lifts.map { it.id to (if (it.id == "dl") listOf("dl", "dl2") else listOf(it.id)) }).forEach { (k, ids) ->
                         val vals = (1..6).map { w ->
                             val logged = allSets.filter { it.week == w && it.exerciseId in ids }.map { LoggedSet(it.kg.d(), it.reps.i() ?: 0, it.done) }
