@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -73,7 +74,9 @@ fun ExerciseSheet(s: Settings, e: ExerciseDef, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = P.card) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
             val shown = s.swaps[e.id] ?: g?.name ?: e.name ?: e.id
-            H2(shown, size = 24)
+            var hist by remember { mutableStateOf(false) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Box(Modifier.weight(1f)) { H2(shown, size = 24) }; Btn("History", small = true) { hist = true } }
+            if (hist) HistorySheet(s, e.id, shown) { hist = false }
             if (g == null) { Note("No guide for this one yet.", size = 13) }
             else {
                 Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { g.muscles.take(4).forEach { Pill(it.uppercase(), P.mute) } }

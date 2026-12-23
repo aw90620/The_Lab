@@ -1,3 +1,7 @@
+## v1.37 — History and drag
+- Exercise history sheet: tap the exercise name (or HISTORY) in a workout, or History in any guide. One page per session, swipe between them, trend bars across the top, every set with e1RM and the PR marked.
+- Day editor: hold ☰ and drag to reorder exercises; rows shift live.
+
 ## v1.36 — Feel
 - Ticks spring, macro bars and the week ring animate, the rest banner slides in with a progress line.
 - A PR gets its moment: pulsing gold "NEW PR" card the instant the set is ticked.

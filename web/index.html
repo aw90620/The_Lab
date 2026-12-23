@@ -54,6 +54,9 @@ a.btn{text-decoration:none;color:var(--ink)}.btn{padding:11px 16px;border-radius
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}.btn.on{background:var(--ok);border-color:var(--ok);color:#fff}
 .btn.sm{padding:8px 12px;font-size:13px}.btn.w{display:block;width:100%;text-align:center}.btn:disabled{opacity:.4}
 .btn.dark{background:var(--accInk);border-color:var(--accInk);color:var(--acc)}
+.grip{flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--mute);font-size:18px;cursor:grab;touch-action:none;user-select:none}.edrow{transition:transform .15s}.edrow.dragging{transition:none;background:var(--inset);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.35);position:relative;z-index:2}
+.hbars{display:flex;gap:3px;align-items:flex-end;height:36px;margin:10px 0 8px}.hbars i{flex:1;background:var(--inset);border-radius:2px;cursor:pointer}.hbars i.cur,.hbars i:hover{background:var(--acc)}
+.hpages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:16px}.hpage{flex:0 0 100%;scroll-snap-align:start}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.chips::-webkit-scrollbar{display:none}
 .chip{flex:1 0 auto;min-width:44px;padding:8px 10px;border:1px solid var(--line);background:var(--card);border-radius:6px;font:600 13px var(--mono);text-align:center;position:relative}
 .chip.on{background:var(--acc);color:var(--accInk);border-color:var(--acc)}.chip.cur:not(.on){border-color:var(--acc);color:var(--acc)}

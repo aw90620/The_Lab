@@ -4,6 +4,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.hybridsix.app.App
@@ -26,13 +30,29 @@ fun DayEditor(s: Settings, def: DayDef, onClose: () -> Unit) {
 
     Card {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { H3("Edit ${def.day.full()}"); Btn("Done", primary = true, small = true) { onClose() } }
-        Note("Main lifts can't be removed — they drive the loads. Everything else: ↑ ↓ to reorder, ✕ to drop.", size = 12)
-        list.forEachIndexed { i, e ->
+        Note("Main lifts can't be removed — they drive the loads. Hold ☰ and drag to reorder, ✕ to drop.", size = 12)
+        // Drag to reorder: track the dragged index and its offset; rows shift live, order is saved on release.
+        var dragFrom by remember { mutableStateOf(-1) }; var dragTo by remember { mutableStateOf(-1) }; var dragY by remember { mutableStateOf(0f) }
+        val rowPx = with(androidx.compose.ui.platform.LocalDensity.current) { 52.dp.toPx() }
+        val shown = if (dragFrom >= 0 && dragTo >= 0 && dragFrom != dragTo) list.toMutableList().also { it.add(dragTo, it.removeAt(dragFrom)) } else list
+        shown.forEachIndexed { i, e ->
             val name = e.name ?: s.plan.lift(e.lift!!).name
-            Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Column(Modifier.weight(1f)) { Note(name, color = P.ink, size = 14); MonoText((if (e.isMainLift) "main lift · " else "") + (e.sets?.let { "$it×${e.reps}" } ?: e.schedule?.getOrNull(0)?.let { "${it.sets}×${it.reps}" } ?: "") + (if (e.id.startsWith("c:")) " · yours" else ""), size = 11) }
-                Btn("↑", small = true, enabled = i > 0) { val o = order().toMutableList(); o.add(i - 1, o.removeAt(i)); save(edit.copy(order = o)) }
-                Btn("↓", small = true, enabled = i < list.size - 1) { val o = order().toMutableList(); o.add(i + 1, o.removeAt(i)); save(edit.copy(order = o)) }
+            val dragging = dragFrom >= 0 && i == dragTo
+            Row(
+                Modifier.fillMaxWidth().padding(top = 6.dp).height(46.dp)
+                    .graphicsLayer { translationY = if (dragging) dragY else 0f; shadowElevation = if (dragging) 12f else 0f; scaleX = if (dragging) 1.02f else 1f; scaleY = if (dragging) 1.02f else 1f }
+                    .background(if (dragging) P.inset else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(8.dp)),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(Modifier.size(36.dp).pointerInput(list) {
+                    androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress(
+                        onDragStart = { dragFrom = i; dragTo = i; dragY = 0f },
+                        onDrag = { change, d -> change.consume(); dragY += d.y; val steps = (dragY / rowPx).let { if (it > 0) kotlin.math.floor(it) else kotlin.math.ceil(it) }.toInt(); val nt = (dragFrom + steps).coerceIn(0, list.size - 1); dragTo = nt },
+                        onDragEnd = { if (dragFrom >= 0 && dragTo >= 0 && dragFrom != dragTo) { val o = order().toMutableList(); o.add(dragTo, o.removeAt(dragFrom)); save(edit.copy(order = o)) }; dragFrom = -1; dragTo = -1; dragY = 0f },
+                        onDragCancel = { dragFrom = -1; dragTo = -1; dragY = 0f },
+                    )
+                }, contentAlignment = Alignment.Center) { MonoText("☰", color = P.mute, size = 18) }
+                Column(Modifier.weight(1f)) { Note(name, color = P.ink, size = 14); MonoText((if (e.isMainLift) "main lift · " else "") + (e.sets?.let { "$it×${e.reps}" } ?: e.schedule?.getOrNull(0)?.let { "${it.sets}×${it.reps}" } ?: "") + (if (e.id.startsWith("c:")) " · yours" else ""), size = 10) }
                 Btn("✕", small = true, enabled = !e.isMainLift) { if (e.id in edit.added) save(edit.copy(added = edit.added - e.id, order = edit.order - e.id)) else save(edit.copy(removed = edit.removed + e.id, order = edit.order - e.id)) }
             }
         }
