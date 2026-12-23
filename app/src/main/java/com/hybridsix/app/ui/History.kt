@@ -69,7 +69,7 @@ fun PhotosSection(s: Settings, latestWeight: Double?) {
     var a by remember { mutableStateOf<Long?>(null) }; var b by remember { mutableStateOf<Long?>(null) }
     var selected by remember { mutableStateOf<Photo?>(null) }
 
-    H2("Progress photos", modifier = Modifier.padding(top = 22.dp))
+    H2("Progress photos", modifier = Modifier.padding(top = 22.dp), key = "progress-photos")
     Card {
         Note("Same spot, same light, same pose — front, side, back. Sunday morning after the weigh-in is the habit.", size = 12)
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -122,7 +122,7 @@ fun HistorySection(s: Settings, sessions: List<SessionLog>, allSets: List<SetLog
     var month by remember { mutableStateOf(YearMonth.now()) }
     var open by remember { mutableStateOf<LocalDate?>(null) }
     fun info(d: LocalDate): Triple<Int, Weekday, DayDef>? { val t = s.today(d); return if (t.started && !t.complete) Triple(t.week, t.day, plan.day(t.day)) else null }
-    H2("History")
+    H2("History", key = "history")
     Card {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Btn("‹", small = true) { month = month.minusMonths(1) }
@@ -213,7 +213,7 @@ fun GarminCard(s: Settings) {
         if (runs.isEmpty()) { result = "No runs found in $name (${acts.size} activities)."; return@rememberLauncherForActivityResult }
         app.io { val (n, lines) = applyRuns(s, dao, runs, "garmin"); result = "Imported $n run${if (n == 1) "" else "s"}:\n" + lines.joinToString("\n") }
     }
-    H2("Garmin", modifier = Modifier.padding(top = 22.dp))
+    H2("Garmin", modifier = Modifier.padding(top = 22.dp), key = "garmin")
     Card(accent = P.run) {
         Note(if (s.healthOn) "Runs arrive by themselves through Health Connect each time the app opens. The file import below is the fallback for anything older." else "Connect Health Connect (Progress → Readiness) and runs arrive by themselves. Until then, import files from Garmin Connect: open the run → ⋯ → Export (TCX / GPX / Original), or Activities → Export CSV for the lot.", color = P.ink, size = 13)
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

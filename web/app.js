@@ -630,6 +630,23 @@ function importText(t) { let o; try { o = JSON.parse(String(t || '').trim()); } 
 /* ---------- Render ---------- */
 function applyTheme() { const t = S.cfg.theme; const dark = t === 'light' ? false : t === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : true; document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light'); document.querySelector('meta[name=theme-color]').content = dark ? '#141416' : '#FBF9F5'; }
 const TABS = [['today', 'Today'], ['train', 'Train'], ['fuel', 'Fuel'], ['prog', 'Progress'], ['lib', 'Library'], ['setup', 'Setup']];
+/* Foldable sections: every .h2 on a page gets a chevron; tapping folds everything after it up to the next .h2.
+   The folded set lives in settings so it syncs with the phone. */
+function applyFolds(v) {
+  if (!S.cfg.onboarded || ui.workout || ui.flow) return;
+  S.cfg.folds = S.cfg.folds || {};
+  v.querySelectorAll('.h2').forEach(h => {
+    if (h.closest('.card') && !h.parentElement.classList.contains('sb')) return;
+    const key = ui.tab + '|' + h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-w\d+$/, '');
+    const head = h.parentElement.classList.contains('sb') ? h.parentElement : h;
+    const off = !!S.cfg.folds[key];
+    h.classList.add('fold'); h.dataset.fold = key; h.dataset.act = 'fold'; h.classList.toggle('off', off);
+    if (!off) return;
+    let n = head.nextElementSibling;
+    while (n && !(n.classList.contains('h2') || n.querySelector(':scope > .h2'))) { n.hidden = true; n = n.nextElementSibling; }
+  });
+}
+
 function render() {
   applyTheme(); const ae = document.activeElement, fp = ae && ae.dataset && (ae.dataset.p || ae.dataset.ck || ae.dataset.ses || ae.id); const sel = ae && ae.selectionStart;
   const v = $('#view'), top = $('#top');
@@ -637,6 +654,7 @@ function render() {
   else if (ui.workout) { top.hidden = true; v.innerHTML = workoutView(); wake(S.cfg.keepOn); }
   else if (ui.flow) { top.hidden = true; v.innerHTML = dayView(); wake(false); }
   else { top.hidden = false; wake(false); v.innerHTML = { today: todayView, train: trainView, fuel: fuelView, prog: progView, lib: libraryView, setup: setupView }[ui.tab](); $('#menuLabel').textContent = TABS.find(t => t[0] === ui.tab)[1]; $('#profName').textContent = (S.cfg.name || 'Profile').toUpperCase(); $('#profImg').src = avatarSrc(); const tb = $('#themeBtn'); if (tb) tb.textContent = isLight() ? '☾' : '☀'; $('#dd').innerHTML = TABS.map(t => `<button class="${t[0] === ui.tab ? 'on' : ''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join(''); }
+  applyFolds(v);
   $('#sheet').innerHTML = plateSheet() + guideSheet() + historySheet(); drawCharts(); if (ui.hist) { const sc = $('#histpages'); if (sc) { if (ui.hist.scrollTo != null) sc.scrollLeft = ui.hist.scrollTo * sc.clientWidth; else sc.scrollLeft = (ui.hist.page || 0) * sc.clientWidth; sc.onscroll = () => { const i = Math.round(sc.scrollLeft / sc.clientWidth); ui.hist.page = i; document.querySelectorAll('.hbars i').forEach(b => b.classList.toggle('cur', +b.dataset.i === i)); }; } ui.hist.scrollTo = null; }
   if (fp) { const n = document.querySelector(`[data-p="${fp}"],[data-ck="${fp}"],[data-ses="${fp}"],#${CSS.escape(fp)}`); if (n && n.tagName === 'INPUT') { n.focus(); try { n.setSelectionRange(sel, sel); } catch (e) {} } }
 }
@@ -781,6 +799,7 @@ document.addEventListener('click', ev => {
   if (a === 'jumplist') { ui.jump = !ui.jump; return render(); }
   if (a === 'jumpto') { ui.gi = +v; ui.jump = false; render(); return window.scrollTo(0, 0); }
   if (a === 'prevfill') { const [w, day, ex, i] = el.dataset.set.split('|'); const m = /^([\d.]+)\s*(?:kg|lb)?\s*×\s*(\S+)/.exec(el.dataset.v); const s = getSet(+w, day, ex, +i); if (m) setSet(+w, day, ex, +i, { ...s, kg: m[1], reps: m[2] }); else setSet(+w, day, ex, +i, { ...s, reps: el.dataset.v.trim() }); haptic('tap'); return render(); }
+  if (a === 'fold') { const k = el.dataset.fold; S.cfg.folds = S.cfg.folds || {}; if (S.cfg.folds[k]) delete S.cfg.folds[k]; else S.cfg.folds[k] = 1; persist(); haptic('tap'); return render(); }
   if (a === 'libe') { ui.libe = ui.libe === el.dataset.v ? '' : el.dataset.v; return render(); } if (a === 'libo') { ui.libo = el.dataset.v; return render(); } if (a === 'libmore') { ui.libn = (ui.libn || 60) + 60; return render(); }
   if (a === 'libm') { ui.libm = ui.libm === el.dataset.v ? '' : el.dataset.v; return render(); }
   if (a === 'history') { ui.hist = { id: el.dataset.id, name: el.dataset.name, page: 0 }; return render(); } if (a === 'closehist') { if (t.closest('[data-stop]')) return; ui.hist = null; return render(); } if (a === 'histjump') { ui.hist.scrollTo = +el.dataset.i; return render(); }

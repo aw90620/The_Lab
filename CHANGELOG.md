@@ -1,3 +1,7 @@
+## v1.40 — Fold any section
+- Every section header on Progress, Fuel, Train, Run and Setup has a chevron: tap to fold it away, tap to bring it back. Folds are remembered (and sync with your data).
+- Full end-to-end check of the app: onboarding, day flow, workout (tick, rest, history, guide, resume, finish, share), day editor (drag, library), fuel, progress and analytics, library, setup, export, reload — 42/42 on the web build; Android compiled on the same code.
+
 ## v1.39 — Analytics
 - Body map: front and back figure shaded by this week's sets per muscle.
 - Consistency: 16-week day heatmap, active days and current streak.

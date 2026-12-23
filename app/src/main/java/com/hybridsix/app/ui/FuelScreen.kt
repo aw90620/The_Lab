@@ -55,7 +55,7 @@ fun FuelScreen(s: Settings) {
     val avg = Nutrition.weeklyAverage(week)
     var showAdd by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
+    SectionColumn(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
         // Date strip
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Btn("‹", small = true) { dateStr = date.minusDays(1).toString() }
@@ -149,7 +149,7 @@ fun FuelScreen(s: Settings) {
         }
 
         // Meal timeline
-        H2("Meals", modifier = Modifier.padding(top = 22.dp))
+        H2("Meals", modifier = Modifier.padding(top = 22.dp), key = "meals")
         Note("Fixed 18:00 training schedule from the Meal Timing sheet. Grams per meal add up to today's targets.")
         Card {
             val pre = Meals.preCarbsGkg(meals, bw)
@@ -182,7 +182,7 @@ fun FuelScreen(s: Settings) {
         }
 
         // Week view
-        H2("This week", modifier = Modifier.padding(top = 22.dp))
+        H2("This week", modifier = Modifier.padding(top = 22.dp), key = "this-week")
         Card {
             Row(Modifier.fillMaxWidth()) {
                 Box(Modifier.weight(1f)) { Label("Day") }; Box(Modifier.weight(1f)) { Label("kcal") }; Box(Modifier.weight(0.8f)) { Label("P") }; Box(Modifier.weight(0.8f)) { Label("C") }; Box(Modifier.weight(0.8f)) { Label("F") }; Box(Modifier.weight(1f)) { Label("Eaten") }
@@ -214,7 +214,7 @@ fun FuelScreen(s: Settings) {
         }
 
         // Supplements
-        H2("Supplements", modifier = Modifier.padding(top = 22.dp))
+        H2("Supplements", modifier = Modifier.padding(top = 22.dp), key = "supplements")
         Card {
             val month = date.monthValue
             Plans.foods.supplements.forEachIndexed { i, sp ->

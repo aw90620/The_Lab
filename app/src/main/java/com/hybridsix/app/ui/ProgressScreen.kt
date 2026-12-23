@@ -51,7 +51,7 @@ fun ProgressScreen(s: Settings) {
     val latestRow = checkIns.filter { it.avgWeight.d() != null }.maxByOrNull { it.week }
     var openLift by remember { mutableStateOf<String?>(null) }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
+    SectionColumn(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
         if (allSets.none { it.done } && checkIns.isEmpty()) Card(accent = P.mute) { H3("Nothing here yet"); Note("After your first session the calendar fills in; after the first Sunday check-in the bodyweight and expenditure cards appear; lift charts start once a main lift is logged.", size = 13) }
         HistorySection(s, sessions, allSets)
         PhotosSection(s, latestRow?.avgWeight?.d())
@@ -64,7 +64,7 @@ fun ProgressScreen(s: Settings) {
                 s.guide(log.exerciseId)?.muscles?.take(2)?.forEach { m -> counts[m] = (counts[m] ?: 0) + 1 }
             }
             if (counts.isNotEmpty()) {
-                H2("Sets by muscle · W$thisWeek", modifier = Modifier.padding(top = 22.dp))
+                H2("Sets by muscle · W$thisWeek", modifier = Modifier.padding(top = 22.dp), key = "sets-by-muscle-w")
                 Card {
                     val max = counts.values.max().coerceAtLeast(1)
                     counts.entries.sortedByDescending { it.value }.take(10).forEach { (m, n) ->
@@ -80,7 +80,7 @@ fun ProgressScreen(s: Settings) {
         }
 
         AnalyticsSection(s, allSets, sessions, bw, s.today().week.coerceIn(1, 6))
-        H2("Estimated 1RM (kg)", modifier = Modifier.padding(top = 22.dp))
+        H2("Estimated 1RM (kg)", modifier = Modifier.padding(top = 22.dp), key = "estimated-1rm-kg")
         Card {
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 Column {
@@ -120,7 +120,7 @@ fun ProgressScreen(s: Settings) {
             }
         }
 
-        H2("Bodyweight", modifier = Modifier.padding(top = 22.dp))
+        H2("Bodyweight", modifier = Modifier.padding(top = 22.dp), key = "bodyweight")
         Card {
             val pts = allCheckIns.mapNotNull { r -> r.avgWeight.d()?.let { absWeek(r.cycle, r.week) to it } }.sortedBy { it.first }
             if (pts.size < 1) Note("Enter a Sunday check-in to start the chart.")
@@ -150,7 +150,7 @@ fun ProgressScreen(s: Settings) {
                 Adapt.WeekLog(w, bwW, if (kcal.isEmpty()) 0.0 else kcal.average(), kcal.size)
             }
             val t = Adapt.tdee(logs)
-            H2("Expenditure", modifier = Modifier.padding(top = 22.dp))
+            H2("Expenditure", modifier = Modifier.padding(top = 22.dp), key = "expenditure")
             Card {
                 if (t == null) Note("Needs two consecutive weeks with a Sunday weigh-in and at least four logged days each. Then the app works out what you actually burn and sets calories from it.", size = 13)
                 else {
@@ -180,7 +180,7 @@ fun ProgressScreen(s: Settings) {
             val cur = s.today().week.coerceIn(1, 6)
             val upTo = loads.take(cur); val ratio = Adapt.acwr(upTo.filter { it > 0 }.ifEmpty { upTo })
             if (upTo.any { it > 0 }) {
-                H2("Training load", modifier = Modifier.padding(top = 22.dp))
+                H2("Training load", modifier = Modifier.padding(top = 22.dp), key = "training-load")
                 Card {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         KV("${upTo.last().toInt()}", "This week", P.ink, Modifier.weight(1f))
@@ -196,7 +196,7 @@ fun ProgressScreen(s: Settings) {
             }
         }
 
-        H2("Weekly check-in", modifier = Modifier.padding(top = 22.dp))
+        H2("Weekly check-in", modifier = Modifier.padding(top = 22.dp), key = "weekly-check-in")
         Note("Fill in every Sunday: the week's average morning weight (3–4 weigh-ins), sleep, energy and soreness. Average protein fills in from the food log.")
         val todayWeek = s.today().week
         var openWeeks by remember { mutableStateOf(setOf(todayWeek)) }
@@ -274,7 +274,7 @@ fun ProgressScreen(s: Settings) {
 
         RunContent(s)
 
-        H2("Next cycle", modifier = Modifier.padding(top = 22.dp))
+        H2("Next cycle", modifier = Modifier.padding(top = 22.dp), key = "next-cycle")
         Card {
             Note("Cycle ${s.cycle} started ${s.start.format(DateTimeFormatter.ofPattern("d MMM yyyy"))}. Start next cycle sets each lift's start load to its last completed Week 6 load (or keeps the current start if none was logged), moves the start date on 6 weeks and keeps every log.")
             var arm by remember { mutableStateOf(false) }

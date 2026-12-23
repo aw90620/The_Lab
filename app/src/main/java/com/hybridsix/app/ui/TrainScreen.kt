@@ -75,7 +75,7 @@ fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }) {
         }
         Divider()
 
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 14.dp)) {
+        SectionColumn(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 14.dp)) {
             if (!today.started) {
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(P.card).padding(10.dp)) {
                     Row { Box(Modifier.width(4.dp).height(36.dp).background(P.run)); Spacer(Modifier.width(10.dp)); Note("Your plan starts on ${s.start.format(DateTimeFormatter.ofPattern("EEEE d MMMM"))}. Showing Week 1.", color = P.ink, size = 14) }

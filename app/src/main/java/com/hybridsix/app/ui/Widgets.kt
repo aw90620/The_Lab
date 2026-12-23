@@ -14,6 +14,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.layoutId
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hybridsix.app.App
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.semantics
@@ -33,9 +37,45 @@ import androidx.compose.ui.unit.sp
 fun H1(text: String, color: Color = P.ink, size: Int = 26) =
     Text(text.uppercase(), fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = size.sp, color = color, lineHeight = (size * 1.0).sp, letterSpacing = 0.5.sp)
 
+/**
+ * Section header. With a [key] it becomes foldable: a chevron, tap to collapse, remembered in Settings.
+ * Folding works when the header sits directly in a [SectionColumn], which hides everything after it until the next header.
+ */
 @Composable
-fun H2(text: String, size: Int = 24, modifier: Modifier = Modifier) =
-    Text(text.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = size.sp, color = P.ink, lineHeight = (size * 1.0).sp, modifier = modifier)
+fun H2(text: String, size: Int = 24, modifier: Modifier = Modifier, key: String? = null) {
+    if (key == null) { Text(text.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = size.sp, color = P.ink, lineHeight = (size * 1.0).sp, modifier = modifier); return }
+    val s by App.instance.settings.collectAsStateWithLifecycle()
+    val off = key in s.collapsed
+    val rot by androidx.compose.animation.core.animateFloatAsState(if (off) -90f else 0f, label = "chev")
+    Row(modifier.fillMaxWidth().layoutId("sec:$key").clickable { App.instance.save { st -> st.copy(collapsed = if (key in st.collapsed) st.collapsed - key else st.collapsed + key) } }, verticalAlignment = Alignment.CenterVertically) {
+        Text(text.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = size.sp, color = P.ink, lineHeight = (size * 1.0).sp, modifier = Modifier.weight(1f))
+        Text("⌄", fontSize = 22.sp, color = P.mute, modifier = Modifier.graphicsLayer { rotationZ = rot })
+    }
+}
+
+/**
+ * A vertical column that knows about foldable headers: every child after a collapsed `H2(key=…)` is left out
+ * until the next header. Everything else behaves like a plain Column.
+ */
+@Composable
+fun SectionColumn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val s by App.instance.settings.collectAsStateWithLifecycle()
+    val collapsed = s.collapsed
+    androidx.compose.ui.layout.Layout(content, modifier) { measurables, constraints ->
+        val c = constraints.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity, minWidth = 0)
+        var hidden = false
+        val placed = ArrayList<androidx.compose.ui.layout.Placeable>()
+        measurables.forEach { m ->
+            val id = m.layoutId as? String
+            if (id != null && id.startsWith("sec:")) hidden = id.removePrefix("sec:") in collapsed
+            else if (hidden) return@forEach
+            placed += m.measure(c)
+        }
+        val w = if (constraints.hasBoundedWidth) constraints.maxWidth else placed.maxOfOrNull { it.width } ?: 0
+        val h = placed.sumOf { it.height }.coerceIn(constraints.minHeight, if (constraints.hasBoundedHeight) constraints.maxHeight else Int.MAX_VALUE)
+        layout(w, h) { var y = 0; placed.forEach { it.placeRelative(0, y); y += it.height } }
+    }
+}
 
 @Composable
 fun H3(text: String, size: Int = 22) =

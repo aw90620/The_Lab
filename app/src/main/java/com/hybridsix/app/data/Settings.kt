@@ -80,6 +80,8 @@ data class Settings(
     val restBeeps: Boolean = true,
     /** Vibration patterns for set done / PR / rest over. */
     val haptics: Boolean = true,
+    /** Section headers the user has folded away, by key. */
+    val collapsed: Set<String> = emptySet(),
     /** "kg" or "lb" for display and entry; storage is always kg. */
     val units: String = "kg",
     /** Your own exercises, by id ("c:..."). */

@@ -45,7 +45,7 @@ fun AnalyticsSection(s: Settings, sets: List<SetLog>, sessions: List<SessionLog>
     val done = sets.filter { it.done && !it.exerciseId.startsWith("wu:") }
     if (done.isEmpty()) return
     val plan = s.plan; val bm = Plans.bodyMap; val pp = pal()
-    H2("Analytics", modifier = Modifier.padding(top = 22.dp))
+    H2("Analytics", modifier = Modifier.padding(top = 22.dp), key = "analytics")
 
     // 1. Body map — this week's sets per muscle, secondary muscles count half.
     val counts = HashMap<String, Double>()

@@ -22,8 +22,8 @@ fun RunContent(s: Settings) {
     val hr = s.effectiveMaxHr; val z2 = Running.zone2(hr); val hard = Running.hardReps(hr)
     val cur = Running.parseTime(s.current5k) ?: 28 * 60; val goal = Running.parseTime(s.goal5k) ?: 25 * 60
 
-    Column(Modifier.fillMaxWidth()) {
-        H2("Running", modifier = Modifier.padding(top = 22.dp))
+    SectionColumn(Modifier.fillMaxWidth()) {
+        H2("Running", modifier = Modifier.padding(top = 22.dp), key = "running")
         Note("Three runs a week: Zone 2 on Monday, VO2 max intervals on Tuesday, intervals on Thursday. Goal ${s.goal5k} for 5 km from ${s.current5k}.")
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             KV("${z2.first}–${z2.last}", "Zone 2 HR (bpm)", P.run, Modifier.weight(1f))
@@ -34,7 +34,7 @@ fun RunContent(s: Settings) {
             KV(Running.formatTime(Running.pacePerKm(cur)), "Current 5 km pace /km", P.run, Modifier.weight(1f))
         }
 
-        H2("Progression", modifier = Modifier.padding(top = 22.dp))
+        H2("Progression", modifier = Modifier.padding(top = 22.dp), key = "progression")
         Card {
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 Column {
@@ -63,14 +63,14 @@ fun RunContent(s: Settings) {
 
         // Race predictor from the 5 k time (Riegel).
         Running.parseTime(s.current5k)?.let { t5 ->
-            H2("Race predictor", modifier = Modifier.padding(top = 22.dp))
+            H2("Race predictor", modifier = Modifier.padding(top = 22.dp), key = "race-predictor")
             Card {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Predict.races(t5).forEach { r -> KV(Running.formatTime(r.seconds), r.name, if (r.name == "5 km") P.ink else P.run, Modifier.weight(1f)) } }
                 Note("From your ${s.current5k} 5 k. Riegel's formula assumes the endurance is there; add 2–4% if your long runs are under an hour.", size = 12)
             }
         }
 
-        H2("5 km test", modifier = Modifier.padding(top = 22.dp))
+        H2("5 km test", modifier = Modifier.padding(top = 22.dp), key = "5-km-test")
         Card {
             Note("Optional. Run one in Week 1 and again in Week 6 to see the change.")
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {

@@ -45,7 +45,7 @@ suspend fun autoSync(ctx: Context) {
 fun SyncCard(s: Settings) {
     val app = App.instance; val ctx = LocalContext.current
     var msg by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }
-    H2("Cloud sync", modifier = Modifier.padding(top = 22.dp))
+    H2("Cloud sync", modifier = Modifier.padding(top = 22.dp), key = "cloud-sync")
     Card(accent = P.run) {
         Note("Your own relay (a free Cloudflare Worker — sync-worker/README.md in the repo has the five steps). Everything is encrypted on the phone with the passphrase; the relay only stores ciphertext. Use the same URL and passphrase on every phone, Android or iPhone.", size = 12)
         Spacer(Modifier.height(8.dp))
@@ -125,7 +125,7 @@ fun HealthCard(s: Settings, soreness: Int?) {
         if (granted.containsAll(HC_PERMS)) { app.save { it.copy(healthOn = true) }; app.io { runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthOn = true, healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthWeight = h.weightKg, healthSleepAvg = h.sleepAvg, healthAt = System.currentTimeMillis()) }; val runs = readHealthRuns(ctx).filter { it.distanceKm > 0.3 }; val (n, _) = if (runs.isEmpty()) 0 to emptyList<String>() else applyRuns(app.settings.current(), app.db.dao(), runs, "health"); msg = "Connected. Sleep ${h.sleepH?.let { "%.1f h".format(it) } ?: "–"}, resting HR ${h.rhr ?: "–"}, HRV ${h.hrv?.let { "%.0f".format(it) } ?: "–"}; $n run${if (n == 1) "" else "s"} from the last 14 days logged." }.onFailure { msg = "Couldn't read: ${it.message}" } } }
         else msg = "Permissions not granted — nothing read."
     }
-    H2("Readiness", modifier = Modifier.padding(top = 22.dp))
+    H2("Readiness", modifier = Modifier.padding(top = 22.dp), key = "readiness")
     Card(accent = P.ok) {
         val r = readiness(s, soreness)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

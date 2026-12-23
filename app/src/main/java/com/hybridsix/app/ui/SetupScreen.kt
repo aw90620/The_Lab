@@ -22,18 +22,18 @@ fun SetupScreen(s: Settings) {
     val app = App.instance
     fun save(f: (Settings) -> Settings) = app.save(f)
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
-        H2("Profile")
+    SectionColumn(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
+        H2("Profile", key = "profile")
         Card { ProfileEditor(s, s.profileName) { v -> save { it.copy(profileName = v) } } }
 
-        H2("Plan", modifier = Modifier.padding(top = 22.dp))
+        H2("Plan", modifier = Modifier.padding(top = 22.dp), key = "plan")
         Card {
             Note("Each plan keeps its own logs; macros follow the plan.", size = 12)
             Spacer(Modifier.height(8.dp))
             Plans.all.forEach { p -> PlanCard(p, s.planId == p.id) { if (s.planId != p.id) save { it.copy(planId = p.id, tierOverride = null) } } }
         }
 
-        H2("You", modifier = Modifier.padding(top = 22.dp))
+        H2("You", modifier = Modifier.padding(top = 22.dp), key = "you")
         Card {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Labeled("Bodyweight (kg)", Modifier.weight(1f)) { Field(s.bodyweight.kg(), { v -> v.d()?.let { x -> save { it.copy(bodyweight = x) } } }, decimal = true) }
@@ -63,7 +63,7 @@ fun SetupScreen(s: Settings) {
             Note(if (s.plan.deloadWeek != null) "This plan has a built-in deload in Week ${s.plan.deloadWeek} (about half the sets, ~90% loads). The field above is ignored." else "A deload week drops lift targets to 90% for that week. Calories stay the same.", size = 12)
         }
 
-        H2("Start loads", modifier = Modifier.padding(top = 22.dp))
+        H2("Start loads", modifier = Modifier.padding(top = 22.dp), key = "start-loads")
         Note(if (s.plan.deloadWeek != null) "Week 4 deloads to 90% of Week 3 and Week 6 holds the Week 5 load (tested lifts: a single). Edit any start load or increment and the targets recalculate." else "Targets rise by the weekly increment every week. Edit any start load or increment and the targets recalculate.")
         Card {
             Row(Modifier.horizontalScroll(rememberScrollState())) {
@@ -85,16 +85,16 @@ fun SetupScreen(s: Settings) {
             }
         }
 
-        H2("Start load helper", modifier = Modifier.padding(top = 22.dp))
+        H2("Start load helper", modifier = Modifier.padding(top = 22.dp), key = "start-load-helper")
         Note("Optional. Enter a recent best set and the app suggests a start load: 75% of the Epley estimated 1RM, rounded to the lift's step.")
         Card { BestSetHelper(s) }
 
-        H2("Nutrition", modifier = Modifier.padding(top = 22.dp))
+        H2("Nutrition", modifier = Modifier.padding(top = 22.dp), key = "nutrition")
         Note("Grams per kg of bodyweight. Carbs follow the day's training load; fat and protein stay close to flat.")
         ModeCard("Cut", s.cut) { m -> save { it.copy(cut = m) } }
         ModeCard("Maintain", s.maintain) { m -> save { it.copy(maintain = m) } }
 
-        H2("Tier per weekday", modifier = Modifier.padding(top = 22.dp))
+        H2("Tier per weekday", modifier = Modifier.padding(top = 22.dp), key = "tier-per-weekday")
         Card {
             Weekday.values().forEach { d ->
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.padding(vertical = 3.dp)) {
@@ -108,7 +108,7 @@ fun SetupScreen(s: Settings) {
             if (s.tierOverride != null) { Spacer(Modifier.height(6.dp)); Btn("Reset to plan defaults", small = true) { save { it.copy(tierOverride = null) } } }
         }
 
-        H2("ATHX loads", modifier = Modifier.padding(top = 22.dp))
+        H2("ATHX loads", modifier = Modifier.padding(top = 22.dp), key = "athx-loads")
         Card {
             Note("Optional. These show on Saturday.", size = 12)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
@@ -118,7 +118,7 @@ fun SetupScreen(s: Settings) {
             }
         }
 
-        H2("Appearance", modifier = Modifier.padding(top = 22.dp))
+        H2("Appearance", modifier = Modifier.padding(top = 22.dp), key = "appearance")
         Card {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Chip("Dark", s.theme == "dark", modifier = Modifier.weight(1f)) { save { it.copy(theme = "dark") } }
@@ -128,7 +128,7 @@ fun SetupScreen(s: Settings) {
             Note("Dark is the wolf. Light keeps the amber on a warm bone background. System follows the phone.", size = 12)
         }
 
-        H2("Rest timer and reminders", modifier = Modifier.padding(top = 22.dp))
+        H2("Rest timer and reminders", modifier = Modifier.padding(top = 22.dp), key = "rest-timer-and-reminders")
         Card {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Labeled("Main lifts (s)", Modifier.weight(1f)) { Field(s.restMainSec.toString(), { v -> v.i()?.let { x -> save { it.copy(restMainSec = x) } } }, numeric = true) }
@@ -149,7 +149,7 @@ fun SetupScreen(s: Settings) {
 
         SyncCard(s)
 
-        H2("Data", modifier = Modifier.padding(top = 22.dp))
+        H2("Data", modifier = Modifier.padding(top = 22.dp), key = "data")
         Card { DataSection(s) }
         Spacer(Modifier.height(24.dp))
     }
