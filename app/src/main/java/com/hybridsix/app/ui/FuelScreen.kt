@@ -307,7 +307,7 @@ private fun AddFood(foods: List<Food>, date: String, onAdded: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Btn("Save recipe", primary = true, small = true, enabled = rName.isNotBlank() && rItems.isNotEmpty()) {
-                app.io { dao.upsertFoods(listOf(Food("r:" + System.currentTimeMillis(), rName.trim(), "1 portion", roundHalfUp(tp / por), roundHalfUp(tc / por), roundHalfUp(tf / por)))) }
+                app.io { dao.upsertFoods(listOf(Food("r:" + System.currentTimeMillis(), rName.trim(), "1 portion", Math.round(tp / por * 10) / 10.0, Math.round(tc / por * 10) / 10.0, Math.round(tf / por * 10) / 10.0))) }
                 recipe = false; rItems.clear(); rName = ""
             }
             Btn("Back", small = true) { recipe = false }
