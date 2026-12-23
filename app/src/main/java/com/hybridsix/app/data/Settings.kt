@@ -52,6 +52,7 @@ data class Settings(
     val onboarded: Boolean = false,
     /** The four-card tour on first open after setup. */
     val tourSeen: Boolean = false,
+    val healthPromptSeen: Boolean = false,
     /** The one-time hint above Share on the finish screen has been shown. */
     val shareHint: Boolean = false,
     val planId: String = "athx",

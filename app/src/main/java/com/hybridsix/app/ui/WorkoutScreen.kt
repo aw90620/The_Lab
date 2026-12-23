@@ -320,7 +320,16 @@ private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>,
             tilesOf(s, sum).forEach { (v, l, tone) -> Stat(v, l.lowercase(), Modifier.weight(1f), when (tone) { 1 -> P.acc; 2 -> P.ok; else -> if (v == "–") P.mute else P.ink }) }
         }
         sum.watch?.let { w -> MonoText("⌚ ${w.sport} · ${Running.formatTime(w.sec)}" + (w.maxHr?.let { " · max $it bpm" } ?: "") + (if (w.km > 0.3) " · %.2f km".format(w.km) else ""), size = 11, modifier = Modifier.padding(top = 6.dp)) }
-            ?: Note("Heart rate and calories come from the watch: import today's Garmin activity (Progress → Garmin) or connect Health Connect, and this card and the share picture fill in.", size = 11, modifier = Modifier.padding(top = 6.dp))
+            ?: run {
+                var hmsg by remember { mutableStateOf("") }
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Note(if (s.healthOn) "Minutes, HR and calories come from the watch once Garmin Connect has synced." else "Heart rate and calories come from the watch through Health Connect.", size = 11, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(8.dp))
+                    if (s.healthOn) Btn("Pull from the watch ⌚", small = true, primary = true) { hmsg = "Reading…"; app.io { hmsg = runCatching { val n = refreshHealth(ctx); if (n > 0) "Pulled $n activit${if (n == 1) "y" else "ies"}." else "Nothing new in Health Connect yet — open Garmin Connect so the watch syncs, then tap again." }.getOrElse { "Couldn't read: ${it.message}" } } }
+                    else ConnectHealthButton(s) { hmsg = it }
+                }
+                if (hmsg.isNotBlank()) Note(hmsg, color = P.ink, size = 12)
+            }
         Spacer(Modifier.height(12.dp))
         Card {
             (listOfNotNull(sum.run) + sum.bestLines).forEachIndexed { i, b ->

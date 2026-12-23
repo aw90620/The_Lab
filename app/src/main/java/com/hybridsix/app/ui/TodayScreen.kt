@@ -83,6 +83,7 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
             }
         }
 
+        if (s.tourSeen) HealthPrompt(s)
         // Readiness, when the watch feeds Health Connect; otherwise a quiet one-line ease-off.
         if (!s.hasReadiness() && today.day != Weekday.SUN) {
             MorningCheck(s)

@@ -78,7 +78,7 @@ fun FuelScreen(s: Settings) {
             Bar("Protein", eaten.protein, target.protein, "g", P.acc, floorAt = floor)
             Bar("Carbs", eaten.carbs, target.carbs, "g", P.run)
             Bar("Fat", eaten.fat, target.fat, "g", P.warn)
-            if (date == java.time.LocalDate.now() && s.burnToday() != null) { Spacer(Modifier.height(8.dp)); BurnCard(s, eaten.kcal, bare = true) }
+            if (date == java.time.LocalDate.now()) { if (s.burnToday() != null) { Spacer(Modifier.height(8.dp)); BurnCard(s, eaten.kcal, bare = true) } else if (!s.healthOn) { Spacer(Modifier.height(8.dp)); Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Note("Burned today (steps + workouts) comes from Health Connect.", size = 12, modifier = Modifier.weight(1f)); ConnectHealthButton(s, "Connect", primary = false) } } }
             if (entries.isNotEmpty()) run {
                 val isToday = date == java.time.LocalDate.now(); val hr = java.time.LocalTime.now().hour
                 val share = if (isToday) ((hr - 6) / 16.0).coerceIn(0.1, 1.0) else 1.0

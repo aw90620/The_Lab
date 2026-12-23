@@ -44,7 +44,7 @@ fun SwapRunCard(s: Settings, session: SessionLog, ri: RunInfo, save: ((SessionLo
         }
         if (wt != null) MonoText("⌚ ${wt.sport} · ${Running.formatTime(wt.sec)}" + (wt.hr?.let { " · $it bpm" } ?: "") + (wt.kcal?.let { " · $it kcal" } ?: ""), size = 11, modifier = Modifier.padding(top = 6.dp))
         else if (s.healthOn) Note("The watch's minutes, HR and calories land here and on the share card once Garmin Connect has synced to Health Connect.", size = 12, modifier = Modifier.padding(top = 6.dp))
-        else Note("Connect Health Connect (Today → Readiness) and the watch fills this in; or import the activity file under Progress → Garmin.", size = 12, modifier = Modifier.padding(top = 6.dp))
+        else { Note("The watch fills this in through Health Connect — minutes, HR and calories here and on the share card.", size = 12, modifier = Modifier.padding(top = 6.dp)); Spacer(Modifier.height(6.dp)); ConnectHealthButton(s) { msg = it } }
         if (msg.isNotBlank()) Note(msg, color = P.ink, size = 12, modifier = Modifier.padding(top = 4.dp))
     }
 }

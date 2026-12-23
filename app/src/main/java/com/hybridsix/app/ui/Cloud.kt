@@ -75,7 +75,7 @@ fun SyncCard(s: Settings) {
 
 /* ---------- Health Connect ---------- */
 
-private val HC_PERMS = setOf(
+val HC_PERMS = setOf(
     HealthPermission.getReadPermission(SleepSessionRecord::class), HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class),
     HealthPermission.getReadPermission(RestingHeartRateRecord::class), HealthPermission.getReadPermission(WeightRecord::class),
     HealthPermission.getReadPermission(ExerciseSessionRecord::class), HealthPermission.getReadPermission(DistanceRecord::class), HealthPermission.getReadPermission(HeartRateRecord::class), HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class),

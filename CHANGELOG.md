@@ -1,5 +1,8 @@
 # The Lab — changelog
 
+## v1.54 — Health Connect where you need it
+- Connecting Health Connect was only possible from a card under Progress, so the watch data, today's burn and "Pull from the watch" never appeared. Now: a one-time prompt on Today, a Connect button under Fuel targets, on the replacement card and on the session summary. Partial permission grants are accepted; connecting reads everything once and reports what it got.
+
 ## v1.53 — Run days get a real card; today's burn
 - Workout-complete and the share card on a run or cardio day: the run (or its Stairmaster/bike replacement) is the headline, the tiles are minutes · avg HR · kcal · km, and sets/kg/PRs only appear when there was real lifting. Mobility-only finishers no longer show "1 set · 0 kg".
 - One shared replacement card on Today, Train and the session flow (the Train tab still had the old pace card), with a "Pull from the watch" button that reads Health Connect on the spot.
