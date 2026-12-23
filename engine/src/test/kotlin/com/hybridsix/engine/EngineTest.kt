@@ -207,7 +207,7 @@ class PlanTest {
 
     @Test fun hyroxPlanBuildsUp() {
         val h = Plans.get("hyrox")
-        assertEquals(6, h.weeks); assertEquals(3, h.runsPerWeek); assertEquals(2, h.liftDays)
+        assertEquals(6, h.weeks); assertEquals(2, h.runsPerWeek); assertEquals(1, h.liftDays)
         val tue = h.day(Weekday.TUE); assertTrue(tue.runByWeek[0].startsWith("6 × 600 m")); assertTrue(tue.runByWeek[4].startsWith("4 × 1000 m"))
         val wed = h.day(Weekday.WED); assertTrue(wed.conditioningByWeek[0].contains("600 m")); assertTrue(wed.conditioningByWeek[4].contains("1000 m"))
         h.days.forEach { d -> d.exercises.forEach { e -> e.id.let { id -> assertTrue(Plans.guide.containsKey(id) || e.lift != null, "guide for $id") } } }
