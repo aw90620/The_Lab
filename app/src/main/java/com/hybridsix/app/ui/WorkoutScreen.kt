@@ -61,7 +61,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     fun doneCount(i: Int) = sets.count { it.exerciseId == s.exercises(def)[i].id && it.done }
     // The exercise in view. −1 until the sets have loaded, then the first unfinished group; survives rotation and re-opening.
     var gi by rememberSaveable(plan.id, week, day) { mutableStateOf(-1) }
-    var finished by remember { mutableStateOf(false) }
+    var finished by remember { mutableStateOf(com.hybridsix.app.LaunchTab.summary) }
     LaunchedEffect(setsLoaded != null) { if (gi < 0 && setsLoaded != null) gi = groups.indices.firstOrNull { g -> groups[g].any { i -> !resolved[i].skipped && doneCount(i) < resolved[i].sets } } ?: (groups.size - 1).coerceAtLeast(0) }
     if (gi < 0) { Box(Modifier.fillMaxSize().background(P.bg)); return }
     var plateKg by remember { mutableStateOf<Double?>(null) }

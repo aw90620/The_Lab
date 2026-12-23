@@ -41,7 +41,7 @@ import com.hybridsix.engine.Weekday
 import com.hybridsix.app.BuildConfig
 
 /** Launch flags for the screenshot harness. */
-object LaunchTab { var tab: String? = null; var day: String? = null }
+object LaunchTab { var tab: String? = null; var day: String? = null; var open: String? = null; var step: Int? = null; var lift = false; var summary = false }
 
 enum class Tab(val label: String) { TODAY("Today"), TRAIN("Train"), FUEL("Fuel"), PROG("Progress"), LIB("Library"), SETUP("Setup") }
 
@@ -51,7 +51,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Screenshot harness (debug builds only): `am start --es seed demo --es tab TRAIN --es day WED` seeds a demo state and opens that tab.
-        if (BuildConfig.DEBUG) { intent.getStringExtra("seed")?.let { com.hybridsix.app.ui.Demo.seed(this, it) }; LaunchTab.tab = intent.getStringExtra("tab"); LaunchTab.day = intent.getStringExtra("day") }
+        if (BuildConfig.DEBUG) { intent.getStringExtra("seed")?.let { com.hybridsix.app.ui.Demo.seed(this, it) }; LaunchTab.tab = intent.getStringExtra("tab"); LaunchTab.day = intent.getStringExtra("day"); LaunchTab.open = intent.getStringExtra("open"); LaunchTab.step = intent.getStringExtra("step")?.toIntOrNull(); LaunchTab.lift = intent.getStringExtra("lift") == "1"; LaunchTab.summary = intent.getStringExtra("summary") == "1" }
         val crashFile = java.io.File(filesDir, "crash.txt")
         setContent {
             var crash by remember { mutableStateOf(if (crashFile.exists()) crashFile.readText() else null) }
@@ -100,7 +100,7 @@ fun Root() {
 @Composable
 fun Shell(s: Settings) {
     var tab by rememberSaveable { mutableStateOf(LaunchTab.tab?.let { runCatching { Tab.valueOf(it) }.getOrNull() } ?: Tab.TODAY) }
-    var workoutKey by rememberSaveable { mutableStateOf("") }
+    var workoutKey by rememberSaveable { mutableStateOf(LaunchTab.open ?: "") }
     val workout: Pair<Int, Weekday>? = workoutKey.split("|").takeIf { it.size == 2 }?.let { it[0].toIntOrNull()?.let { w -> runCatching { Weekday.valueOf(it[1]) }.getOrNull()?.let { d -> w to d } } }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     LaunchedEffect(Unit) { if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS) }

@@ -45,8 +45,8 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     val doneSets = sets.count { it.done }
     val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session.done, session.runLogged(), session.condLogged(), session.runLaps, session.runSwap, session.condSwap)
     var step by rememberSaveable(plan.id, week, day) { mutableStateOf(-1) }
-    var liftOpen by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(setsLoaded != null && sessionsLoaded != null) { if (step < 0 && setsLoaded != null && sessionsLoaded != null) { step = blocks.indexOfFirst { !it.done }.let { if (it < 0) blocks.size else it }; if (blocks.getOrNull(step)?.kind == "lift") liftOpen = true } }
+    var liftOpen by rememberSaveable { mutableStateOf(com.hybridsix.app.LaunchTab.lift) }
+    LaunchedEffect(setsLoaded != null && sessionsLoaded != null) { if (step < 0 && setsLoaded != null && sessionsLoaded != null) { step = com.hybridsix.app.LaunchTab.step ?: blocks.indexOfFirst { !it.done }.let { if (it < 0) blocks.size else it }; if (blocks.getOrNull(step)?.kind == "lift") liftOpen = true } }
     if (step < 0) { Box(Modifier.fillMaxSize().background(P.bg)); return }
     var guideFor by remember { mutableStateOf<ExerciseDef?>(null) }
     guideFor?.let { ExerciseSheet(s, it) { guideFor = null } }

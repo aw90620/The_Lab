@@ -4,6 +4,7 @@ import android.content.Context
 import com.hybridsix.app.App
 import com.hybridsix.app.data.FoodEntry
 import com.hybridsix.app.data.SessionLog
+import com.hybridsix.app.data.SetLog
 import kotlinx.coroutines.runBlocking
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -12,12 +13,22 @@ import java.time.LocalDate
 object Demo {
     fun seed(ctx: Context, kind: String) = runBlocking {
         val app = App.instance; val monday = LocalDate.now().with(DayOfWeek.MONDAY); val today = LocalDate.now().toString()
-        app.settings.update { it.copy(onboarded = true, tourSeen = true, planId = "athx", startDate = monday.toString(), cycle = 1, bodyweight = 95.0, whatsNewSeen = "", healthPromptSeen = false,
-            healthOn = kind.startsWith("demo"), healthAt = if (kind.startsWith("demo")) System.currentTimeMillis() else 0, healthSleepH = 7.2, healthRhr = 52, healthRhrBase = 54, healthHrv = 61.0, healthHrvBase = 58.0,
+        val hc = kind != "plain"
+        app.settings.update { it.copy(onboarded = true, tourSeen = true, planId = "athx", startDate = monday.toString(), cycle = 1, bodyweight = 95.0, whatsNewSeen = if (kind == "plain") "" else com.hybridsix.app.BuildConfig.VERSION_NAME, healthPromptSeen = false,
+            healthOn = hc, healthAt = if (hc) System.currentTimeMillis() else 0, healthSleepH = 7.2, healthRhr = 52, healthRhrBase = 54, healthHrv = 61.0, healthHrvBase = 58.0,
             healthKcal = 2140, healthActiveKcal = 610, healthSteps = 8420, healthBurnDay = today) }
         val dao = app.db.dao()
-        val wed = SessionLog(SessionLog.id("athx", 1, 1, "MON"), 1, 1, "MON", plan = "athx", runSwap = "Stairmaster", watch = "2460|142|160|410|Stairmaster|", runA = "41", runHr = "142", runNotes = "health")
-        dao.upsert(wed)
+        if (kind != "plain") {
+            val mon = SessionLog(SessionLog.id("athx", 1, 1, "MON"), 1, 1, "MON", plan = "athx", runSwap = "Stairmaster", watch = "2460|142|160|410|Stairmaster|", runA = "41", runHr = "142", runNotes = "health", done = kind == "done")
+            dao.upsert(mon)
+        }
+        if (kind == "done") {
+            // Monday's lifting logged: the first three exercises, every set, plus a run-only Tuesday with the watch and no lifting.
+            val exs = app.settings.current().exercises(app.settings.current().plan.day(com.hybridsix.engine.Weekday.MON)).take(3)
+            val now = System.currentTimeMillis()
+            exs.forEachIndexed { ei, e -> repeat(4) { i -> dao.upsert(SetLog(SetLog.id("athx", 1, 1, "MON", e.id, i), 1, 1, "MON", e.id, i, kg = if (e.lift != null) "${100 - ei * 30}" else "", reps = "5", done = true, ts = now - (3 - i) * 180000L - ei * 900000L, plan = "athx")) } }
+            dao.upsert(SessionLog(SessionLog.id("athx", 1, 1, "TUE"), 1, 1, "TUE", plan = "athx", watch = "2520|158|176|480|running|6.1", runA = "42:00", runDistance = "6.10", runHr = "158", runNotes = "health", done = true))
+        }
         if (kind == "demo-food") dao.insert(FoodEntry(date = today, foodId = "oats", name = "Oats", servings = 1.0, protein = 13.0, carbs = 60.0, fat = 7.0, ts = System.currentTimeMillis()))
     }
 }
