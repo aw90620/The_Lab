@@ -1,3 +1,6 @@
+## v1.24
+- Fix: the v1.21 database upgrade named the wrong table, so the app crashed on open for anyone upgrading with existing data. The migration is corrected; data is intact
+
 ## v1.23
 - Startup hardening: a crash is written to a report and shown on the next open with a Share button; a database that fails to open shows the error instead of killing the app; the rest-timer restore can no longer block start-up
 

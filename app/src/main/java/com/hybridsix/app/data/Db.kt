@@ -159,7 +159,7 @@ abstract class AppDb : RoomDatabase() {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) { db.execSQL("CREATE TABLE IF NOT EXISTS photo (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, date TEXT NOT NULL, file TEXT NOT NULL, note TEXT NOT NULL, weightKg TEXT NOT NULL)") }
         }
         private val M4_5 = object : androidx.room.migration.Migration(4, 5) {
-            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) { db.execSQL("ALTER TABLE session ADD COLUMN runLaps TEXT NOT NULL DEFAULT ''") }
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) { db.execSQL("ALTER TABLE session_log ADD COLUMN runLaps TEXT NOT NULL DEFAULT ''") }
         }
         fun build(context: Context): AppDb =
             Room.databaseBuilder(context, AppDb::class.java, "hybridsix.db").addMigrations(M1_2, M2_3, M3_4, M4_5).fallbackToDestructiveMigration().build()
