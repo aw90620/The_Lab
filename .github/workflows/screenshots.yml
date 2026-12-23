@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
 permissions:
-  contents: read
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -35,3 +35,12 @@ jobs:
         with:
           name: screenshots
           path: shots/*.png
+      - name: Publish to the shots branch
+        run: |
+          set -e
+          SHA=$(git rev-parse --short HEAD)
+          rm -rf /tmp/shots-branch && mkdir /tmp/shots-branch && cp shots/*.png /tmp/shots-branch/
+          cd /tmp/shots-branch && git init -q && git checkout -q -b shots
+          git config user.name "screenshots" && git config user.email "screenshots@users.noreply.github.com"
+          echo "$SHA" > COMMIT && git add -A && git commit -qm "screenshots for $SHA"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" shots
