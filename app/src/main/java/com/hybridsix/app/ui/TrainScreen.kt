@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hybridsix.app.App
 import com.hybridsix.app.RestTimer
 import com.hybridsix.app.data.*
+import com.hybridsix.engine.Hyrox
 import com.hybridsix.engine.*
 import kotlinx.coroutines.delay
 import java.time.format.DateTimeFormatter
@@ -228,6 +229,10 @@ fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }) {
                 }
             }
 
+            if (plan.id == "hyrox") {
+                Hyrox.simCount(def.runByWeek.getOrNull(week - 1) ?: "")?.let { n -> Spacer(Modifier.height(12.dp)); SimCard(s, session, n) { f -> saveSession(f) } }
+                Hyrox.brick(def.conditioningFor(week))?.let { (r, m) -> Spacer(Modifier.height(12.dp)); BrickCard(session, r, m) { f -> saveSession(f) } }
+            }
             Spacer(Modifier.height(16.dp))
             SessionBar("$done / $total sets", session) { saveSession { it.copy(done = !it.done) } }
             Spacer(Modifier.height(16.dp))

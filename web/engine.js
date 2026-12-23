@@ -53,7 +53,13 @@ const Engine = (() => {
   const HYROX_STATIONS = ['SkiErg 1000 m', 'Sled push 50 m', 'Sled pull 50 m', 'Burpee broad jump 80 m', 'Row 1000 m', 'Farmers carry 200 m', 'Sandbag lunge 100 m', 'Wall balls 100'];
   const HYROX_OPEN = ['—', '152 kg', '103 kg', '—', '—', '2 × 24 kg', '20 kg', '6 kg · 3 m'];
   const hyroxTargets = goalMin => { const g = goalMin * 60, run = g * 0.5 / 8, st = g * 0.42 / 8; return { goalMin, runPaceSec: Math.floor(run), stationSec: Math.floor(st), roxzoneSec: Math.floor(g * 0.08), ergSplit500: Math.floor(st / 2) }; };
-  const hyroxPredict = (goalMin, runs, stations, roxzone) => { const t = hyroxTargets(goalMin); return runs.reduce((a, r) => a + (r ?? t.runPaceSec), 0) + stations.reduce((a, s) => a + (s ?? t.stationSec), 0) + (roxzone ?? t.roxzoneSec); };
+  const hyroxPredict = (goalMin, runs, stations, roxzone, n = 8) => { const t = hyroxTargets(goalMin); return runs.slice(0, n).reduce((a, r) => a + (r ?? t.runPaceSec), 0) + stations.slice(0, n).reduce((a, s) => a + (s ?? t.stationSec), 0) + (roxzone ?? t.roxzoneSec); };
+  const hyroxPredictSim = (goalMin, sim, n) => n >= 8 ? hyroxPredict(goalMin, sim.runs, sim.st, sim.rox) : hyroxPredict(goalMin, sim.runs, sim.st, sim.rox != null ? sim.rox / 2 : null, n) * 2;
+  const hyroxSimCount = txt => String(txt || '').startsWith('HALF SIM') ? 4 : String(txt || '').startsWith('FULL SIM') ? 8 : null;
+  const hyroxBrick = txt => { const m = /(\d+) rounds × \(station \+ (\d+) m\)/.exec(String(txt || '')); return m ? [+m[1], +m[2]] : null; };
+  const hyroxGains = (goalMin, sim, n = 8) => { const t = hyroxTargets(goalMin); const out = []; sim.runs.slice(0, n).forEach((v, i) => { if (v != null) out.push([`Run ${i + 1}`, v - t.runPaceSec]); }); sim.st.slice(0, n).forEach((v, i) => { if (v != null) out.push([HYROX_STATIONS[i], v - t.stationSec]); }); if (sim.rox != null) out.push(['Roxzone', sim.rox - t.roxzoneSec]); return out.sort((a, b) => b[1] - a[1]); };
+  const hyroxRunsFromLaps = (laps, n = 8) => { const km = laps.filter(l => l.distanceKm >= 0.85 && l.distanceKm <= 1.15).map(l => l.seconds).slice(0, n); return [...Array(8)].map((_, i) => i < km.length ? km[i] : null); };
+  const emptySim = () => ({ runs: [null, null, null, null, null, null, null, null], st: [null, null, null, null, null, null, null, null], rox: null, brick: [] });
   const parseTime = s => { const p = String(s || '').trim().split(':'); if (!p.length || p.some(x => x === '' || isNaN(+x))) return null; return p.reduce((t, x) => t * 60 + (+x), 0); };
   const pad = n => String(n).padStart(2, '0');
   const formatTime = sec => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`; };
@@ -91,7 +97,7 @@ const Engine = (() => {
   const plates = (total, bar = 20) => { let side = (total - bar) / 2; const out = []; if (side <= 0) return out; for (const p of [25, 20, 15, 10, 5, 2.5, 1.25]) while (side >= p - 1e-9) { out.push(p); side -= p; } return out; };
   const supersetKey = name => { const m = /^([A-D])[1-3] /.exec(name); return m ? m[1] : null; };
   const groups = names => { const out = []; names.forEach((n, i) => { const k = supersetKey(n), last = out[out.length - 1]; if (k && last && supersetKey(names[last[last.length - 1]]) === k) last.push(i); else out.push([i]); }); return out; };
-  return { HYROX_STATIONS, HYROX_OPEN, hyroxTargets, hyroxPredict, roundHalfUp, TIERS, DAYS, CUT, MAINTAIN, kcal, daily, proteinFloor, week, weeklyAverage, fatShareWarning, caffeineMg, showVitaminD, MEALS, mealPlan, preCarbsGkg, roundToStep, epley, estimated1RM, suggestedStart, missedLastWeek, target, resolve, parseTime, formatTime, weekPace, zone2, hardReps, estimateMaxHr, progressionGroup, ZONE2, VO2MAX, INTERVALS, bands, paceRange, suggest, weeksToTarget, label, warmup, plates, supersetKey, groups };
+  return { HYROX_STATIONS, HYROX_OPEN, hyroxTargets, hyroxPredict, hyroxPredictSim, hyroxSimCount, hyroxBrick, hyroxGains, hyroxRunsFromLaps, emptySim, roundHalfUp, TIERS, DAYS, CUT, MAINTAIN, kcal, daily, proteinFloor, week, weeklyAverage, fatShareWarning, caffeineMg, showVitaminD, MEALS, mealPlan, preCarbsGkg, roundToStep, epley, estimated1RM, suggestedStart, missedLastWeek, target, resolve, parseTime, formatTime, weekPace, zone2, hardReps, estimateMaxHr, progressionGroup, ZONE2, VO2MAX, INTERVALS, bands, paceRange, suggest, weeksToTarget, label, warmup, plates, supersetKey, groups };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
 

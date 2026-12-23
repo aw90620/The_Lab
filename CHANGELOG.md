@@ -1,3 +1,8 @@
+## v1.42 — Sims, bricks and laps
+- Simulation logger on Hyrox sim days (W5 half, W6 full): a split for every run and station plus roxzone, each coloured against your budget, logged total, projected finish vs goal, and "where you'd gain most".
+- Brick timer on brick days: station → run → next round with one tap each; every round's splits are kept and the total goes to the conditioning log.
+- Garmin import on a sim day fills the run splits from the watch's 1 km laps.
+
 ## v1.41 — Hyrox Block
 - Third plan: 6 weeks, Men's Open loads. Mon strength + station circuit, Tue race-pace run reps, Wed bricks (station + run), Thu legs and lunge volume with sled technique, Fri engine (SkiErg/row at race split + burpee broad jumps), Sat long run → half sim (W5) → full sim (W6).
 - Everything builds: run reps and bricks go 600 → 700 → 800 → 900 → 1000 m; sled, lunge, wall balls and carries start at half distance and reach race distance by week 5.

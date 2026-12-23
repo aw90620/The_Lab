@@ -21,6 +21,7 @@ import com.hybridsix.app.App
 import com.hybridsix.app.data.SessionLog
 import com.hybridsix.app.data.Settings
 import com.hybridsix.app.data.exercises
+import com.hybridsix.engine.Hyrox
 import com.hybridsix.engine.ExerciseDef
 import com.hybridsix.engine.Plans
 import com.hybridsix.engine.Weekday
@@ -80,6 +81,7 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
             when (cur.kind) {
                 "run" -> {
                     val ri = runInfo(s, def, week)!!
+                    if (plan.id == "hyrox") Hyrox.simCount(def.runByWeek.getOrNull(week - 1) ?: "")?.let { n -> SimCard(s, session, n) { f -> save(f) }; Spacer(Modifier.height(8.dp)) }
                     Card(accent = P.run) {
                         Note(ri.text, color = P.ink, size = 15)
                         ri.stats.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { pair.forEach { (v, l) -> Stat(v, l, Modifier.weight(1f), P.run) } } }
@@ -110,6 +112,7 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                 "conditioning", "finisher" -> {
                     val text = if (cur.kind == "finisher") def.finisherFor(week) ?: "" else def.conditioningFor(week)
                     Card(accent = P.warn) { Note(text, color = P.ink, size = 15) }
+                    if (plan.id == "hyrox" && cur.kind == "conditioning") Hyrox.brick(text)?.let { (r, m) -> BrickCard(session, r, m) { f -> save(f) } }
                     if (!text.startsWith("skip")) Card {
                         MonoText("LOG (OPTIONAL)", size = 11)
                         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -189,7 +189,9 @@ suspend fun applyRuns(s: Settings, dao: LogDao, runs: List<Activity>, source: St
         val ri = runInfo(s, def, t.week)
         val laps = if (ri?.hard == true && ri.band != null && a.laps.size >= 2) Intervals.score(a.laps, ri.repKm ?: 1.0, ri.band) else null
         val lapsText = laps?.let { r -> r.reps.joinToString("|") { "${Running.formatTime(it.paceSecPerKm)} ${it.verdict}" } + "||" + r.summary } ?: ""
-        val n = (cur ?: SessionLog(id, s.cycle, t.week, t.day.name, plan = plan.id)).copy(runA = Garmin.runA(a, timed), runDistance = "%.2f".format(a.distanceKm), runHr = a.avgHr?.toString() ?: "", runNotes = source, runLaps = lapsText)
+        val simN = if (plan.id == "hyrox") com.hybridsix.engine.Hyrox.simCount(def.runByWeek.getOrNull(t.week - 1) ?: "") else null
+        val simJson = if (simN != null && a.laps.isNotEmpty()) { val sm = com.hybridsix.engine.Hyrox.Sim.parse(cur?.sim ?: ""); val fl = com.hybridsix.engine.Hyrox.runsFromLaps(a.laps, simN); lines += "  ${fl.count { it != null }} km laps → simulation runs"; sm.copy(runs = sm.runs.mapIndexed { i, v -> v ?: fl[i] }).encode() } else cur?.sim ?: ""
+        val n = (cur ?: SessionLog(id, s.cycle, t.week, t.day.name, plan = plan.id)).copy(sim = simJson, runA = Garmin.runA(a, timed), runDistance = "%.2f".format(a.distanceKm), runHr = a.avgHr?.toString() ?: "", runNotes = source, runLaps = lapsText)
         toSave += n
         lines += "${t.day.name.lowercase().replaceFirstChar { it.uppercase() }} W${t.week}: %.2f km · ${Running.formatTime(a.seconds)}".format(a.distanceKm) + (a.avgHr?.let { " · $it bpm" } ?: "") + (if (def.run == null) " (no run planned that day)" else "") + (laps?.let { " · ${it.on}/${it.reps.size} reps on target" } ?: "")
     }
