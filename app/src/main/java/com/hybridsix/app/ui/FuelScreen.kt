@@ -129,7 +129,21 @@ fun FuelScreen(s: Settings) {
                         Btn("Add", primary = true, small = true) { app.io { dao.insert(FoodEntry(date = dateStr, foodId = f.id, name = f.name, servings = n, protein = f.protein, carbs = f.carbs, fat = f.fat, ts = System.currentTimeMillis())) }; q = "" }
                     }
                 }
-                if (foods.none { it.name.contains(q, ignoreCase = true) }) Note("Nothing called \"$q\". + Add food → scan or type it once.", size = 12)
+                val localN = foods.count { it.name.contains(q, ignoreCase = true) }
+                if (localN < 3 && q.length >= 3) {
+                    var off by remember { mutableStateOf<Pair<String, List<ScannedFood>?>?>(null) }
+                    LaunchedEffect(q) { kotlinx.coroutines.delay(450); val mine = q; val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { searchFoods(mine) }; off = mine to r }
+                    val cur = off
+                    if (cur == null || cur.first != q) Note("Searching Open Food Facts for \"$q\"…", size = 12)
+                    else if (cur.second.isNullOrEmpty()) Note("Nothing called \"$q\" here or on Open Food Facts. Scan the barcode or type it once.", size = 12)
+                    else {
+                        MonoText("OPEN FOOD FACTS · PER 100 G", size = 10, modifier = Modifier.padding(top = 8.dp))
+                        cur.second!!.forEach { f -> Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Column(Modifier.weight(1f)) { Note(f.name, color = P.ink, size = 14); MonoText("${f.kcal ?: roundHalfUp(4 * (f.protein + f.carbs) + 9 * f.fat)} kcal · P ${f.protein.kg()} · C ${f.carbs.kg()} · F ${f.fat.kg()}", size = 11) }
+                            Btn("Add", primary = true, small = true) { val id = "off:" + f.name.lowercase().replace(Regex("[^a-z0-9]+"), "-").take(40); app.io { dao.upsertFoods(listOf(Food(id, f.name, "100 g", f.protein, f.carbs, f.fat, "Open Food Facts"))); dao.insert(FoodEntry(date = dateStr, foodId = id, name = f.name, servings = 1.0, protein = f.protein, carbs = f.carbs, fat = f.fat, ts = System.currentTimeMillis())) }; q = "" }
+                        } }
+                    }
+                }
             }
             // Nothing logged yet: the plan is one tap away.
             if (q.isBlank()) {

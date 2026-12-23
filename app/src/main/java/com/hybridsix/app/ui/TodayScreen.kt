@@ -84,12 +84,13 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
         }
 
         // Readiness, when the watch feeds Health Connect; otherwise a quiet one-line ease-off.
-        if (!(s.healthOn && s.healthAt > 0) && today.day != Weekday.SUN) {
+        if (!s.hasReadiness() && today.day != Weekday.SUN) {
+            MorningCheck(s)
             val eased = s.isEased(); val d = java.time.LocalDate.now().toString()
             if (eased) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) { Note("Eased today: one set fewer per accessory; the hard run is an easy run.", color = P.warn, size = 12, modifier = Modifier.weight(1f)); Btn("Undo", small = true) { app.save { it.copy(easeDays = it.easeDays - d) } } }
             else Box(Modifier.fillMaxWidth().padding(bottom = 6.dp), contentAlignment = Alignment.CenterEnd) { MonoText("ROUGH NIGHT? EASE OFF", size = 10, modifier = Modifier.clickable { app.save { it.copy(easeDays = it.easeDays + d) } }) }
         }
-        if (s.healthOn && s.healthAt > 0) {
+        if (s.hasReadiness()) {
             val r = readiness(s, null)
             val eased = s.isEased()
             Row(Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { onOpen(Tab.PROG) }, verticalAlignment = Alignment.CenterVertically) {
@@ -185,5 +186,30 @@ fun WeekRing(done: Int, total: Int, streak: Int) {
             MonoText("$done/$total", color = P.ink, size = 11)
         }
         if (streak > 0) MonoText("🔥 $streak wk", size = 10)
+    }
+}
+
+
+/** Twenty-second morning check: sleep, resting HR, optional HRV, soreness. Gives readiness without a watch. */
+@Composable
+fun MorningCheck(s: Settings) {
+    val app = App.instance; val d = java.time.LocalDate.now().toString()
+    var open by remember { mutableStateOf(false) }
+    if (!open) { Box(Modifier.fillMaxWidth().padding(bottom = 6.dp), contentAlignment = Alignment.CenterEnd) { MonoText("MORNING CHECK · 20 S → READINESS", size = 10, color = P.acc, modifier = Modifier.clickable { open = true }) }; return }
+    var sleep by remember { mutableStateOf("") }; var rhr by remember { mutableStateOf("") }; var hrv by remember { mutableStateOf("") }; var sore by remember { mutableStateOf(0) }
+    Card(accent = P.acc) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { H3("Morning check", size = 18); MonoText("SLEEP · PULSE · SORENESS", size = 10) }
+        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Labeled("Sleep (h)", Modifier.weight(1f)) { Field(sleep, { sleep = it }, decimal = true, center = true, placeholder = "7.5") }
+            Labeled("Resting HR", Modifier.weight(1f)) { Field(rhr, { rhr = it }, numeric = true, center = true, placeholder = "52") }
+            Labeled("HRV (opt.)", Modifier.weight(1f)) { Field(hrv, { hrv = it }, numeric = true, center = true, placeholder = "—") }
+        }
+        MonoText("SORENESS", size = 10, modifier = Modifier.padding(top = 6.dp))
+        Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { (1..5).forEach { n -> Chip(if (n == 1) "1 fresh" else if (n == 5) "5 wrecked" else "$n", sore == n) { sore = n } } }
+        Spacer(Modifier.height(8.dp))
+        Btn("Score today", primary = true, enabled = sleep.d() != null || rhr.i() != null || sore > 0, modifier = Modifier.fillMaxWidth()) {
+            app.save { it.copy(morning = it.morning + (d to com.hybridsix.app.data.Morning(sleep.d(), rhr.i(), hrv.d(), sore.takeIf { x -> x > 0 }))) }
+        }
+        Note("Resting HR from any watch or a 30-second count. After three mornings the app knows your baseline and the score means more.", size = 11)
     }
 }

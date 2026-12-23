@@ -80,10 +80,10 @@ fun AnalyticsSection(s: Settings, sets: List<SetLog>, sessions: List<SessionLog>
     val days = HashMap<LocalDate, Int>()
     done.forEach { val d = it.date(s); days[d] = (days[d] ?: 0) + 1 }
     sessions.filter { it.done || it.runA.isNotBlank() || it.runDistance.isNotBlank() || it.condTime.isNotBlank() }.forEach { ses -> val d = s.start.plusDays(((ses.week - 1) * 7 + Weekday.valueOf(ses.day).ordinal).toLong()); days[d] = maxOf(days[d] ?: 0, 1) }
-    val today = LocalDate.now(); val end = today.plusDays((6 - today.dayOfWeek.ordinal).toLong()); val start = end.minusDays(16L * 7 - 1)
+    val tdy = LocalDate.now(); val end = tdy.plusDays((6 - tdy.dayOfWeek.ordinal).toLong()); val start = end.minusDays(16L * 7 - 1)
     val active = days.keys.count { !it.isBefore(start) }
     val plannedDone = run { var pl = 0; var dn = 0; val tw = thisWeek; for (w in maxOf(1, tw - 3)..tw) plan.days.filter { it.tier != com.hybridsix.engine.Tier.REST }.forEach { d -> val dd = s.start.plusDays(((w - 1) * 7 + d.day.ordinal).toLong()); if (dd.isAfter(today)) return@forEach; pl++; if (sessions.any { it.week == w && it.day == d.day.name && it.done } || done.any { it.week == w && it.day == d.day.name }) dn++ }; dn to pl }
-    var streak = 0; run { var d = today; if ((days[d] ?: 0) == 0) d = d.minusDays(1); while ((days[d] ?: 0) > 0 && streak < 400) { streak++; d = d.minusDays(1) } }
+    var streak = 0; run { var d = tdy; if ((days[d] ?: 0) == 0) d = d.minusDays(1); while ((days[d] ?: 0) > 0 && streak < 400) { streak++; d = d.minusDays(1) } }
     Card {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { H3("Showing up · 16 weeks"); MonoText("${plannedDone.first} / ${plannedDone.second} PLANNED" + (if (streak > 0) " · $streak-DAY STREAK" else ""), size = 10) }
         val inset = P.inset; val ok = P.ok; val warn = P.warn; val mute = P.mute; val ink = P.ink; val card = P.card
@@ -97,7 +97,7 @@ fun AnalyticsSection(s: Settings, sets: List<SetLog>, sessions: List<SessionLog>
                 val d = start.plusDays((c * 7 + r).toLong()); val mo = d.month.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.UK)
                 if (r == 0 && mo != lastM) { val m = tm.measure(mo, lblB); drawText(m, topLeft = Offset(lx + c * (cw + gap), ty - m.size.height - 2.dp.toPx())); lastM = mo }
                 val t0 = s.today(d); val planned = t0.started && !t0.complete && t0.day != Weekday.SUN && plan.day(t0.day).tier != com.hybridsix.engine.Tier.REST
-                val trained = (days[d] ?: 0) > 0; val future = d.isAfter(today); val isToday = d == today
+                val trained = (days[d] ?: 0) > 0; val future = d.isAfter(tdy); val isToday = d == tdy
                 val tl = Offset(lx + c * (cw + gap), ty + r * (ch + gap)); val sz = Size(cw, ch)
                 when { trained -> drawRoundRect(ok, tl, sz, CornerRadius(3.dp.toPx())); planned && future -> drawRoundRect(mute, tl, sz, CornerRadius(3.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4f, 4f)))); planned -> { drawRoundRect(card, tl, sz, CornerRadius(3.dp.toPx())); drawRoundRect(warn, tl, sz, CornerRadius(3.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx())) }; else -> drawRoundRect(inset, tl, sz, CornerRadius(3.dp.toPx())) }
                 if (isToday) drawRoundRect(ink, tl, sz, CornerRadius(3.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))

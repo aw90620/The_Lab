@@ -114,7 +114,16 @@ suspend fun refreshHealth(ctx: Context) {
     runCatching { val runs = readHealthRuns(ctx).filter { it.distanceKm > 0.3 }; if (runs.isNotEmpty()) applyRuns(app.settings.current(), app.db.dao(), runs, "health") }
 }
 
-fun readiness(s: Settings, soreness: Int?): Readiness.Score = Readiness.score(s.healthSleepH, s.healthHrv, s.healthHrvBase, s.healthRhr, s.healthRhrBase, soreness)
+fun readiness(s: Settings, soreness: Int?): Readiness.Score {
+    val today = java.time.LocalDate.now().toString(); val m = s.morning[today]
+    val fresh = s.healthOn && s.healthAt > 0
+    val past = s.morning.filterKeys { it < today }.entries.sortedByDescending { it.key }.take(14).map { it.value }
+    val rhrBase = s.healthRhrBase ?: past.mapNotNull { it.rhr }.takeIf { it.size >= 3 }?.average()?.toInt()
+    val hrvBase = s.healthHrvBase ?: past.mapNotNull { it.hrv }.takeIf { it.size >= 3 }?.average()
+    return Readiness.score(m?.sleepH ?: if (fresh) s.healthSleepH else null, m?.hrv ?: if (fresh) s.healthHrv else null, hrvBase, m?.rhr ?: if (fresh) s.healthRhr else null, rhrBase, m?.sore ?: soreness)
+}
+/** True when there is anything to score today: a watch reading or a typed morning check. */
+fun Settings.hasReadiness(): Boolean = (healthOn && healthAt > 0) || morning.containsKey(java.time.LocalDate.now().toString())
 
 @Composable
 fun HealthCard(s: Settings, soreness: Int?) {

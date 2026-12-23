@@ -1,5 +1,11 @@
 # The Lab — changelog
 
+## v1.49 — Finished, not half
+- Edit day: change any exercise's sets × reps and rest (blank = as planned). Applies every week of the plan; main lifts keep their loads.
+- Interval verdicts now cover every rep length — 400 m, 600 m, 4-minute reps — not just the kilometre.
+- Readiness without a watch: a 20-second morning check (sleep, resting HR, optional HRV, soreness) on Today scores the day on iPhone and on Android without Health Connect; after three mornings it learns your baseline.
+- Food search falls through to Open Food Facts when the built-in list has fewer than three matches; results add as 100 g foods and are kept for next time.
+
 ## v1.48 — Charts you can read
 - Every chart rebuilt on one system: y-axis with gridlines and units, week labels, every point labelled with its value, a bold legend, a labelled target line. Bodyweight, estimated-1RM per lift, run pace, volume and training load.
 - Showing up: weekday rows, month labels, today outlined; planned days are drawn — green when trained, amber outline when missed, dashed when still ahead — with a legend that says so.

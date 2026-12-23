@@ -40,7 +40,12 @@ data class CustomEx(val id: String, val name: String, val sets: Int = 3, val rep
     fun toDef() = com.hybridsix.engine.ExerciseDef(id = id, name = name, sets = sets, reps = reps, rest = rest, noLoad = noLoad, repLabel = repLabel)
 }
 @Serializable
-data class DayEdit(val removed: List<String> = emptyList(), val added: List<String> = emptyList(), val order: List<String> = emptyList())
+data class Morning(val sleepH: Double? = null, val rhr: Int? = null, val hrv: Double? = null, val sore: Int? = null)
+
+@Serializable
+data class DayEdit(val removed: List<String> = emptyList(), val added: List<String> = emptyList(), val order: List<String> = emptyList(), val over: Map<String, Over> = emptyMap())
+@Serializable
+data class Over(val sets: Int? = null, val reps: String? = null, val rest: Int? = null)
 
 @Serializable
 data class Settings(
@@ -108,6 +113,8 @@ data class Settings(
     val syncAt: Long = 0,
     /** Health Connect snapshot: last night's sleep, latest HRV / resting HR and their 28-day baselines. */
     val healthOn: Boolean = false,
+    /** Morning check typed by hand, by date: sleep h, resting HR, HRV, soreness 1–5. Used for readiness when there's no watch data. */
+    val morning: Map<String, Morning> = emptyMap(),
     val healthSleepH: Double? = null,
     val healthHrv: Double? = null,
     val healthHrvBase: Double? = null,
@@ -168,7 +175,12 @@ class SettingsStore(private val context: Context) {
 /** The day's exercises after your edits: removed ones gone, your additions appended, then your order. */
 fun Settings.exercises(def: com.hybridsix.engine.DayDef): List<com.hybridsix.engine.ExerciseDef> {
     val e = dayEdits[plan.id + "|" + def.day.name] ?: return def.exercises
-    val base = def.exercises.filter { it.id !in e.removed } + e.added.mapNotNull { customExercises[it]?.toDef() }
+    val base0 = def.exercises.filter { it.id !in e.removed } + e.added.mapNotNull { customExercises[it]?.toDef() }
+    val base = base0.map { x -> val o = e.over[x.id] ?: return@map x
+        val lift = x.lift?.let { plan.lift(it) }
+        val sets = o.sets ?: x.sets ?: x.schedule?.firstOrNull()?.sets ?: x.setsReps?.getOrNull(0) ?: lift?.setsReps?.get(0)?.get(0) ?: 3
+        val reps = o.reps ?: x.reps ?: x.schedule?.firstOrNull()?.reps ?: x.setsReps?.getOrNull(1)?.toString() ?: lift?.setsReps?.get(0)?.get(1)?.toString() ?: "5"
+        x.copy(sets = sets, reps = reps, rest = o.rest ?: x.rest, schedule = if (o.sets != null || o.reps != null) null else x.schedule, setsReps = if (x.lift != null && (o.sets != null || o.reps != null)) listOf(sets, reps.filter { it.isDigit() }.toIntOrNull() ?: 5) else x.setsReps) }
     if (e.order.isEmpty()) return base
     val byId = base.associateBy { it.id }
     return e.order.mapNotNull { byId[it] } + base.filter { it.id !in e.order }

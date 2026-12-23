@@ -192,7 +192,7 @@ suspend fun applyRuns(s: Settings, dao: LogDao, runs: List<Activity>, source: St
         if (cur != null && cur.runLogged() && cur.runNotes !in setOf("", "done", "garmin", "health")) { lines += "${t.day.name.lowercase().replaceFirstChar { it.uppercase() }} W${t.week}: already logged by hand, kept"; return@forEach }
         // Rep-by-rep verdicts when the session is intervals and the watch recorded laps.
         val ri = runInfo(s, def, t.week)
-        val laps = if (ri?.hard == true && ri.band != null && a.laps.size >= 2) Intervals.score(a.laps, ri.repKm ?: 1.0, ri.band) else null
+        val laps = if (ri?.hard == true && ri.band != null && a.laps.size >= 2) Intervals.score(a.laps, ri.repKm, ri.band, ri.repSec) else null
         val lapsText = laps?.let { r -> r.reps.joinToString("|") { "${Running.formatTime(it.paceSecPerKm)} ${it.verdict}" } + "||" + r.summary } ?: ""
         val simN = if (plan.id == "hyrox") com.hybridsix.engine.Hyrox.simCount(def.runByWeek.getOrNull(t.week - 1) ?: "") else null
         val simJson = if (simN != null && a.laps.isNotEmpty()) { val sm = com.hybridsix.engine.Hyrox.Sim.parse(cur?.sim ?: ""); val fl = com.hybridsix.engine.Hyrox.runsFromLaps(a.laps, simN); lines += "  ${fl.count { it != null }} km laps → simulation runs"; sm.copy(runs = sm.runs.mapIndexed { i, v -> v ?: fl[i] }).encode() } else cur?.sim ?: ""

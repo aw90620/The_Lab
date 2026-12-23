@@ -145,8 +145,8 @@ object Intervals {
      * Work reps are laps between 0.6× and 1.4× the rep distance (recovery jogs and warm-up are shorter or slower). A rep is
      * "on" inside the band ±3 s, "fast" below it, "slow" above. Null when the file has no usable laps.
      */
-    fun score(laps: List<Lap>, repKm: Double, band: IntRange): Report? {
-        val work = laps.filter { it.distanceKm in repKm * 0.6..repKm * 1.4 && it.paceSecPerKm != null && it.paceSecPerKm!! < band.last + 90 }
+    fun score(laps: List<Lap>, repKm: Double?, band: IntRange, repSec: Int? = null): Report? {
+        val work = laps.filter { l -> (if (repKm != null) l.distanceKm in repKm * 0.6..repKm * 1.4 else if (repSec != null) l.seconds in (repSec * 0.6).toInt()..(repSec * 1.4).toInt() else l.distanceKm in 0.3..2.5) && l.paceSecPerKm != null && l.paceSecPerKm!! < band.last + 90 }
         if (work.size < 2) return null
         val reps = work.mapIndexed { i, l -> val p = l.paceSecPerKm!!; Rep(i + 1, l.distanceKm, l.seconds, p, if (p < band.first - 3) "fast" else if (p > band.last + 3) "slow" else "on") }
         val on = reps.count { it.verdict == "on" }
