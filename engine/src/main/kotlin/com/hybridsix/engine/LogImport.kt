@@ -67,8 +67,8 @@ object LogImport {
     /** The plan lift id a foreign exercise name belongs to, or null. */
     fun mapLift(name: String, lifts: List<LiftDef>): String? {
         val n = name.lowercase().replace(Regex("""\(.*?\)"""), "").replace(Regex("[^a-z ]"), " ").trim()
-        val has = { vararg w: String -> w.all { n.contains(it) } }
-        val none = { vararg w: String -> w.none { n.contains(it) } }
+        fun has(vararg w: String) = w.all { n.contains(it) }
+        fun none(vararg w: String) = w.none { n.contains(it) }
         val id = when {
             has("squat") && none("front", "goblet", "split", "bulgarian", "hack", "box", "sumo", "pistol", "overhead", "zercher", "jump", "wall") -> "sq"
             has("front", "squat") -> "fsq"
