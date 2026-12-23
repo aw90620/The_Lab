@@ -10,6 +10,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -30,7 +32,10 @@ import com.hybridsix.app.data.toDisplay
 import com.hybridsix.app.data.fromDisplay
 
 /** The built-in guide, or a thin one for your own exercises. */
-fun Settings.guide(id: String): com.hybridsix.engine.ExerciseGuide? = Plans.guide[id] ?: customExercises[id]?.let { c -> com.hybridsix.engine.ExerciseGuide(c.name, c.muscles, c.pattern, "", emptyList(), "", emptyList(), c.name) }
+fun Settings.guide(id: String): com.hybridsix.engine.ExerciseGuide? = Plans.guide[id] ?: libGuide(id) ?: customExercises[id]?.let { c -> c.lib?.let { libGuide("lib:$it") } ?: com.hybridsix.engine.ExerciseGuide(c.name, c.muscles, c.pattern, "", emptyList(), "", emptyList(), c.name) }
+/** The library entry behind an id ("lib:<id>" or a custom exercise made from one). */
+fun Settings.libEx(id: String): com.hybridsix.engine.LibEx? = if (id.startsWith("lib:")) Plans.libraryById[id.removePrefix("lib:")] else customExercises[id]?.lib?.let { Plans.libraryById[it] }
+private fun libGuide(id: String): com.hybridsix.engine.ExerciseGuide? = if (!id.startsWith("lib:")) null else Plans.libraryById[id.removePrefix("lib:")]?.let { x -> com.hybridsix.engine.ExerciseGuide(x.name, x.muscles, "", "", x.steps, "", emptyList(), x.name) }
 
 /** kg → the display unit, as text. */
 fun Settings.dk(kg: Double): String = toDisplay(kg).let { if (units == "lb") Math.round(it).toString() else it.kg() }
@@ -80,7 +85,9 @@ fun ExerciseSheet(s: Settings, e: ExerciseDef, onDismiss: () -> Unit) {
             if (g == null) { Note("No guide for this one yet.", size = 13) }
             else {
                 Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { g.muscles.take(4).forEach { Pill(it.uppercase(), P.mute) } }
-                if (s.swaps[e.id] == null) { Spacer(Modifier.height(8.dp)); Diagram(g.pattern) }
+                val lx = s.libEx(e.id)
+                if (lx != null && lx.img > 0) { Spacer(Modifier.height(8.dp)); Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { (0 until lx.img).forEach { i -> coil.compose.AsyncImage(model = lx.imageUrl(i), contentDescription = null, modifier = Modifier.weight(1f).aspectRatio(1.33f).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).background(P.inset), contentScale = androidx.compose.ui.layout.ContentScale.Crop) } }; MonoText("${lx.eq.uppercase()} · ${lx.lvl.uppercase()} · ${lx.cat.uppercase()}", size = 10) }
+                else if (s.swaps[e.id] == null) { Spacer(Modifier.height(8.dp)); Diagram(g.pattern) }
                 Spacer(Modifier.height(8.dp))
                 if (s.swaps[e.id] == null) {
                     Label("Set-up"); Note(g.setup, color = P.ink, size = 14)

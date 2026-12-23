@@ -36,7 +36,7 @@ data class ModeSetting(
 
 /** Everything on the Setup screen, stored as one JSON document in DataStore. */
 @Serializable
-data class CustomEx(val id: String, val name: String, val sets: Int = 3, val reps: String = "10", val rest: Int = 90, val muscles: List<String> = emptyList(), val pattern: String = "", val noLoad: Boolean = false, val repLabel: String = "reps") {
+data class CustomEx(val id: String, val name: String, val sets: Int = 3, val reps: String = "10", val rest: Int = 90, val muscles: List<String> = emptyList(), val pattern: String = "", val noLoad: Boolean = false, val repLabel: String = "reps", val lib: String? = null) {
     fun toDef() = com.hybridsix.engine.ExerciseDef(id = id, name = name, sets = sets, reps = reps, rest = rest, noLoad = noLoad, repLabel = repLabel)
 }
 @Serializable

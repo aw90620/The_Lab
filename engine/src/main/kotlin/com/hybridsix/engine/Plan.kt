@@ -112,6 +112,11 @@ data class FoodDef(val id: String, val name: String, val serving: String, val pr
 
 @Serializable data class Tips(val proteinRescue: String, val carbAddOns: String)
 @Serializable data class ExerciseGuide(val name: String, val muscles: List<String>, val pattern: String, val setup: String, val cues: List<String>, val mistake: String, val alts: List<String> = emptyList(), val q: String = "")
+@Serializable data class LibEx(val id: String, val name: String, val pm: List<String> = emptyList(), val sm: List<String> = emptyList(), val eq: String = "other", val lvl: String = "", val cat: String = "", val mech: String = "", val force: String = "", val steps: List<String> = emptyList(), val img: Int = 0) {
+    val muscles get() = (pm + sm).map { LIB_MUSCLE[it] ?: it }
+    fun imageUrl(i: Int) = "https://aw90620.github.io/hybrid-six-android/lib/img/${id}_$i.jpg"
+    companion object { val LIB_MUSCLE = mapOf("abdominals" to "core", "abductors" to "glutes", "middle back" to "upper back", "quadriceps" to "quads") }
+}
 @Serializable data class DiagramFrame(val lines: List<List<Double>> = emptyList(), val circles: List<List<Double>> = emptyList(), val rects: List<List<Double>> = emptyList())
 @Serializable data class SupplementDef(val name: String, val dose: String, val `when`: String, val evidence: String)
 @Serializable data class FoodsFile(val foods: List<FoodDef>, val tips: Tips, val supplements: List<SupplementDef>)
@@ -128,6 +133,9 @@ object Plans {
     val foods: FoodsFile by lazy { json.decodeFromString(FoodsFile.serializer(), res("/plan/foods.json")) }
     val meals: MealsFile by lazy { json.decodeFromString(MealsFile.serializer(), res("/plan/meals.json")) }
     /** How-to guide per exercise id (muscles, set-up, cues, common mistake, alternatives, a search phrase for a demo video). */
+    /** The big library: 897 public-domain exercises (free-exercise-db) with photos served from the web app. */
+    val library: List<LibEx> by lazy { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(LibEx.serializer()), res("/plan/library.json")) }
+    val libraryById: Map<String, LibEx> by lazy { library.associateBy { it.id } }
     val guide: Map<String, ExerciseGuide> by lazy { json.decodeFromString(kotlinx.serialization.builtins.MapSerializer(String.serializer(), ExerciseGuide.serializer()), res("/plan/exercises.json")) }
     /** Two-frame stick figures per movement pattern, as lines / circles / rects in a 100×100 box. */
     val diagrams: Map<String, List<DiagramFrame>> by lazy { json.decodeFromString(kotlinx.serialization.builtins.MapSerializer(String.serializer(), kotlinx.serialization.builtins.ListSerializer(DiagramFrame.serializer())), res("/plan/diagrams.json")) }

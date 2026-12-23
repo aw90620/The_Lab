@@ -1,3 +1,9 @@
+## v1.38 — The library
+- 897 more exercises (public-domain free-exercise-db): photos of start and end position, muscles, equipment, level and step-by-step instructions, alongside the plan's own 56 drawn guides.
+- Library section: search, muscle and equipment chips, "in your plans" / "full library" toggle.
+- Add any library exercise to a day from the day editor; it keeps its photos and instructions in the workout.
+- Photos are served from the web app and cached on the phone, so the Android APK stays small.
+
 ## v1.37 — History and drag
 - Exercise history sheet: tap the exercise name (or HISTORY) in a workout, or History in any guide. One page per session, swipe between them, trend bars across the top, every set with e1RM and the PR marked.
 - Day editor: hold ☰ and drag to reorder exercises; rows shift live.

@@ -62,12 +62,13 @@ fun DayEditor(s: Settings, def: DayDef, onClose: () -> Unit) {
         if (!adding) Btn("+ Add exercise", small = true) { adding = true }
         else {
             Label("From the library"); Field(q, { q = it }, placeholder = "search", mono = false)
-            val lib = (Plans.guide.entries.map { (id, g) -> Triple(id, g.name, g) } + s.customExercises.values.map { Triple(it.id, it.name, null) }).distinctBy { it.second }
-                .filter { q.isNotBlank() && it.second.contains(q, ignoreCase = true) }.take(8)
+            val lib = ((Plans.guide.entries.map { (id, g) -> Triple(id, g.name, g) } + s.customExercises.values.map { Triple(it.id, it.name, null) }).distinctBy { it.second }
+                .filter { q.isNotBlank() && it.second.contains(q, ignoreCase = true) } + Plans.library.filter { q.isNotBlank() && it.name.contains(q, ignoreCase = true) }.take(10).map { Triple("lib:${it.id}", it.name, s.guide("lib:${it.id}")) }).take(12)
             lib.forEach { (id, name, g) ->
                 Row(Modifier.fillMaxWidth().clickable {
                     val cid = if (id.startsWith("c:")) id else "c:$id:${System.currentTimeMillis() % 100000}"
-                    val ce = s.customExercises[cid] ?: CustomEx(cid, name, 3, "10", 90, g?.muscles ?: emptyList(), g?.pattern ?: "")
+                    val lx = if (id.startsWith("lib:")) Plans.libraryById[id.removePrefix("lib:")] else null
+                    val ce = s.customExercises[cid] ?: CustomEx(cid, name, 3, "10", 90, g?.muscles ?: emptyList(), g?.pattern ?: "", noLoad = lx?.eq == "body only", lib = lx?.id)
                     app.save { it.copy(customExercises = it.customExercises + (cid to ce), dayEdits = it.dayEdits + (key to edit.copy(added = edit.added + cid))) }; adding = false; q = ""
                 }.padding(vertical = 6.dp)) { Note(name, color = P.ink, size = 14); Spacer(Modifier.weight(1f)); MonoText(g?.muscles?.take(2)?.joinToString(", ") ?: "yours", size = 11) }
             }

@@ -1,58 +1,90 @@
 package com.hybridsix.app.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.background
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.hybridsix.app.data.Settings
 import com.hybridsix.engine.ExerciseDef
+import com.hybridsix.engine.ExerciseGuide
+import com.hybridsix.engine.LibEx
 import com.hybridsix.engine.Plans
 
-/** Every exercise with a guide: diagram, muscles, search and a muscle filter. Tap one for the full guide. */
+private data class Entry(val id: String, val g: ExerciseGuide, val lib: LibEx?)
+
+/**
+ * Every exercise: the plan's own (drawn diagrams and cues) plus the 897 public-domain library entries with photos.
+ * Search, filter by muscle and equipment, tap for the guide.
+ */
 @Composable
 fun LibraryScreen(s: Settings) {
     var q by rememberSaveable { mutableStateOf("") }
     var muscle by rememberSaveable { mutableStateOf("") }
+    var equip by rememberSaveable { mutableStateOf("") }
+    var only by rememberSaveable { mutableStateOf("") }
+    var shownN by rememberSaveable { mutableStateOf(60) }
     var open by remember { mutableStateOf<ExerciseDef?>(null) }
     val all = remember(s.customExercises) {
-        (Plans.guide.keys + s.customExercises.keys).distinct().mapNotNull { id -> s.guide(id)?.let { id to it } }.sortedBy { it.second.name }
+        val plan = (Plans.guide.keys + s.customExercises.keys).distinct().mapNotNull { id -> s.guide(id)?.let { Entry(id, it, s.libEx(id)) } }
+        val big = Plans.library.map { x -> Entry("lib:${x.id}", ExerciseGuide(x.name, x.muscles, "", "", x.steps, "", emptyList(), x.name), x) }
+        (plan + big).sortedBy { it.g.name.lowercase() }
     }
-    val muscles = remember(all) { all.flatMap { it.second.muscles }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key }.take(12) }
-    val shown = all.filter { (_, g) -> (q.isBlank() || g.name.contains(q, true) || g.muscles.any { it.contains(q, true) }) && (muscle.isBlank() || muscle in g.muscles) }
+    val muscles = remember(all) { all.flatMap { it.g.muscles }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key }.take(14) }
+    val eqs = listOf("barbell", "dumbbell", "body only", "cable", "machine", "kettlebells", "bands", "other")
+    val shown = all.filter { e ->
+        (q.isBlank() || e.g.name.contains(q, true) || e.g.muscles.any { it.contains(q, true) }) &&
+            (muscle.isBlank() || muscle in e.g.muscles) &&
+            (equip.isBlank() || (e.lib?.eq ?: "plan") == equip) &&
+            (only.isBlank() || (only == "plan") == !e.id.startsWith("lib:"))
+    }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) { H1("Library", size = 30); MonoText("${shown.size} OF ${all.size}", size = 11) }
         Spacer(Modifier.height(8.dp))
-        Field(q, { q = it }, Modifier.fillMaxWidth(), placeholder = "Search exercises or muscles", mono = false)
+        Field(q, { q = it; shownN = 60 }, Modifier.fillMaxWidth(), placeholder = "Search exercises or muscles", mono = false)
         Spacer(Modifier.height(8.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Chip("ALL", muscle.isBlank()) { muscle = "" }
+            Chip("ALL", only.isBlank()) { only = "" }; Chip("IN YOUR PLANS", only == "plan") { only = "plan" }; Chip("FULL LIBRARY", only == "lib") { only = "lib" }
+        }
+        Spacer(Modifier.height(4.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             muscles.forEach { m -> Chip(m.uppercase(), muscle == m) { muscle = if (muscle == m) "" else m } }
+        }
+        Spacer(Modifier.height(4.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            eqs.forEach { e -> Chip(e.uppercase(), equip == e) { equip = if (equip == e) "" else e } }
         }
         Spacer(Modifier.height(10.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(shown, key = { it.first }) { (id, g) ->
-                Card(modifier = Modifier.clickable { open = ExerciseDef(id = id, name = g.name) }) {
+            items(shown.take(shownN), key = { it.id }) { e ->
+                Card(modifier = Modifier.clickable { open = ExerciseDef(id = e.id, name = e.g.name) }) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.width(96.dp)) { Diagram(g.pattern) }
-                        Column(Modifier.weight(1f)) {
-                            H3(g.name)
-                            MonoText(g.muscles.take(3).joinToString(" · ").uppercase(), size = 10)
-                            if (g.cues.isNotEmpty()) Note(g.cues.first(), size = 12)
+                        Box(Modifier.width(96.dp).height(64.dp).clip(RoundedCornerShape(8.dp)).background(P.inset)) {
+                            val x = e.lib
+                            if (x != null && x.img > 0) coil.compose.AsyncImage(model = x.imageUrl(0), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            else if (e.g.pattern.isNotBlank()) Diagram(e.g.pattern, Modifier.fillMaxSize())
                         }
-                        Pill("HOW", P.mute)
+                        Column(Modifier.weight(1f)) {
+                            H3(e.g.name)
+                            MonoText((e.g.muscles.take(3).joinToString(" · ") + (e.lib?.let { " · ${it.eq}" } ?: "")).uppercase(), size = 10)
+                            e.lib?.let { MonoText("${it.lvl} · ${it.cat}", size = 10) } ?: e.g.cues.firstOrNull()?.let { Note(it, size = 12) }
+                        }
+                        Pill(if (e.lib != null) "OPEN" else "HOW", P.mute)
                     }
                 }
             }
-            item { Spacer(Modifier.height(24.dp)) }
+            if (shown.size > shownN) item { Spacer(Modifier.height(8.dp)); Btn("Show more (${shown.size - shownN} left)") { shownN += 60 } }
+            item { Spacer(Modifier.height(8.dp)); Note("Photos and instructions for the full library come from the public-domain free-exercise-db; they load from the web app and are cached on the phone. Your plan exercises keep their drawn diagrams and cues.", size = 11); Spacer(Modifier.height(24.dp)) }
         }
     }
     open?.let { ExerciseSheet(s, it, onDismiss = { open = null }) }
@@ -60,7 +92,7 @@ fun LibraryScreen(s: Settings) {
 
 @Composable
 private fun Chip(label: String, on: Boolean, onClick: () -> Unit) {
-    Box(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(if (on) P.acc else P.inset).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp)) {
+    Box(Modifier.clip(RoundedCornerShape(16.dp)).background(if (on) P.acc else P.inset).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp)) {
         MonoText(label, color = if (on) P.accInk else P.ink, size = 11)
     }
 }
