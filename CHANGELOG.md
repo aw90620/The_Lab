@@ -1,5 +1,9 @@
 # The Lab — changelog
 
+## v1.48 — Charts you can read
+- Every chart rebuilt on one system: y-axis with gridlines and units, week labels, every point labelled with its value, a bold legend, a labelled target line. Bodyweight, estimated-1RM per lift, run pace, volume and training load.
+- Showing up: weekday rows, month labels, today outlined; planned days are drawn — green when trained, amber outline when missed, dashed when still ahead — with a legend that says so.
+
 ## v1.47 — Swap anything, replace a run
 - Swap: the guide's Swap section now searches all 953 library exercises, not just the preset alternatives. Logs stay under the plan's slot.
 - Replace a run or conditioning block for today: Stairmaster, Bike, Row, SkiErg, Elliptical, Walk, Swim (or Rest) — one tap on the run card in Today's flow or on Train. The day shows "Stairmaster · replacing the run", the same time/HR log applies, Undo puts the plan back.

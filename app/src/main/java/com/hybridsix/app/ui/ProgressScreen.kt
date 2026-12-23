@@ -97,7 +97,7 @@ fun ProgressScreen(s: Settings) {
             Card(accent = P.acc) {
                 H3(plan.lift(k).name, size = 20)
                 Spacer(Modifier.height(6.dp)); MonoText("ESTIMATED 1RM (DOTS) VS TARGET LOAD (DASHED), KG", size = 10)
-                LiftChart(rm, target)
+                LineChart(listOf(Series("Estimated 1RM", P.ink, rm.mapIndexedNotNull { i, v -> v?.let { Triple(i, it, it.kg()) } }), Series("Plan target", P.acc, target.mapIndexed { i, v -> Triple(i, v, "") }, dashed = true)), (1..6).map { "W$it" }, { "${Math.round(it)}" }, height = 150)
                 Spacer(Modifier.height(10.dp)); MonoText("VOLUME PER WEEK, KG LIFTED", size = 10)
                 val mx = vol.maxOrNull()?.takeIf { it > 0 } ?: 1.0
                 Row(Modifier.fillMaxWidth().height(70.dp).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
@@ -119,7 +119,10 @@ fun ProgressScreen(s: Settings) {
                     KV(projected?.format(DateTimeFormatter.ofPattern("d MMM")) ?: "–", "Projected", P.run, Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(10.dp))
-                BodyweightChart(pts, s.targetWeight, s.cycle)
+                run {
+                    val sm = Adapt.smooth(pts.map { it.second }); val minW = pts.first().first; val maxW = maxOf(pts.last().first, minW + 5)
+                    LineChart(listOf(Series("Weekly average", P.run, pts.map { Triple(it.first - minW, it.second, it.second.kg()) }), Series("Trend", P.acc, pts.mapIndexed { i, q -> Triple(q.first - minW, sm[i], "") }, dashed = true)), (minW..maxW).map { "W${(it - 1) % 6 + 1}" }, { "%.1f".format(Math.round(it * 2) / 2.0) }, Target(s.targetWeight, "Target ${s.targetWeight.kg()} kg"))
+                }
                 if (pts.size >= 2) run {
                     val a = pts[pts.size - 2].second; val b = pts.last().second; val wk = (pts.last().first - pts[pts.size - 2].first).coerceAtLeast(1)
                     val rate = (a - b) / wk / a * 100; val cut = s.goalMode == GoalMode.CUT
@@ -178,10 +181,7 @@ fun ProgressScreen(s: Settings) {
                         KV(ratio?.let { "%.2f".format(it) } ?: "–", "Acute : chronic", if (ratio == null) P.mute else if (ratio in 0.8..1.3) P.ok else if (ratio <= 1.5) P.warn else P.acc, Modifier.weight(1f))
                         KV(ratio?.let { Adapt.acwrLabel(it) } ?: "needs 2 weeks", "", P.mute, Modifier.weight(1f))
                     }
-                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
-                        val mx = loads.max().coerceAtLeast(1.0)
-                        loads.forEachIndexed { i, l -> Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.fillMaxWidth().height((4 + 50 * l / mx).dp).clip(RoundedCornerShape(3.dp)).background(if (i + 1 == cur) P.acc else if (i + 1 < cur) P.run else P.inset)); MonoText("W${i + 1}", size = 10) } }
-                    }
+                    BarChart(loads.mapIndexed { i, l -> Bar("W${i + 1}", listOf(Math.round(l).toDouble() to (if (i + 1 == cur) P.acc else if (i + 1 < cur) P.run else P.inset))) }, highlight = cur - 1, height = 130)
                     Note("Load = run minutes × intensity + 1.5 per lifted set.", size = 12)
                     SoWhat(when { ratio == null -> "Two weeks of logging and this becomes a yes/no on whether you are ramping too fast."; ratio > 1.5 -> "This week is ${Math.round((ratio - 1) * 100)}% above your recent average. That is the zone where niggles turn into injuries — do not add anything this week."; ratio > 1.3 -> "This week is ${Math.round((ratio - 1) * 100)}% above your recent average: a spike. Fine once; keep next week level."; ratio < 0.8 -> "This week is ${Math.round((1 - ratio) * 100)}% below your recent average — a deload or missed sessions. Either way, don't jump straight back to full load."; else -> "Load is rising at a rate your body has already absorbed (${"%.2f".format(ratio)}). This is the sweet spot; the plan is doing its job." }, when { ratio == null -> null; ratio > 1.3 -> P.warn; ratio < 0.8 -> null; else -> P.ok })
                 }
@@ -296,73 +296,3 @@ fun ProgressScreen(s: Settings) {
     }
 }
 
-@Composable
-private fun BodyweightChart(pts: List<Pair<Int, Double>>, target: Double, cycle: Int) {
-    val ink = P.ink; val acc = P.acc; val line = P.line; val run = P.run
-    val minW = pts.first().first; val maxW = maxOf(pts.last().first, minW + 5)
-    val lo = minOf(target, pts.minOf { it.second }) - 1; val hi = maxOf(target, pts.maxOf { it.second }) + 1
-    var sel by remember { mutableStateOf(-1) }
-    val reveal by androidx.compose.animation.core.animateFloatAsState(1f, androidx.compose.animation.core.tween(900), label = "bw")
-    val sm = Adapt.smooth(pts.map { it.second })
-    Box {
-    Canvas(Modifier.fillMaxWidth().height(150.dp).pointerInput(pts) { detectTapGestures { o -> val padL = 36f; val i = pts.indices.minByOrNull { kotlin.math.abs(padL + (pts[it].first - minW).toFloat() / (maxW - minW) * (size.width - padL - 8f) - o.x) } ?: -1; sel = if (sel == i) -1 else i } }) {
-        val w = size.width; val h = size.height; val padL = 36f; val padB = 18f
-        fun x(wk: Int) = padL + (wk - minW).toFloat() / (maxW - minW) * (w - padL - 8f)
-        fun y(kg: Double) = ((hi - kg) / (hi - lo)).toFloat() * (h - padB)
-        drawLine(line, Offset(padL, 0f), Offset(padL, h - padB), 2f)
-        drawLine(line, Offset(padL, h - padB), Offset(w, h - padB), 2f)
-        drawLine(acc, Offset(padL, y(target)), Offset(w, y(target)), 3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)))
-        // Area under the smoothed trend, faded — gives the line weight.
-        val path = smoothPath(pts.map { Offset(x(it.first), y(sm[pts.indexOf(it)])) })
-        val fill = androidx.compose.ui.graphics.Path().apply { addPath(path); lineTo(x(pts.last().first), h - padB); lineTo(x(pts.first().first), h - padB); close() }
-        drawPath(fill, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(acc.copy(alpha = 0.35f), acc.copy(alpha = 0f)), endY = h - padB))
-        for (i in 1 until pts.size) drawLine(run.copy(alpha = 0.6f), Offset(x(pts[i - 1].first), y(pts[i - 1].second)), Offset(x(pts[i].first), y(pts[i].second)), 3f, cap = StrokeCap.Round)
-        drawPath(path, acc, style = androidx.compose.ui.graphics.drawscope.Stroke(5f, cap = StrokeCap.Round))
-        pts.forEachIndexed { i, it -> drawCircle(if (i == sel) acc else ink, if (i == sel) 10f else 7f, Offset(x(it.first), y(it.second))) }
-        for (wk in minW..maxW) drawCircle(line, 3f, Offset(x(wk), h - padB))
-    }
-    if (sel >= 0) Box(Modifier.align(Alignment.TopEnd).padding(end = 8.dp)) { Pill("W${pts[sel].first} · ${pts[sel].second.kg()} kg · trend ${sm[sel].kg()}", P.acc) }
-    }
-    Row(Modifier.fillMaxWidth().padding(start = 36.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        MonoText("W${pts.first().first}", size = 10); MonoText("target ${target.kg()} kg (dashed) · tap a point", size = 10); MonoText("W${maxOf(pts.last().first, pts.first().first + 5)}", size = 10)
-    }
-}
-
-/** Catmull-Rom through the points, as a cubic path. */
-fun smoothPath(p: List<Offset>): androidx.compose.ui.graphics.Path {
-    val path = androidx.compose.ui.graphics.Path()
-    if (p.isEmpty()) return path
-    path.moveTo(p[0].x, p[0].y)
-    for (i in 0 until p.size - 1) {
-        val p0 = p[maxOf(i - 1, 0)]; val p1 = p[i]; val p2 = p[i + 1]; val p3 = p[minOf(i + 2, p.size - 1)]
-        path.cubicTo(p1.x + (p2.x - p0.x) / 6f, p1.y + (p2.y - p0.y) / 6f, p2.x - (p3.x - p1.x) / 6f, p2.y - (p3.y - p1.y) / 6f, p2.x, p2.y)
-    }
-    return path
-}
-
-@Composable
-private fun LiftChart(rm: List<Double?>, target: List<Double>) {
-    val ink = P.ink; val acc = P.acc; val line = P.line
-    val all = rm.filterNotNull() + target
-    val lo = (all.minOrNull() ?: 0.0) - 5; val hi = (all.maxOrNull() ?: 100.0) + 5
-    var sel by remember { mutableStateOf(-1) }
-    Box {
-    Canvas(Modifier.fillMaxWidth().height(120.dp).pointerInput(rm) { detectTapGestures { o -> val i = (0 until 6).minByOrNull { kotlin.math.abs(8f + it / 5f * (size.width - 16f) - o.x) } ?: -1; sel = if (sel == i || rm.getOrNull(i) == null) -1 else i } }) {
-        val w = size.width; val h = size.height; val padL = 8f; val padB = 4f
-        fun x(i: Int) = padL + i / 5f * (w - padL - 8f)
-        fun y(v: Double) = ((hi - v) / (hi - lo)).toFloat() * (h - padB)
-        drawLine(line, Offset(padL, h - padB), Offset(w, h - padB), 2f)
-        for (i in 1 until 6) drawLine(acc, Offset(x(i - 1), y(target[i - 1])), Offset(x(i), y(target[i])), 3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
-        val have = rm.mapIndexedNotNull { i, v -> v?.let { Offset(x(i), y(it)) } }
-        if (have.size >= 2) {
-            val path = smoothPath(have)
-            val fill = androidx.compose.ui.graphics.Path().apply { addPath(path); lineTo(have.last().x, h - padB); lineTo(have.first().x, h - padB); close() }
-            drawPath(fill, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(ink.copy(alpha = 0.25f), ink.copy(alpha = 0f)), endY = h - padB))
-            drawPath(path, ink, style = androidx.compose.ui.graphics.drawscope.Stroke(4f, cap = StrokeCap.Round))
-        }
-        rm.forEachIndexed { i, v -> if (v != null) drawCircle(if (i == sel) acc else ink, if (i == sel) 10f else 7f, Offset(x(i), y(v))) }
-    }
-    if (sel >= 0) Box(Modifier.align(Alignment.TopEnd).padding(end = 8.dp)) { Pill("W${sel + 1} · e1RM ${rm[sel]!!.kg()} · plan ${target[sel].kg()}", P.acc) }
-    }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { (1..6).forEach { MonoText("W$it", size = 9) } }
-}

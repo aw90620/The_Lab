@@ -13,6 +13,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.hybridsix.app.data.SessionLog
 import com.hybridsix.app.data.SetLog
@@ -83,13 +85,25 @@ fun AnalyticsSection(s: Settings, sets: List<SetLog>, sessions: List<SessionLog>
     val plannedDone = run { var pl = 0; var dn = 0; val tw = thisWeek; for (w in maxOf(1, tw - 3)..tw) plan.days.filter { it.tier != com.hybridsix.engine.Tier.REST }.forEach { d -> val dd = s.start.plusDays(((w - 1) * 7 + d.day.ordinal).toLong()); if (dd.isAfter(today)) return@forEach; pl++; if (sessions.any { it.week == w && it.day == d.day.name && it.done } || done.any { it.week == w && it.day == d.day.name }) dn++ }; dn to pl }
     var streak = 0; run { var d = today; if ((days[d] ?: 0) == 0) d = d.minusDays(1); while ((days[d] ?: 0) > 0 && streak < 400) { streak++; d = d.minusDays(1) } }
     Card {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { H3("Showing up · 16 weeks"); MonoText("${plannedDone.first} / ${plannedDone.second} PLANNED", size = 10) }
-        val inset = P.inset
-        Canvas(Modifier.fillMaxWidth().height(92.dp).padding(top = 8.dp)) {
-            val cols = 16; val gap = 3.dp.toPx(); val cw = (size.width - gap * (cols - 1)) / cols; val ch = (size.height - gap * 6) / 7
-            for (c in 0 until cols) for (r in 0 until 7) { val d = start.plusDays((c * 7 + r).toLong()); val n = days[d] ?: 0; drawRoundRect(if (n > 0) heat(pp, n.toDouble(), 20.0) else inset, Offset(c * (cw + gap), r * (ch + gap)), Size(cw, ch), CornerRadius(2.dp.toPx())) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { H3("Showing up · 16 weeks"); MonoText("${plannedDone.first} / ${plannedDone.second} PLANNED" + (if (streak > 0) " · $streak-DAY STREAK" else ""), size = 10) }
+        val inset = P.inset; val ok = P.ok; val warn = P.warn; val mute = P.mute; val ink = P.ink; val card = P.card
+        val tm = androidx.compose.ui.text.rememberTextMeasurer()
+        val lbl = androidx.compose.ui.text.TextStyle(fontFamily = Mono, fontSize = 8.sp, color = mute); val lblB = lbl.copy(color = ink, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        Canvas(Modifier.fillMaxWidth().height(150.dp).padding(top = 8.dp)) {
+            val cols = 16; val gap = 3.dp.toPx(); val lx = 16.dp.toPx(); val ty = 14.dp.toPx(); val cw = (size.width - lx - gap * (cols - 1)) / cols; val ch = (size.height - ty - gap * 6) / 7
+            listOf("M", "T", "W", "T", "F", "S", "S").forEachIndexed { r, d -> val m = tm.measure(d, lbl); drawText(m, topLeft = Offset(lx - 6.dp.toPx() - m.size.width, ty + r * (ch + gap) + ch / 2 - m.size.height / 2)) }
+            var lastM = ""
+            for (c in 0 until cols) for (r in 0 until 7) {
+                val d = start.plusDays((c * 7 + r).toLong()); val mo = d.month.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.UK)
+                if (r == 0 && mo != lastM) { val m = tm.measure(mo, lblB); drawText(m, topLeft = Offset(lx + c * (cw + gap), ty - m.size.height - 2.dp.toPx())); lastM = mo }
+                val t0 = s.today(d); val planned = t0.started && !t0.complete && t0.day != Weekday.SUN && plan.day(t0.day).tier != com.hybridsix.engine.Tier.REST
+                val trained = (days[d] ?: 0) > 0; val future = d.isAfter(today); val isToday = d == today
+                val tl = Offset(lx + c * (cw + gap), ty + r * (ch + gap)); val sz = Size(cw, ch)
+                when { trained -> drawRoundRect(ok, tl, sz, CornerRadius(3.dp.toPx())); planned && future -> drawRoundRect(mute, tl, sz, CornerRadius(3.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4f, 4f)))); planned -> { drawRoundRect(card, tl, sz, CornerRadius(3.dp.toPx())); drawRoundRect(warn, tl, sz, CornerRadius(3.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx())) }; else -> drawRoundRect(inset, tl, sz, CornerRadius(3.dp.toPx())) }
+                if (isToday) drawRoundRect(ink, tl, sz, CornerRadius(3.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+            }
         }
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) { MonoText("EACH SQUARE IS A DAY · FILLED = TRAINED", size = 10); if (streak > 0) MonoText("$streak-day streak", color = P.ink, size = 11) }
+        Legend(listOf("Trained" to ok, "Planned, missed" to warn, "Planned, ahead" to mute, "Rest / off-plan" to inset))
         val (dn, pl) = plannedDone; val missed = pl - dn
         if (pl > 0) SoWhat(when { dn >= pl -> "Every planned session in the last ${minOf(4, thisWeek)} weeks done. The plan only works because of this."; dn.toDouble() / pl >= 0.8 -> "$missed planned session${if (missed == 1) "" else "s"} missed in the last few weeks — fine. Under 80% is where progress stalls."; else -> "$missed of $pl planned sessions missed. The loads assume you did them; if life is in the way, ease off rather than skip." }, if (dn.toDouble() / pl >= 0.8) P.ok else P.warn)
     }
@@ -153,13 +167,7 @@ fun AnalyticsSection(s: Settings, sets: List<SetLog>, sessions: List<SessionLog>
     val mx = maxOf(1, per.maxOf { it.values.sum() })
     Card {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { H3("Volume · 8 weeks"); MonoText("HARD SETS", size = 10) }
-        Row(Modifier.fillMaxWidth().height(120.dp).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
-            per.forEachIndexed { i, c -> Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Bottom) {
-                listOf("legs", "push", "pull", "core").forEach { k -> val f = c[k]!!.toFloat() / mx; if (f > 0f) Box(Modifier.fillMaxWidth().fillMaxHeight(f / (1f)).background(gcol[k]!!)) }
-            } }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) { weeks.forEach { w -> Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { MonoText(if (w == thisWeek) "now" else "W$w", size = 9) } } }
-        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { groups.keys.forEach { k -> MonoText("■ $k", color = gcol[k]!!, size = 10) } }
+        BarChart(per.mapIndexed { i, c -> Bar(if (weeks[i] == thisWeek) "now" else "W${(weeks[i] - 1) % 6 + 1}", listOf("legs", "push", "pull", "core").map { k -> c[k]!!.toDouble() to gcol[k]!! }) }, legend = groups.keys.map { it to gcol[it]!! }, highlight = per.size - 1)
         run {
             val tot = per.map { it.values.sum() }; val now = tot.last(); val prev = tot.dropLast(1).filter { it > 0 }
             val avg = if (prev.isEmpty()) null else prev.average(); val d = avg?.let { Math.round((now / it - 1) * 100).toInt() }
@@ -181,16 +189,9 @@ fun AnalyticsSection(s: Settings, sets: List<SetLog>, sessions: List<SessionLog>
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { H3("Run pace · by week"); MonoText("MIN / KM · HIGHER = FASTER", size = 10) }
         val wks = runs.map { it.w }.distinct().sorted().takeLast(8)
         fun pace(w: Int, hard: Boolean) = runs.filter { it.w == w && it.hard == hard }.map { it.pace }.takeIf { it.isNotEmpty() }?.average()
-        val lo = runs.minOf { it.pace } - 10; val hi = runs.maxOf { it.pace } + 10
-        val run = P.run; val acc = P.acc
-        Canvas(Modifier.fillMaxWidth().height(90.dp).padding(top = 6.dp)) {
-            fun x(i: Int) = 10f + i / maxOf(1, wks.size - 1).toFloat() * (size.width - 20f)
-            fun y(v: Double) = (8 + (v - lo) / (hi - lo) * (size.height - 20)).toFloat()
-            listOf(false to run, true to acc).forEach { (hard, col) -> val pts = wks.mapIndexedNotNull { i, w -> pace(w, hard)?.let { Offset(x(i), y(it)) } }; for (i in 1 until pts.size) drawLine(col, pts[i - 1], pts[i], 3.dp.toPx(), cap = StrokeCap.Round); pts.forEach { drawCircle(col, 3.5.dp.toPx(), it) } }
-        }
         fun fmt(v: Double?) = v?.let { "${(it / 60).toInt()}:${"%02d".format(Math.round(it % 60))}" } ?: "–"
         val lastE = wks.reversed().firstNotNullOfOrNull { pace(it, false) }; val lastH = wks.reversed().firstNotNullOfOrNull { pace(it, true) }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { MonoText("■ easy ${fmt(lastE)}", color = P.run, size = 10); MonoText("■ hard ${fmt(lastH)}", color = P.acc, size = 10) }
+        LineChart(listOf(Series("Easy runs" + (lastE?.let { " · ${fmt(it)}" } ?: ""), P.run, wks.mapIndexedNotNull { i, w -> pace(w, false)?.let { Triple(i, it, fmt(it)) } }), Series("Hard reps" + (lastH?.let { " · ${fmt(it)}" } ?: ""), P.acc, wks.mapIndexedNotNull { i, w -> pace(w, true)?.let { Triple(i, it, fmt(it)) } })), wks.map { "W${(it - 1) % 6 + 1}" }, { fmt(it) }, invertY = true)
         run {
             val firstE = wks.firstNotNullOfOrNull { pace(it, false) }
             val easyFast = Running.parseTime(s.current5k)?.let { Running.bands(it, s.effectiveMaxHr).easyPace.first }
