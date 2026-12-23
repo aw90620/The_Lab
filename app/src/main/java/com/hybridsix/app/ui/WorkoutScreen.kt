@@ -77,7 +77,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
         if (s.autoAdvance && groupDone && !finished && s.exercises(def).isNotEmpty()) {
             val end = endAt
             if (end != null) delay((end - System.currentTimeMillis()).coerceAtLeast(0)) else delay(1200)
-            if (gi < groups.size - 1) gi++ else finished = true
+            if (gi < groups.size - 1) gi++ else { RestTimer.cancel(ctx); finished = true }
         }
     }
     // Finishing lifting marks the session done; one tap less.
@@ -239,23 +239,28 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                     Btn(if (leftT != null) "Hold… $leftT s" else "Start set ${log.setIndex + 1} · $timedSec s ▶", primary = true, modifier = Modifier.weight(1f)) { if (tEnd == null) { haptic(ctx, s, Haptic.TAP); tEnd = System.currentTimeMillis() + timedSec * 1000L } }
                 } else Btn("Set ${log.setIndex + 1} done ✓ · ${(log.kg.ifBlank { r.targetKg?.let { s.dk(it) } ?: "" })}${if (log.kg.isNotBlank() || r.targetKg != null) " ${s.units} × " else ""}${log.reps.ifBlank { r.targetReps?.toString() ?: r.reps }}", primary = true, modifier = Modifier.weight(1f)) { tick(gpos, i, log) }
             } else if (gi < groups.size - 1) Btn("Next exercise ›", primary = true, modifier = Modifier.weight(1f)) { gi++ }
-            else Btn("Finish lifting ✓", primary = true, modifier = Modifier.weight(1f)) { finished = true }
+            else Btn("Finish lifting ✓", primary = true, modifier = Modifier.weight(1f)) { RestTimer.cancel(ctx); finished = true }
             Btn("›", small = true, enabled = gi < groups.size - 1) { gi++ }
         }
 
     }
 }
 
+data class BestLine(val name: String, val best: String, val sets: Int, val pr: Boolean)
+
 fun summarise(s: Settings, sets: List<SetLog>, prs: List<String>, def: DayDef, clock: String?): Summary {
     val work = sets.filter { it.done && !it.isWarmup }
     val vol = work.sumOf { (it.kg.d() ?: 0.0) * (it.reps.i() ?: 0) }
-    val mins = clock?.let { Running.parseTime(it) }?.div(60) ?: 0
-    val best = work.groupBy { it.exerciseId }.mapNotNull { (ex, ss) ->
-        val name = s.exercises(def).firstOrNull { it.id == ex }?.let { it.name ?: ex } ?: ex
-        val top = ss.maxByOrNull { (it.kg.d() ?: 0.0) * 1000 + (it.reps.i() ?: 0) } ?: return@mapNotNull null
-        name + ": " + (if (top.kg.isNotBlank()) "${top.kg} kg × " else "") + top.reps + " (${ss.size} sets)"
+    val ts = work.map { it.ts }.filter { it > 0 }
+    val mins = clock?.let { Running.parseTime(it) }?.div(60) ?: if (ts.size >= 2) ((ts.max() - ts.min()) / 60000).toInt() else 0
+    val exs = s.exercises(def)
+    val best = exs.mapNotNull { e ->
+        val ss = work.filter { it.exerciseId == e.id }; if (ss.isEmpty()) return@mapNotNull null
+        val top = ss.maxByOrNull { (it.kg.d() ?: 0.0) * 1000 + (it.reps.i() ?: 0) }!!
+        val name = (s.swaps[e.id] ?: e.name ?: s.plan.lift(e.lift!!).name).replace(Regex("^[A-D]\\d "), "")
+        BestLine(name, (if (top.kg.isNotBlank()) "${s.dkStr(top.kg)} ${s.units} × " else "") + top.reps.ifBlank { "✓" }, ss.size, e.id in prs)
     }
-    val prNames = prs.mapNotNull { id -> s.exercises(def).firstOrNull { it.id == id }?.name ?: id }
+    val prNames = prs.mapNotNull { id -> exs.firstOrNull { it.id == id }?.let { it.name ?: s.plan.lift(it.lift!!).name } }
     return Summary(mins, work.size, roundHalfUp(vol), prNames, best)
 }
 
@@ -264,53 +269,62 @@ private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>,
     val app = App.instance; val dao = app.db.dao(); val ctx = LocalContext.current
     val plan = s.plan
     val sum = summarise(s, sets, prs, def, clock)
+    // Finishing marks the session done; no extra tap.
+    LaunchedEffect(Unit) { if (!session.done) dao.upsert(session.copy(done = true)) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        H1(if (s.exercises(def).isEmpty()) "Conditioning day" else "Lifting done", size = 36)
-        if (s.exercises(def).isNotEmpty()) {
-            Card(accent = P.ok) {
-                H3("${def.title} · W$week", size = 20)
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Stat("${sum.minutes}", "min", Modifier.weight(1f)); Stat("${sum.sets}", "sets", Modifier.weight(1f)); Stat("${sum.volumeKg}", "kg lifted", Modifier.weight(1f), P.acc)
-                }
-                if (sum.prs.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Pill("${sum.prs.size} PR${if (sum.prs.size > 1) "S" else ""}: ${sum.prs.joinToString(", ").uppercase()}", P.ok) }
-                Spacer(Modifier.height(8.dp))
-                sum.bestLines.forEach { Note(it, color = P.ink, size = 13) }
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Btn("Share as image", small = true) { runCatching { shareSummary(ctx, "${def.title} · Week $week", sum, plan.name) } }
-                    Btn("Share text", small = true) {
-                        val txt = "The Wolf · ${plan.name}\n${def.title} · Week $week\n${sum.minutes} min · ${sum.sets} sets · ${sum.volumeKg} kg lifted" + (if (sum.prs.isNotEmpty()) "\nPR: ${sum.prs.joinToString(", ")}" else "") + "\n" + sum.bestLines.joinToString("\n")
-                        ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, txt), "Share workout"))
-                    }
+        Spacer(Modifier.height(8.dp))
+        MonoText("${def.title.uppercase()} · W$week · ${java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM"))}", size = 11)
+        H1("Workout complete", size = 36)
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Stat("${sum.minutes}", "min", Modifier.weight(1f)); Stat("${sum.sets}", "sets", Modifier.weight(1f)); Stat("${s.dk(sum.volumeKg.toDouble())}", "${s.units} lifted", Modifier.weight(1f), P.acc); Stat("${sum.prs.size}", "PR${if (sum.prs.size == 1) "" else "s"}", Modifier.weight(1f), if (sum.prs.isNotEmpty()) P.ok else P.mute)
+        }
+        Spacer(Modifier.height(12.dp))
+        Card {
+            sum.bestLines.forEachIndexed { i, b ->
+                if (i > 0) Divider()
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically) { Note(b.name, color = P.ink, size = 15); if (b.pr) { Spacer(Modifier.width(8.dp)); Pill("PR", P.ok) } }
+                    Column(horizontalAlignment = Alignment.End) { MonoText(b.best, color = P.ink, size = 13); MonoText("${b.sets} set${if (b.sets == 1) "" else "s"}", size = 10) }
                 }
             }
+            if (sum.bestLines.isEmpty()) Note("No sets logged.", size = 13)
         }
-        val cond = def.conditioningFor(week)
-        if (cond.isNotBlank()) Card(accent = P.run) { H3(if (def.title == "Engine") "Engine" else "Conditioning", size = 20); Note(cond, size = 14) }
-        def.finisherFor(week)?.let { f -> Card(accent = P.warn) { H3("Finisher · ${def.finisher}", size = 20); Note("$f. ${def.finisherNote}", size = 13) } }
         Spacer(Modifier.height(16.dp))
-        Btn(if (session.done) "Session done ✓" else "Mark session done", primary = !session.done, on = session.done, modifier = Modifier.fillMaxWidth()) { app.io { dao.upsert(session.copy(done = !session.done)) } }
-        Spacer(Modifier.height(10.dp)); Btn("Back to Today", small = true, modifier = Modifier.fillMaxWidth()) { onExit() }
+        Btn("Share", primary = true, modifier = Modifier.fillMaxWidth()) { runCatching { shareSummary(ctx, s, def.title, week, sum) } }
+        Spacer(Modifier.height(8.dp))
+        Btn("Done", modifier = Modifier.fillMaxWidth()) { onExit() }
         Spacer(Modifier.height(16.dp))
     }
 }
 
-/** Draws the summary card to a PNG and opens the share sheet. */
-fun shareSummary(ctx: Context, title: String, sum: Summary, planName: String) {
+/** Draws the share card (1080×1350, Instagram portrait) and opens the share sheet. */
+fun shareSummary(ctx: Context, s: Settings, title: String, week: Int, sum: Summary) {
     val w = 1080; val h = 1350
     val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val c = Canvas(bmp)
     c.drawColor(0xFF0A0A0B.toInt())
     val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    fun text(t: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean = true) { p.color = color; p.textSize = size; p.typeface = Typeface.create(Typeface.DEFAULT, if (bold) Typeface.BOLD else Typeface.NORMAL); c.drawText(t, x, y, p) }
-    val acc = 0xFFE8851C.toInt(); val ink = 0xFFECE8E1.toInt(); val mute = 0xFF8C8780.toInt()
-    text("THE WOLF", 80f, 150f, 64f, acc); text(planName.uppercase(), 80f, 200f, 32f, mute)
-    text(title.uppercase(), 80f, 330f, 76f, ink)
-    val stats = listOf("${sum.minutes}" to "MIN", "${sum.sets}" to "SETS", "${sum.volumeKg}" to "KG LIFTED")
-    stats.forEachIndexed { i, (v, l) -> val x = 80f + i * 320f; text(v, x, 520f, 120f, if (i == 2) acc else ink); text(l, x, 570f, 30f, mute) }
-    var y = 700f
-    if (sum.prs.isNotEmpty()) { text("PR: " + sum.prs.joinToString(", ").uppercase(), 80f, y, 40f, 0xFF62C48C.toInt()); y += 80f }
-    sum.bestLines.take(9).forEach { text(it, 80f, y, 36f, ink, bold = false); y += 56f }
-    text("The Wolf · ${java.time.LocalDate.now()}", 80f, h - 80f, 28f, mute, bold = false)
+    val acc = 0xFFE8851C.toInt(); val ink = 0xFFECE8E1.toInt(); val mute = 0xFF8C8780.toInt(); val ok = 0xFF62C48C.toInt(); val card = 0xFF17171A.toInt()
+    fun text(t: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean = true, right: Boolean = false) { p.color = color; p.textSize = size; p.typeface = Typeface.create(Typeface.DEFAULT, if (bold) Typeface.BOLD else Typeface.NORMAL); p.textAlign = if (right) Paint.Align.RIGHT else Paint.Align.LEFT; c.drawText(t, x, y, p) }
+    // Header: wolf mark, app name, athlete.
+    runCatching { val logo = android.graphics.BitmapFactory.decodeResource(ctx.resources, com.hybridsix.app.R.drawable.wolf); c.drawBitmap(Bitmap.createScaledBitmap(logo, 96, 96, true), 80f, 70f, null) }
+    text("THE WOLF", 200f, 118f, 44f, acc); text(s.profileName.ifBlank { s.plan.name }.uppercase(), 200f, 156f, 26f, mute)
+    text(java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")).uppercase(), w - 80f, 118f, 26f, mute, right = true)
+    // Title
+    text(title.uppercase(), 80f, 300f, 84f, ink); text("WEEK $week", 80f, 346f, 28f, mute)
+    // Stat tiles
+    val tiles = listOf("${sum.minutes}" to "MIN", "${sum.sets}" to "SETS", s.dk(sum.volumeKg.toDouble()) to s.units.uppercase() + " LIFTED", "${sum.prs.size}" to "PRS")
+    val tw = (w - 160 - 3 * 16) / 4f
+    tiles.forEachIndexed { i, (v, l) -> val x = 80f + i * (tw + 16); p.color = card; c.drawRoundRect(x, 400f, x + tw, 560f, 20f, 20f, p); text(v, x + 20f, 500f, if (v.length > 4) 48f else 64f, if (i == 2) acc else if (i == 3 && sum.prs.isNotEmpty()) ok else ink); text(l, x + 20f, 538f, 22f, mute) }
+    // Exercise list: name left, best set right
+    var y = 650f
+    sum.bestLines.take(10).forEach { b ->
+        text(b.name.take(26), 80f, y, 34f, ink, bold = false)
+        if (b.pr) { p.color = ok; c.drawRoundRect(80f + p.measureText(b.name.take(26)) + 16f, y - 30f, 80f + p.measureText(b.name.take(26)) + 80f, y + 4f, 10f, 10f, p); text("PR", 80f + p.measureText(b.name.take(26)) + 30f, y - 4f, 24f, 0xFF0A0A0B.toInt()) }
+        text(b.best, w - 80f, y, 34f, ink, right = true); text("${b.sets} sets", w - 80f, y + 28f, 22f, mute, bold = false, right = true)
+        y += 72f
+    }
+    text("thewolf · hybrid training", 80f, h - 70f, 24f, mute, bold = false)
     val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
     val f = File(dir, "wolf-workout.png"); f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)

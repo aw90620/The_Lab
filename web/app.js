@@ -314,17 +314,32 @@ function workoutView() {
 }
 function summaryView(def, w, res) {
   const p = plan(), day = ui.workout.day; const work = Object.entries(S.sets).filter(([id, s]) => id.startsWith(`${p.id}|${S.cfg.cycle}|${w}|${day}|`) && !id.includes('|wu:') && s.done);
-  const vol = E.roundHalfUp(work.reduce((a, [, s]) => a + num(s.kg, 0) * num(s.reps, 0), 0)); const ts = work.map(([, s]) => s.ts).filter(Boolean); const mins = ts.length ? Math.round((Math.max(...ts) - Math.min(...ts)) / 60000) : 0;
-  const best = {}; work.forEach(([id, s]) => { const ex = id.split('|')[4]; const sc = num(s.kg, 0) * 1000 + num(s.reps, 0); if (!best[ex] || sc > best[ex].sc) best[ex] = { sc, s, n: (best[ex]?.n || 0) + 1 }; else best[ex].n++; });
-  const lines = Object.entries(best).map(([ex, b]) => { const e = exercisesOf(def).find(x => x.id === ex); const name = e ? (e.name || p.lifts.find(l => l.id === e.lift)?.name || ex) : ex; return `${name}: ${b.s.kg ? b.s.kg + ' kg × ' : ''}${b.s.reps} (${b.n} sets)`; });
-  const prs = ui.prs.map(id => { const e = exercisesOf(def).find(x => x.id === id); return e ? (e.name || p.lifts.find(l => l.id === e.lift)?.name) : id; });
-  const ses = getSes(w, day);
-  let h = `<h1 class="h1" style="font-size:36px;margin-top:14px">${exercisesOf(def).length ? 'Lifting done' : 'Conditioning day'}</h1>`;
-  if (exercisesOf(def).length) h += `<div class="card ok"><h3 class="h3" style="font-size:20px">${esc(def.title)} · W${w}</h3><div class="kv three"><div><b>${mins}</b><span>min</span></div><div><b>${work.length}</b><span>sets</span></div><div class="acc"><b>${vol}</b><span>kg lifted</span></div></div>${prs.length ? `<div style="margin-top:8px"><span class="pill" style="color:var(--ok)">${prs.length} PR${prs.length > 1 ? 'S' : ''}: ${esc(prs.join(', ')).toUpperCase()}</span></div>` : ''}<div style="margin-top:8px">${lines.map(l => `<div class="note ink" style="margin:2px 0">${esc(l)}</div>`).join('')}</div><div style="margin-top:10px"><button class="btn sm" data-act="share" data-text="${esc(`The Wolf · ${p.name}\n${def.title} · Week ${w}\n${mins} min · ${work.length} sets · ${vol} kg lifted${prs.length ? '\nPR: ' + prs.join(', ') : ''}\n${lines.join('\n')}`)}">Share</button></div></div>`;
-  const cond = condFor(def, w); if (cond) h += `<div class="card run"><h3 class="h3" style="font-size:20px">${def.title === 'Engine' ? 'Engine' : 'Conditioning'}</h3><p class="note ink">${esc(cond)}</p></div>`;
-  const fin = finFor(def, w); if (fin) h += `<div class="card warn"><h3 class="h3" style="font-size:20px">Finisher · ${esc(def.finisher)}</h3><p class="note">${esc(fin)}. ${esc(def.finisherNote)}</p></div>`;
-  h += `<div style="margin-top:16px"><button class="btn ${ses.done ? 'on' : 'pri'} w" data-act="sessdone" data-w="${w}" data-d="${day}">${ses.done ? 'Session done ✓' : 'Mark session done'}</button></div><div style="margin-top:10px"><button class="btn sm w" data-act="exitworkout">Back to Today</button></div>`;
+  const vol = E.roundHalfUp(work.reduce((a, [, s]) => a + num(s.kg, 0) * num(s.reps, 0), 0)); const ts = work.map(([, s]) => s.ts).filter(Boolean); const mins = ts.length >= 2 ? Math.round((Math.max(...ts) - Math.min(...ts)) / 60000) : 0;
+  const exs = exercisesOf(def); const lines = exs.map(e => { const ss = work.filter(([id]) => id.split('|')[4] === e.id); if (!ss.length) return null; const top = ss.map(([, s]) => s).sort((x, y) => (num(y.kg, 0) * 1000 + num(y.reps, 0)) - (num(x.kg, 0) * 1000 + num(x.reps, 0)))[0]; const name = ((S.cfg.swaps || {})[e.id] || e.name || p.lifts.find(l => l.id === e.lift).name).replace(/^[A-D]\d /, ''); return { name, best: (top.kg ? `${dkStr(top.kg)} ${UNIT()} × ` : '') + (top.reps || '✓'), sets: ss.length, pr: ui.prs.includes(e.id) }; }).filter(Boolean);
+  const dateS = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  let h = `<div class="mono" style="margin-top:14px">${esc(def.title.toUpperCase())} · W${w} · ${dateS.toUpperCase()}</div><h1 class="h1" style="font-size:36px">Workout complete</h1>`;
+  h += `<div class="kv" style="grid-template-columns:repeat(4,1fr);gap:8px"><div><b>${mins}</b><span>min</span></div><div><b>${work.length}</b><span>sets</span></div><div class="acc"><b>${dk(vol)}</b><span>${UNIT()} lifted</span></div><div><b style="color:${ui.prs.length ? 'var(--ok)' : 'var(--mute)'}">${ui.prs.length}</b><span>PR${ui.prs.length === 1 ? '' : 's'}</span></div></div>`;
+  h += `<div class="card" style="margin-top:12px">${lines.length ? lines.map((b, i) => `<div class="sb" style="align-items:center;padding:8px 0;${i ? 'border-top:1px solid var(--line)' : ''}"><div style="display:flex;align-items:center;gap:8px"><span class="note ink" style="margin:0;font-size:15px">${esc(b.name)}</span>${b.pr ? '<span class="pill" style="color:var(--ok)">PR</span>' : ''}</div><div style="text-align:right"><div class="mono ink">${esc(b.best)}</div><div class="mono" style="font-size:10px">${b.sets} set${b.sets === 1 ? '' : 's'}</div></div></div>`).join('') : '<p class="note" style="margin:0">No sets logged.</p>'}</div>`;
+  ui.shareData = { title: def.title, week: w, mins, sets: work.length, vol, lines, prs: ui.prs.length, date: dateS };
+  h += `<button class="btn pri w" style="margin-top:16px" data-act="shareimg">Share</button><button class="btn w" style="margin-top:8px" data-act="exitworkout">Done</button>`;
   return h;
+}
+/* Share card: 1080×1350 PNG, same layout as Android. Falls back to a download where the share sheet can't take files. */
+function shareImage() {
+  const d = ui.shareData; if (!d) return; const W = 1080, H = 1350; const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const acc = '#E8851C', ink = '#ECE8E1', mute = '#8C8780', ok = '#62C48C', card = '#17171A'; x.fillStyle = '#0A0A0B'; x.fillRect(0, 0, W, H);
+  const text = (t, px, py, size, color, bold = true, right = false) => { x.fillStyle = color; x.font = `${bold ? '700' : '400'} ${size}px system-ui, sans-serif`; x.textAlign = right ? 'right' : 'left'; x.fillText(t, px, py); };
+  const rr = (px, py, w, h, r, color) => { x.fillStyle = color; x.beginPath(); x.roundRect(px, py, w, h, r); x.fill(); };
+  const draw = () => {
+    text('THE WOLF', 200, 118, 44, acc); text((S.cfg.name || plan().name).toUpperCase(), 200, 156, 26, mute); text(d.date.toUpperCase(), W - 80, 118, 26, mute, true, true);
+    text(d.title.toUpperCase(), 80, 300, 84, ink); text(`WEEK ${d.week}`, 80, 346, 28, mute);
+    const tiles = [[String(d.mins), 'MIN'], [String(d.sets), 'SETS'], [dk(d.vol), UNIT().toUpperCase() + ' LIFTED'], [String(d.prs), 'PRS']]; const tw = (W - 160 - 48) / 4;
+    tiles.forEach(([v, l], i) => { const px = 80 + i * (tw + 16); rr(px, 400, tw, 160, 20, card); text(v, px + 20, 500, v.length > 4 ? 48 : 64, i === 2 ? acc : i === 3 && d.prs ? ok : ink); text(l, px + 20, 538, 22, mute); });
+    let y = 650; d.lines.slice(0, 10).forEach(b => { const nm = b.name.replace(/^[A-D]\d /, '').slice(0, 26); text(nm, 80, y, 34, ink, false); if (b.pr) { x.font = '400 34px system-ui, sans-serif'; const wN = x.measureText(nm).width; rr(80 + wN + 16, y - 30, 64, 34, 10, ok); text('PR', 80 + wN + 30, y - 4, 24, '#0A0A0B'); } text(b.best, W - 80, y, 34, ink, true, true); text(`${b.sets} sets`, W - 80, y + 28, 22, mute, false, true); y += 72; });
+    text('thewolf · hybrid training', 80, H - 70, 24, mute, false);
+    c.toBlob(async blob => { const file = new File([blob], 'wolf-workout.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Workout' }); return; } catch (e) { if (e.name === 'AbortError') return; } } download(blob, 'wolf-workout.png'); }, 'image/png');
+  };
+  const logo = new Image(); logo.onload = () => { x.drawImage(logo, 80, 70, 96, 96); draw(); }; logo.onerror = draw; logo.src = 'icons/icon-192.png';
 }
 function autoAdvance() { if (!ui.workout || ui.finished) return; const { w, day } = ui.workout, p = plan(), def = p.days.find(d => d.day === day), cfgs = liftCfgs(); const res = exercisesOf(def).map(e => resolve(p, e, w, cfgs, num(S.cfg.deload, null), day)); const groups = E.groups(res.map(r => r.name)); const g = groups[ui.gi]; if (!g) return; const done = g.every(i => res[i].skipped || [...Array(res[i].sets)].every((_, k) => getSet(w, day, exercisesOf(def)[i].id, k).done)); if (!done) return; if (ui.gi < groups.length - 1) ui.gi++; else { ui.finished = true; setSes(w, day, { done: true }); } render(); }
 
@@ -620,7 +635,8 @@ document.addEventListener('click', ev => {
   if (a === 'flowprev') { ui.flow.step--; render(); return window.scrollTo(0, 0); }
   if (a === 'flownext') { const { w, day } = ui.flow, s = getSes(w, day), k = el.dataset.kind; if (k === 'run' && !(s.runA || s.runDistance || s.runNotes)) setSes(w, day, { runNotes: 'done' }); if (k === 'cond' && !(s.condTime || s.condRounds || s.condNotes)) setSes(w, day, { condNotes: 'done' }); if ((k === 'lift' || k === 'recovery') && !s.done) setSes(w, day, { done: true }); ui.flow.step++; render(); return window.scrollTo(0, 0); }
   if (a === 'prevg') { ui.gi--; render(); return window.scrollTo(0, 0); } if (a === 'nextg') { ui.gi++; render(); return window.scrollTo(0, 0); }
-  if (a === 'finish') { ui.finished = true; setSes(ui.workout.w, ui.workout.day, { done: true }); render(); return window.scrollTo(0, 0); }
+  if (a === 'finish') { ui.finished = true; cancelRest(); setSes(ui.workout.w, ui.workout.day, { done: true }); render(); return window.scrollTo(0, 0); }
+  if (a === 'shareimg') { shareImage(); return; }
   if (a === 'share') { const text = el.dataset.text; if (navigator.share) navigator.share({ text }).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(text); alert('Copied to clipboard.'); } return; }
   if (a === 'rest+30') { const left = Math.max(0, (rest.end - Date.now()) / 1000); startRest(left + 30, rest.label); return; } if (a === 'restskip') return cancelRest();
   if (a === 'syncup') { const c = S.cfg; if (!/^https?:/.test(c.syncUrl || '') || (c.syncPass || '').length < 6) { ui.syncMsg = 'Enter the relay URL and a passphrase of at least 6 characters.'; return render(); } ui.syncMsg = 'Uploading…'; render(); WolfSync.push(c.syncUrl, c.syncPass, JSON.stringify(S)).then(at => { S.cfg.syncAt = at; persist(); lastPushedT = S.t; ui.syncMsg = 'Uploaded.'; render(); }).catch(e => { ui.syncMsg = 'Upload failed: ' + e.message; render(); }); return; }

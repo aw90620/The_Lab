@@ -1,3 +1,8 @@
+## v1.25
+- Finish screen redesigned: Workout complete, four stat tiles (min · sets · lifted · PRs), one line per exercise with the best set and a PR badge, Share, Done. Finishing marks the session done; the rest timer is cleared
+- Share card redesigned to match (wolf mark, athlete name, date, tiles, exercise list); on iPhone it goes to the share sheet as an image
+- Both platforms
+
 ## v1.24
 - Fix: the v1.21 database upgrade named the wrong table, so the app crashed on open for anyone upgrading with existing data. The migration is corrected; data is intact
 
