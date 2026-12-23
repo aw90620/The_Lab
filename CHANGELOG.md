@@ -1,3 +1,6 @@
+## v1.28
+- Ignited wolf redone: burning eyes with halo and flare, faint ember rim-light on the fur contours, drifting sparks, heat haze — the photo's detail kept intact
+
 ## v1.27
 - The new wolf: launcher icon, default avatar, welcome, widget and web icons all cut from the same 1080 master
 - Session complete: an "ignited" wolf (eyes lit, warm vignette — same photo, no loss of detail) heads the finish screen and is the share-card background when you have no profile photo; footer removed from the card
