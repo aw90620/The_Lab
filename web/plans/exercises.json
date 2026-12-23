@@ -1175,5 +1175,218 @@
 "Deadlift"
 ],
 "q": "Clean pull"
+},
+"ski": {
+"name": "SkiErg",
+"muscles": [
+"lats",
+"triceps",
+"core"
+],
+"pattern": "skierg",
+"setup": "Damper 5–7. Handles at eye height, feet hip-width, slight knee bend.",
+"cues": [
+"Hinge from the hips and crunch the handles past the knees",
+"Long pull, fast recovery — don't rush back up",
+"Race: hold the split you can keep for all 1000 m"
+],
+"mistake": "All arms, no hinge — you'll be cooked by 500 m.",
+"alts": [
+"Rower",
+"Assault bike"
+],
+"q": "SkiErg technique"
+},
+"sledpush": {
+"name": "Sled push",
+"muscles": [
+"quads",
+"glutes",
+"calves"
+],
+"pattern": "sledpush",
+"setup": "Open: 152 kg incl. sled. Arms locked or bent, hips low, head down.",
+"cues": [
+"Short choppy steps, drive the floor back",
+"Keep the arms rigid, push through the hips not the shoulders",
+"Breathe in the 2–3 s turnaround, never stop on the carpet"
+],
+"mistake": "Standing up tall — the sled stalls and every restart costs seconds.",
+"alts": [
+"Heavy walking lunge",
+"Prowler"
+],
+"q": "Hyrox sled push technique"
+},
+"sledpull": {
+"name": "Sled pull",
+"muscles": [
+"lats",
+"upper back",
+"hamstrings",
+"grip"
+],
+"pattern": "sledpull",
+"setup": "Open: 103 kg incl. sled. Stay inside the box. Rope through the hands hand-over-hand or body-rows.",
+"cues": [
+"Sit back into the hips and lean away — use bodyweight",
+"Long pulls, rope taut, walk back fast",
+"Re-grip quickly; the rope is the clock"
+],
+"mistake": "Pulling with the arms upright — grip dies by the third length.",
+"alts": [
+"Rope pull on a weighted plate",
+"Heavy band row walks"
+],
+"q": "Hyrox sled pull technique"
+},
+"bbj": {
+"name": "Burpee broad jump",
+"muscles": [
+"quads",
+"chest",
+"core"
+],
+"pattern": "burpeebj",
+"setup": "Chest to floor, then jump forward with both feet. 80 m in the race.",
+"cues": [
+"Step the feet in, don't snap — it saves the lungs",
+"Jump for distance you can repeat, not max",
+"Land soft, go straight into the next rep"
+],
+"mistake": "Max-distance jumps early then walking the last 30 m.",
+"alts": [
+"Burpee + step",
+"Broad jumps only"
+],
+"q": "burpee broad jump Hyrox"
+},
+"rowerg": {
+"name": "Row",
+"muscles": [
+"lats",
+"quads",
+"hamstrings",
+"core"
+],
+"pattern": "rowerg",
+"setup": "Damper 4–6. Legs, back, arms — then arms, back, legs.",
+"cues": [
+"Drive the legs first, arms are a hook",
+"Rate 26–30, long strokes",
+"Race: 2:00–2:10/500 m for sub-1:30, no sprinting off"
+],
+"mistake": "Arms bending before the legs are straight.",
+"alts": [
+"SkiErg",
+"Bike erg"
+],
+"q": "rowing technique"
+},
+"farmers": {
+"name": "Farmers carry",
+"muscles": [
+"grip",
+"traps",
+"core"
+],
+"pattern": "farmers",
+"setup": "Open: 2 × 24 kg. 200 m, two down-and-backs.",
+"cues": [
+"Shoulders back, walk fast with short steps",
+"Breathe — the grip goes when you hold your breath",
+"Put them down only at the turn if you must"
+],
+"mistake": "Jogging with the bells swinging — hits the grip and the pace.",
+"alts": [
+"Trap-bar carry",
+"DB carry"
+],
+"q": "farmers carry technique"
+},
+"sblunge": {
+"name": "Sandbag lunge",
+"muscles": [
+"quads",
+"glutes",
+"core"
+],
+"pattern": "sandbaglunge",
+"setup": "Open: 20 kg bag on the shoulders. 100 m. Back knee kisses the floor every rep.",
+"cues": [
+"Big steps, tall chest, bag high on the traps",
+"Drive through the front heel",
+"Find a rhythm you can hold for 100 m — no stopping"
+],
+"mistake": "Short steps that turn into a quad burn by 40 m.",
+"alts": [
+"Walking lunge with DBs",
+"Front-rack lunge"
+],
+"q": "sandbag lunge Hyrox"
+},
+"wallball": {
+"name": "Wall balls",
+"muscles": [
+"quads",
+"glutes",
+"shoulders"
+],
+"pattern": "wallball",
+"setup": "Open men: 6 kg to 3 m. 100 reps. Squat below parallel, ball hits the target.",
+"cues": [
+"Catch high, ride it down, drive up — one motion",
+"Sets you can repeat: 20s or 25s with 5-breath breaks",
+"Elbows in, ball on the chest, eyes on the target"
+],
+"mistake": "Going out unbroken for 40 then singles.",
+"alts": [
+"Thruster",
+"Goblet squat + push press"
+],
+"q": "wall ball technique"
+},
+"tbdl": {
+"name": "Trap-bar deadlift",
+"muscles": [
+"quads",
+"glutes",
+"hamstrings",
+"back"
+],
+"pattern": "deadlift",
+"setup": "High handles. Feet hip-width, hips between a squat and a hinge.",
+"cues": [
+"Push the floor away",
+"Chest up, bar close",
+"Stand tall, don't lean back"
+],
+"mistake": "Turning it into a squat with the hips too low.",
+"alts": [
+"Deadlift",
+"Romanian deadlift"
+],
+"q": "trap bar deadlift"
+},
+"fsq": {
+"name": "Front squat",
+"muscles": [
+"quads",
+"glutes",
+"core"
+],
+"pattern": "squat",
+"setup": "Bar on the shoulders, elbows high, feet shoulder-width.",
+"cues": [
+"Elbows up all the way",
+"Knees out, sit straight down",
+"Drive the elbows up out of the hole"
+],
+"mistake": "Elbows dropping — the bar rolls forward.",
+"alts": [
+"Back squat",
+"Goblet squat"
+],
+"q": "front squat"
 }
 }

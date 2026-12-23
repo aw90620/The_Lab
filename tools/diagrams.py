@@ -67,5 +67,15 @@ D['jump'] = [pose(shin=30, thigh=-80, torso=35, uarm=170, farm=170, load='none')
 D['ohp'] = [pose(uarm=160, farm=-170, load='bar'), pose(uarm=5, farm=0, load='bar')]
 D['pushpress'] = [pose(shin=15, thigh=-25, uarm=160, farm=-170, load='bar'), pose(uarm=5, farm=0, load='bar')]
 D['carry'] = [pose(uarm=180, farm=180, load='db'), pose(thigh=15, shin=-15, uarm=180, farm=180, load='db')]
+
+# Hyrox stations
+D['skierg'] = [pose(shin=5, thigh=-10, torso=10, uarm=-150, farm=-170, load='none', extra={'lines': [[78, 8, 78, 92], [74, 8, 82, 8]]}), pose(shin=15, thigh=-40, torso=45, uarm=120, farm=170, load='none', extra={'lines': [[78, 8, 78, 92], [74, 8, 82, 8]]})]
+D['sledpush'] = D['sled']
+D['sledpull'] = [pose(shin=-20, thigh=30, torso=-25, uarm=120, farm=160, load='none', extra={'rects': [[6, 74, 16, 18]], 'lines': [[22, 80, 48, 62]]}), pose(shin=-25, thigh=40, torso=-35, uarm=-100, farm=100, load='none', extra={'rects': [[12, 74, 16, 18]], 'lines': [[28, 80, 40, 70]]})]
+D['burpeebj'] = [pose(shin=70, thigh=90, torso=90, uarm=180, farm=90, load='none', ankle=(12, 92)), pose(shin=-10, thigh=20, torso=-10, uarm=-40, farm=-30, load='none', ankle=(44, 62), extra={'lines': [[20, 96, 80, 96]]})]
+D['rowerg'] = [pose(shin=120, thigh=-100, torso=20, uarm=160, farm=180, load='none', ankle=(76, 84), extra={'rects': [[12, 84, 76, 4]], 'lines': [[70, 84, 70, 72], [66, 72, 74, 72]]}), pose(shin=100, thigh=-80, torso=-20, uarm=-150, farm=90, load='none', ankle=(76, 84), extra={'rects': [[12, 84, 76, 4]], 'lines': [[70, 84, 70, 72], [66, 72, 74, 72]]})]
+D['farmers'] = D['carry']
+D['sandbaglunge'] = [pose(uarm=-120, farm=-150, load='none', extra={'rects': [[40, 24, 20, 8]]}), pose(shin=0, thigh=-90, torso=5, uarm=-120, farm=-150, load='none', extra={'lines': [[50, 72, 28, 92], [28, 92, 18, 88]], 'rects': [[40, 24, 20, 8]]})]
+D['wallball'] = [pose(shin=35, thigh=-95, torso=30, uarm=-120, farm=-150, load='none', extra={'lines': [[86, 4, 86, 92]], 'circles': [[62, 48, 5]]}), pose(uarm=10, farm=0, load='none', extra={'lines': [[86, 4, 86, 92]], 'circles': [[80, 14, 5]]})]
 json.dump(D, open('engine/src/main/resources/plan/diagrams.json', 'w'), separators=(',', ':'))
 print(len(D), 'patterns')

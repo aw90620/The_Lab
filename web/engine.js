@@ -49,6 +49,11 @@ const Engine = (() => {
     return { name: e.name || def.name, sets, reps: repsStr, targetReps: firstInt(repsStr), targetKg: kg, pctLabel: e.pct != null ? '60–65% BENCH' : test ? 'TEST SINGLE · W5 LOAD' : null, rest: e.rest ?? 90, effort: e.effort || '', skipped: sets === 0, test };
   };
   // Running
+  /* Hyrox race budget from a goal finish time: runs ~50%, stations ~42%, roxzone ~8%. */
+  const HYROX_STATIONS = ['SkiErg 1000 m', 'Sled push 50 m', 'Sled pull 50 m', 'Burpee broad jump 80 m', 'Row 1000 m', 'Farmers carry 200 m', 'Sandbag lunge 100 m', 'Wall balls 100'];
+  const HYROX_OPEN = ['—', '152 kg', '103 kg', '—', '—', '2 × 24 kg', '20 kg', '6 kg · 3 m'];
+  const hyroxTargets = goalMin => { const g = goalMin * 60, run = g * 0.5 / 8, st = g * 0.42 / 8; return { goalMin, runPaceSec: Math.floor(run), stationSec: Math.floor(st), roxzoneSec: Math.floor(g * 0.08), ergSplit500: Math.floor(st / 2) }; };
+  const hyroxPredict = (goalMin, runs, stations, roxzone) => { const t = hyroxTargets(goalMin); return runs.reduce((a, r) => a + (r ?? t.runPaceSec), 0) + stations.reduce((a, s) => a + (s ?? t.stationSec), 0) + (roxzone ?? t.roxzoneSec); };
   const parseTime = s => { const p = String(s || '').trim().split(':'); if (!p.length || p.some(x => x === '' || isNaN(+x))) return null; return p.reduce((t, x) => t * 60 + (+x), 0); };
   const pad = n => String(n).padStart(2, '0');
   const formatTime = sec => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`; };
@@ -86,7 +91,7 @@ const Engine = (() => {
   const plates = (total, bar = 20) => { let side = (total - bar) / 2; const out = []; if (side <= 0) return out; for (const p of [25, 20, 15, 10, 5, 2.5, 1.25]) while (side >= p - 1e-9) { out.push(p); side -= p; } return out; };
   const supersetKey = name => { const m = /^([A-D])[1-3] /.exec(name); return m ? m[1] : null; };
   const groups = names => { const out = []; names.forEach((n, i) => { const k = supersetKey(n), last = out[out.length - 1]; if (k && last && supersetKey(names[last[last.length - 1]]) === k) last.push(i); else out.push([i]); }); return out; };
-  return { roundHalfUp, TIERS, DAYS, CUT, MAINTAIN, kcal, daily, proteinFloor, week, weeklyAverage, fatShareWarning, caffeineMg, showVitaminD, MEALS, mealPlan, preCarbsGkg, roundToStep, epley, estimated1RM, suggestedStart, missedLastWeek, target, resolve, parseTime, formatTime, weekPace, zone2, hardReps, estimateMaxHr, progressionGroup, ZONE2, VO2MAX, INTERVALS, bands, paceRange, suggest, weeksToTarget, label, warmup, plates, supersetKey, groups };
+  return { HYROX_STATIONS, HYROX_OPEN, hyroxTargets, hyroxPredict, roundHalfUp, TIERS, DAYS, CUT, MAINTAIN, kcal, daily, proteinFloor, week, weeklyAverage, fatShareWarning, caffeineMg, showVitaminD, MEALS, mealPlan, preCarbsGkg, roundToStep, epley, estimated1RM, suggestedStart, missedLastWeek, target, resolve, parseTime, formatTime, weekPace, zone2, hardReps, estimateMaxHr, progressionGroup, ZONE2, VO2MAX, INTERVALS, bands, paceRange, suggest, weeksToTarget, label, warmup, plates, supersetKey, groups };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
 

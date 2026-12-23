@@ -61,6 +61,20 @@ fun RunContent(s: Settings) {
 
         GarminCard(s)
 
+        if (s.plan.id == "hyrox") {
+            val t = com.hybridsix.engine.Hyrox.targets(s.hyroxGoal)
+            H2("Hyrox targets", modifier = Modifier.padding(top = 22.dp), key = "hyrox-targets")
+            Card {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    KV("${s.hyroxGoal / 60}:${"%02d".format(s.hyroxGoal % 60)}", "goal", P.ink, Modifier.weight(1f))
+                    KV(Running.formatTime(t.runPaceSec) + "/km", "race pace", P.run, Modifier.weight(1f))
+                    KV(Running.formatTime(t.stationSec), "per station", P.acc, Modifier.weight(1f))
+                    KV(Running.formatTime(t.ergSplit500) + "/500", "erg split", P.run, Modifier.weight(1f))
+                }
+                Note("Budget for a ${s.hyroxGoal}-minute finish: runs ~50% of the clock, stations ~42%, roxzone ~8% (${Running.formatTime(t.roxzoneSec)}). Change the goal in Setup.", size = 12)
+                com.hybridsix.engine.Hyrox.STATIONS.forEachIndexed { i, st -> Row(Modifier.fillMaxWidth().padding(top = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) { Note(st, color = P.ink, size = 13); MonoText(com.hybridsix.engine.Hyrox.OPEN_LOADS[i], size = 11) } }
+            }
+        }
         // Race predictor from the 5 k time (Riegel).
         Running.parseTime(s.current5k)?.let { t5 ->
             H2("Race predictor", modifier = Modifier.padding(top = 22.dp), key = "race-predictor")

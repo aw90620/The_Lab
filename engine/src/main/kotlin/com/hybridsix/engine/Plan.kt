@@ -127,7 +127,7 @@ object Plans {
     private val json = Json { ignoreUnknownKeys = true }
     private fun res(name: String) = Plans::class.java.getResourceAsStream(name)!!.bufferedReader().readText()
 
-    val ids = listOf("athx", "fullbody")
+    val ids = listOf("athx", "fullbody", "hyrox")
     val all: List<Programme> by lazy { ids.map { json.decodeFromString(Programme.serializer(), res("/plans/$it.json")) } }
     fun get(id: String): Programme = all.firstOrNull { it.id == id } ?: all.first()
 

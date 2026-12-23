@@ -1,3 +1,10 @@
+## v1.41 — Hyrox Block
+- Third plan: 6 weeks, Men's Open loads. Mon strength + station circuit, Tue race-pace run reps, Wed bricks (station + run), Thu legs and lunge volume with sled technique, Fri engine (SkiErg/row at race split + burpee broad jumps), Sat long run → half sim (W5) → full sim (W6).
+- Everything builds: run reps and bricks go 600 → 700 → 800 → 900 → 1000 m; sled, lunge, wall balls and carries start at half distance and reach race distance by week 5.
+- Hyrox targets card on Train: goal time → race pace, per-station budget, erg split, roxzone, with all 8 stations and Open loads. Goal time is in Setup (default 90 min).
+- 8 new station exercises with diagrams and guides: SkiErg, sled push, sled pull, burpee broad jump, row, farmers carry, sandbag lunge, wall balls (+ trap-bar deadlift, front squat).
+- Conditioning-only days now show their real duration and name in the day flow.
+
 ## v1.40 — Fold any section
 - Every section header on Progress, Fuel, Train, Run and Setup has a chevron: tap to fold it away, tap to bring it back. Folds are remembered (and sync with your data).
 - Full end-to-end check of the app: onboarding, day flow, workout (tick, rest, history, guide, resume, finish, share), day editor (drag, library), fuel, progress and analytics, library, setup, export, reload — 42/42 on the web build; Android compiled on the same code.

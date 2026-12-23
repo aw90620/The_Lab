@@ -1,0 +1,651 @@
+{
+ "id": "hyrox",
+ "name": "Hyrox Block",
+ "tagline": "Six weeks to the start line: run, stations, bricks.",
+ "description": "Men's Open loads. Run reps and bricks build from 600 m to the full 1 km; stations start at half distance and reach race distance by week 5. Week 5 is a half simulation, week 6 the full one.",
+ "summary": [
+  "3 run days (reps · brick · long)",
+  "2 lifts + 1 engine day",
+  "Stations at Open loads",
+  "Half sim W5 · Full sim W6"
+ ],
+ "weeks": 6,
+ "loadSteps": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  4
+ ],
+ "deloadWeek": null,
+ "testWeek": null,
+ "paces": true,
+ "rules": [
+  "Race pace is the pace you could hold for the full 8 km on the day — not your 5 km pace. Bricks are run at race pace, never faster.",
+  "Stations: every rep at a rhythm you can repeat. Breaking early beats stalling.",
+  "Run reps missed → repeat the distance next week. Hit all reps → move on as written.",
+  "Slept under 6 h or legs are flat → drop one brick round and run the long run 10 min shorter.",
+  "Week 6: nothing new. Sim on Saturday, easy everything else."
+ ],
+ "lifts": [
+  {
+   "id": "tbdl",
+   "name": "Trap-bar deadlift",
+   "start": 120,
+   "increment": 5,
+   "step": 2.5,
+   "setsReps": [
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   "source": "Start at a weight you could pull for 8. Strength you can run with."
+  },
+  {
+   "id": "fsq",
+   "name": "Front squat",
+   "start": 80,
+   "increment": 2.5,
+   "step": 1.25,
+   "setsReps": [
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   "source": "Front rack keeps the trunk honest for wall balls and lunges."
+  },
+  {
+   "id": "pp",
+   "name": "Push press",
+   "start": 55,
+   "increment": 2.5,
+   "step": 1.25,
+   "setsReps": [
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "source": "Overhead drive for wall balls; fast bar."
+  }
+ ],
+ "days": [
+  {
+   "day": "MON",
+   "title": "Strength + Stations",
+   "subtitle": "Heavy, then a station circuit at race loads.",
+   "load": "HARD",
+   "tag": "LIFT · STATIONS",
+   "tier": "HIGH",
+   "duration": "~80 min",
+   "why": "Monday is the freshest you'll be all week, so the strength that protects your legs in the race comes first. The circuit after it is short, heavy and at race loads: it teaches the stations with no running in the legs.",
+   "exercises": [
+    {
+     "id": "tbdl",
+     "lift": "tbdl",
+     "rest": 180,
+     "effort": "2 RIR",
+     "note": "Push the floor away. This is your sled push strength."
+    },
+    {
+     "id": "fsq",
+     "lift": "fsq",
+     "rest": 150,
+     "effort": "2 RIR",
+     "note": "Elbows high. The trunk for wall balls and lunges."
+    },
+    {
+     "id": "pp",
+     "lift": "pp",
+     "rest": 120,
+     "effort": "RPE 7–8, fast",
+     "note": "Bar speed first."
+    },
+    {
+     "id": "wallball",
+     "name": "Wall balls",
+     "rest": 90,
+     "effort": "Sets you can repeat",
+     "note": "Open: 6 kg to 3 m.",
+     "repLabel": "reps",
+     "noLoad": true,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "20",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "20",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "25",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "25",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "20",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "20"
+    },
+    {
+     "id": "farmers",
+     "name": "Farmers carry",
+     "rest": 90,
+     "effort": "Fast walk",
+     "note": "2 × 24 kg. Turn every 25 m.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "100 m",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "100 m",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "150 m",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "150 m",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "200 m",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "100 m",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "100 m"
+    }
+   ],
+   "conditioning": "Station circuit at race loads, 2 min between stations. Sled push 152 kg → sled pull 103 kg → sandbag lunge 20 kg. Log the total time.",
+   "conditioningLog": true,
+   "conditioningByWeek": [
+    "Sled push 25 m · sled pull 25 m · lunge 50 m",
+    "Sled push 25 m · sled pull 25 m · lunge 50 m",
+    "Sled push 50 m · sled pull 25 m · lunge 50 m",
+    "Sled push 50 m · sled pull 50 m · lunge 75 m",
+    "Sled push 50 m · sled pull 50 m · lunge 100 m — race distances",
+    "Sled push 25 m · sled pull 25 m · lunge 50 m, easy"
+   ],
+   "order": [
+    "lift",
+    "conditioning"
+   ]
+  },
+  {
+   "day": "TUE",
+   "title": "Run reps",
+   "subtitle": "Race-pace repeats that grow to the full kilometre.",
+   "load": "HARD",
+   "tag": "HARD RUN",
+   "tier": "HIGH",
+   "duration": "~55 min",
+   "run": "HARD",
+   "why": "The race is eight runs of 1 km, each on tired legs. These reps start at 600 m so every one of them is at true race pace with good form, and they lengthen by 100 m a week until the kilometre feels like a rep, not a race.",
+   "runWarmup": "12 min easy + 4 × 20 s strides. Cool-down 8 min easy.",
+   "runByWeek": [
+    "6 × 600 m @ race pace · 90 s jog",
+    "6 × 700 m @ race pace · 90 s jog",
+    "5 × 800 m @ race pace · 90 s jog",
+    "5 × 900 m @ race pace · 75 s jog",
+    "4 × 1000 m @ race pace · 60 s jog, then 2 × 400 m quick",
+    "3 × 1000 m @ race pace · 90 s jog — checkpoint, nothing more"
+   ],
+   "exercises": [],
+   "conditioning": "",
+   "order": [
+    "run"
+   ]
+  },
+  {
+   "day": "WED",
+   "title": "Brick",
+   "subtitle": "Station, run, station, run — the compromised running of race day.",
+   "load": "HARD",
+   "tag": "BRICK",
+   "tier": "VERY_HIGH",
+   "duration": "~60 min",
+   "why": "Running after a station is a different sport. The bricks pair one station at race load with a run that starts at 600 m and reaches 1 km by week 5. Log the total time: that number is your race predictor.",
+   "exercises": [],
+   "conditioning": "Warm-up 10 min easy. Each round: station at race load, straight into the run at race pace, 2 min easy walk, next round. Rotate stations through the week: SkiErg 500 m, row 500 m, burpee broad jump 40 m, wall balls 50. Log the total time including walks.",
+   "conditioningLog": true,
+   "conditioningByWeek": [
+    "4 rounds × (station + 600 m)",
+    "4 rounds × (station + 700 m)",
+    "5 rounds × (station + 800 m)",
+    "5 rounds × (station + 900 m)",
+    "6 rounds × (station + 1000 m) — race distance",
+    "3 rounds × (station + 1000 m), easy — stay sharp"
+   ],
+   "order": [
+    "conditioning"
+   ]
+  },
+  {
+   "day": "THU",
+   "title": "Legs + Lunge volume",
+   "subtitle": "Posterior chain and the lunge that gets you through 100 m.",
+   "load": "MODERATE",
+   "tag": "LIFT · LEGS",
+   "tier": "HIGH",
+   "duration": "~65 min",
+   "why": "Sandbag lunges and the sled are won by the hamstrings and glutes, not the quads. This day builds them at moderate loads with enough volume to make 100 m of lunges feel short, and finishes with technique work on the two sled stations.",
+   "exercises": [
+    {
+     "id": "rdl",
+     "name": "Romanian deadlift",
+     "rest": 120,
+     "effort": "2 RIR",
+     "note": "Soft knees, bar on the legs, feel the hamstrings.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 4,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "6",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "6",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "6",
+       "note": ""
+      }
+     ],
+     "sets": 4,
+     "reps": "8"
+    },
+    {
+     "id": "sblunge",
+     "name": "Sandbag lunge",
+     "rest": 90,
+     "effort": "Steady rhythm",
+     "note": "20 kg on the shoulders. Knee kisses the floor.",
+     "repLabel": "reps",
+     "noLoad": true,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "50 m",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "50 m",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "75 m",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "75 m",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "100 m",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "50 m",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "50 m"
+    },
+    {
+     "id": "csr",
+     "name": "Chest-supported row",
+     "rest": 90,
+     "effort": "1–2 RIR",
+     "note": "Upper back for the sled pull.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10"
+    },
+    {
+     "id": "sledpush",
+     "name": "Sled push",
+     "rest": 120,
+     "effort": "Technique",
+     "note": "152 kg. Low hips, short steps, no stopping.",
+     "repLabel": "reps",
+     "noLoad": true,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "25 m",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "25 m",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "50 m",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "50 m",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "50 m",
+       "note": ""
+      },
+      {
+       "sets": 1,
+       "reps": "25 m",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "25 m"
+    },
+    {
+     "id": "sledpull",
+     "name": "Sled pull",
+     "rest": 120,
+     "effort": "Technique",
+     "note": "103 kg. Lean away, hand over hand.",
+     "repLabel": "reps",
+     "noLoad": true,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "25 m",
+       "note": ""
+      },
+      {
+       "sets": 4,
+       "reps": "25 m",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "50 m",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "50 m",
+       "note": ""
+      },
+      {
+       "sets": 2,
+       "reps": "50 m",
+       "note": ""
+      },
+      {
+       "sets": 1,
+       "reps": "25 m",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "25 m"
+    }
+   ],
+   "conditioning": "",
+   "order": [
+    "lift"
+   ]
+  },
+  {
+   "day": "FRI",
+   "title": "Engine",
+   "subtitle": "SkiErg and row at race splits, broad jumps between.",
+   "load": "HARD",
+   "tag": "ENGINE",
+   "tier": "HIGH",
+   "duration": "~50 min",
+   "why": "Two of the eight stations are ergs, and the race rewards an even split, not a fast start. These intervals teach the split you'll hold for 1000 m, with burpee broad jumps in between so the ergs are always done on a raised heart rate.",
+   "exercises": [],
+   "conditioning": "Warm-up 8 min easy erg. Alternate SkiErg and row each interval at your race split (sub-1:30: ~2:05/500 m), burpee broad jumps between intervals, 90 s easy between. Log the total time.",
+   "conditioningLog": true,
+   "conditioningByWeek": [
+    "6 × 250 m erg · 10 m BBJ between",
+    "6 × 300 m erg · 15 m BBJ between",
+    "5 × 400 m erg · 20 m BBJ between",
+    "4 × 500 m erg · 20 m BBJ between",
+    "4 × 500 m erg · 40 m BBJ between — race pieces",
+    "3 × 300 m erg easy · 10 m BBJ"
+   ],
+   "order": [
+    "conditioning"
+   ]
+  },
+  {
+   "day": "SAT",
+   "title": "Long run · Sim",
+   "subtitle": "Easy miles, then the simulations in weeks 5 and 6.",
+   "load": "MODERATE",
+   "tag": "LONG RUN",
+   "tier": "MODERATE",
+   "duration": "50–90 min",
+   "run": "EASY",
+   "why": "The long easy run is the aerobic base that lets you recover between stations. In week 5 it becomes a half simulation — four stations and four runs — and in week 6 the full race, so race day is the third time you've done it, not the first.",
+   "runWarmup": "Start slow. Sim days: 10 min easy + 2 strides.",
+   "runByWeek": [
+    "50 min easy, conversational",
+    "55 min easy",
+    "60 min easy, last 10 min at race pace",
+    "65 min easy",
+    "HALF SIM — 4 × (1 km run + station): SkiErg 1000 m, sled push 50 m, sled pull 50 m, BBJ 80 m. Log every split in the sim logger.",
+    "FULL SIM — 8 × 1 km + all 8 stations at Open loads. Log every split. This is your race prediction."
+   ],
+   "exercises": [],
+   "conditioning": "",
+   "order": [
+    "run"
+   ]
+  },
+  {
+   "day": "SUN",
+   "title": "Rest",
+   "subtitle": "Full rest. The adaptation happens today.",
+   "load": "REST",
+   "tag": "REST",
+   "tier": "REST",
+   "exercises": [],
+   "conditioning": "",
+   "recovery": [
+    [
+     "Walk",
+     "20–40 min, easy."
+    ],
+    [
+     "Mobility",
+     "15 min: hips, ankles, T-spine — the sled and the lunge need all three."
+    ],
+    [
+     "Sleep",
+     "8–9 h."
+    ],
+    [
+     "Carbs at dinner",
+     "Fuel Monday's lift."
+    ],
+    [
+     "Check-in",
+     "Fill in the weekly check-in in Progress."
+    ]
+   ],
+   "order": [
+    "recovery"
+   ]
+  }
+ ],
+ "runs": {
+  "zone2": [
+   "50 min",
+   "60 min",
+   "65 min"
+  ],
+  "vo2max": [
+   "6 × 600 m",
+   "5 × 800 m",
+   "4 × 1000 m"
+  ],
+  "intervals": [
+   "—",
+   "—",
+   "—"
+  ]
+ }
+}
