@@ -34,6 +34,7 @@ fun Welcome(onPick: (Programme) -> Unit) {
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun PlanCard(p: Programme, selected: Boolean, compact: Boolean = false, onClick: () -> Unit) {
     if (compact && !selected) { Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(10.dp)).background(P.card).border(1.dp, P.line, RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { H3(p.name, size = 18); MonoText("${p.weeks} WEEKS · TAP", size = 10) }; return }
@@ -49,7 +50,7 @@ fun PlanCard(p: Programme, selected: Boolean, compact: Boolean = false, onClick:
         Spacer(Modifier.height(4.dp)); Note(p.tagline, color = P.ink, size = 14)
         Spacer(Modifier.height(6.dp)); Note(p.description, size = 13)
         Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { p.summary.forEach { Pill(it.uppercase(), P.run) } }
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { p.summary.forEach { Pill(it.uppercase(), P.run) } }
     }
 }
 

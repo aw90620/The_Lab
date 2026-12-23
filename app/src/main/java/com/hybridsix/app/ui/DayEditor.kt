@@ -1,6 +1,8 @@
 package com.hybridsix.app.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -87,7 +89,7 @@ fun DayEditor(s: Settings, def: DayDef, onClose: () -> Unit) {
             }
             Spacer(Modifier.height(6.dp)); Field(nMuscles, { nMuscles = it }, placeholder = "muscles, e.g. chest, triceps", mono = false)
             Spacer(Modifier.height(6.dp)); MonoText("DIAGRAM", size = 11)
-            Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("squat", "hinge", "bench", "ohp", "pullup", "row", "lunge", "curl", "triceps", "plank", "carry").forEach { pat -> Chip(pat, nPattern == pat) { nPattern = if (nPattern == pat) "" else pat } } }
+            Row(Modifier.padding(top = 4.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("squat", "hinge", "bench", "ohp", "pullup", "row", "lunge", "curl", "triceps", "plank", "carry").forEach { pat -> Chip(pat, nPattern == pat) { nPattern = if (nPattern == pat) "" else pat } } }
             Spacer(Modifier.height(6.dp)); Toggle("No load (bodyweight / timed)", nNoLoad) { nNoLoad = !nNoLoad }
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Btn("Add to ${def.day.full()}", primary = true, small = true, enabled = nName.isNotBlank()) {

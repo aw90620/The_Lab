@@ -40,8 +40,10 @@ fun niceTicks(lo: Double, hi: Double, n: Int = 4): List<Double> {
 }
 
 @Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 fun Legend(items: List<Pair<String, Color>>) {
-    Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    // Wraps: a legend that doesn't fit one row must not squeeze its last label into a letter-per-line column.
+    androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         items.forEach { (n, c) -> Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(14.dp, 10.dp).clip(RoundedCornerShape(2.dp)).background(c)); Spacer(Modifier.width(6.dp)); MonoText(n, color = P.ink, size = 11, weight = FontWeight.Bold) } }
     }
 }
