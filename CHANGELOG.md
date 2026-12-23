@@ -1,3 +1,9 @@
+## v1.22
+- Recipes: combine foods, set the portions it makes, save as one food per portion (Fuel → Add food → Recipe)
+- First-open tour (four cards) and empty states on Progress
+- Accessibility: check buttons are 48 dp with checkbox semantics, icon buttons labelled, visible focus and reduced-motion support on the web
+- Both platforms
+
 ## v1.21
 - Edit any day: reorder, remove accessories, add from the 45-exercise library or make your own (sets, reps or seconds, rest, muscles, diagram); main lifts stay. Logs and guide work for your exercises too
 - Interval verdicts: Garmin laps (FIT/TCX file, or Health Connect laps) are scored rep by rep against the pace band — 4:18 ✓ 4:27 ✓ 4:41 ↓ — with a one-line read ("rep 1 too fast, then faded")

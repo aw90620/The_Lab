@@ -45,6 +45,8 @@ data class DayEdit(val removed: List<String> = emptyList(), val added: List<Stri
 @Serializable
 data class Settings(
     val onboarded: Boolean = false,
+    /** The four-card tour on first open after setup. */
+    val tourSeen: Boolean = false,
     val planId: String = "athx",
     /** Profile shown top-right. Avatar is a file name in the app's files dir, or "" for the wolf. */
     val profileName: String = "The Wolf",

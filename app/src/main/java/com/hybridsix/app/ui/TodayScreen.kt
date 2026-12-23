@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +54,26 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
             Column(horizontalAlignment = Alignment.End) {
                 MonoText(LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d MMM")), color = P.ink, size = 12)
                 MonoText(when { !today.started -> "Starts ${s.start.format(DateTimeFormatter.ofPattern("d MMM"))}"; today.complete -> "Cycle complete"; else -> "Week $week of ${plan.weeks}" }, size = 11)
+            }
+        }
+
+        // First open: a four-card tour, dismissed once.
+        if (!s.tourSeen) {
+            var page by rememberSaveable { mutableStateOf(0) }
+            val cards = listOf(
+                "Today is the whole day" to "The session card lists what to do in order. Tap Start — it walks you through the run, the lift and the finisher, and resumes wherever you stopped.",
+                "In the workout" to "One exercise per screen. The big button at the bottom logs the next set with the plan's numbers; the rest timer and lock-screen Set done keep you off the phone. Tap a name for how-to, swaps and history.",
+                "Fuel follows the plan" to "Calories and macros change with the day. When nothing's logged, one tap logs the plan; otherwise search, recents or scan a barcode.",
+                "Sunday sets next week" to "Weigh in, check in, and the app adjusts food, flags readiness and reads your Garmin through Health Connect. Progress holds the charts, photos and history.",
+            )
+            Card(accent = P.acc) {
+                MonoText("HOW IT WORKS · ${page + 1} OF ${cards.size}", size = 11)
+                H3(cards[page].first); Note(cards[page].second, color = P.ink, size = 14)
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (page < cards.size - 1) Btn("Next", primary = true, small = true) { page++ } else Btn("Got it", primary = true, small = true) { app.save { it.copy(tourSeen = true) } }
+                    Btn("Skip", small = true) { app.save { it.copy(tourSeen = true) } }
+                }
             }
         }
 

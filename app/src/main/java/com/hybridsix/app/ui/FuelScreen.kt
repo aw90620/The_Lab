@@ -254,6 +254,9 @@ private fun AddFood(foods: List<Food>, date: String, onAdded: () -> Unit) {
     var picked by remember { mutableStateOf<Food?>(null) }
     var servings by remember { mutableStateOf("1") }
     var custom by remember { mutableStateOf(false) }
+    var recipe by remember { mutableStateOf(false) }
+    val rItems = remember { mutableStateListOf<Pair<Food, Double>>() }
+    var rName by remember { mutableStateOf("") }; var rPortions by remember { mutableStateOf("4") }; var rQ by remember { mutableStateOf("") }
     var cName by remember { mutableStateOf("") }; var cServ by remember { mutableStateOf("") }
     var cP by remember { mutableStateOf("") }; var cC by remember { mutableStateOf("") }; var cF by remember { mutableStateOf("") }
 
@@ -286,6 +289,31 @@ private fun AddFood(foods: List<Food>, date: String, onAdded: () -> Unit) {
         }
         return
     }
+    // Recipe: several foods → one food per portion. Saved as a custom food, so it logs like anything else.
+    if (recipe) {
+        Labeled("Recipe name") { Field(rName, { rName = it }, placeholder = "e.g. Chicken rice bowl", mono = false) }
+        Spacer(Modifier.height(6.dp)); Field(rQ, { rQ = it }, placeholder = "add a food…", mono = false)
+        if (rQ.isNotBlank()) foods.filter { it.name.contains(rQ, ignoreCase = true) }.take(6).forEach { f -> Row(Modifier.fillMaxWidth().clickable { rItems += f to 1.0; rQ = "" }.padding(vertical = 6.dp)) { Note(f.name, color = P.ink, size = 14); Spacer(Modifier.weight(1f)); MonoText(f.serving, size = 11) } }
+        rItems.forEachIndexed { i, (f, n) ->
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.weight(1f)) { Note(f.name, color = P.ink, size = 14); MonoText("${n.kg()} × ${f.serving}", size = 11) }
+                Btn("−", small = true) { rItems[i] = f to (n - 0.5).coerceAtLeast(0.5) }; Btn("+", small = true) { rItems[i] = f to n + 0.5 }; Btn("✕", small = true) { rItems.removeAt(i) }
+            }
+        }
+        val tp = rItems.sumOf { (f, n) -> f.protein * n }; val tc = rItems.sumOf { (f, n) -> f.carbs * n }; val tf = rItems.sumOf { (f, n) -> f.fat * n }
+        val por = rPortions.d()?.takeIf { it > 0 } ?: 1.0
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Labeled("Portions it makes", Modifier.weight(1f)) { Field(rPortions, { rPortions = it }, decimal = true, center = true) }; Column(Modifier.weight(1.6f)) { MonoText("PER PORTION", size = 11); Note("P ${roundHalfUp(tp / por)} · C ${roundHalfUp(tc / por)} · F ${roundHalfUp(tf / por)} · ${roundHalfUp((4 * (tp + tc) + 9 * tf) / por)} kcal", color = P.ink, size = 13) } }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Btn("Save recipe", primary = true, small = true, enabled = rName.isNotBlank() && rItems.isNotEmpty()) {
+                app.io { dao.upsertFoods(listOf(Food("r:" + System.currentTimeMillis(), rName.trim(), "1 portion", roundHalfUp(tp / por), roundHalfUp(tc / por), roundHalfUp(tf / por)))) }
+                recipe = false; rItems.clear(); rName = ""
+            }
+            Btn("Back", small = true) { recipe = false }
+        }
+        return
+    }
     val p = picked
     if (p == null) {
         Field(query, { query = it }, placeholder = "Search foods", mono = false)
@@ -302,6 +330,7 @@ private fun AddFood(foods: List<Food>, date: String, onAdded: () -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Btn("Scan barcode", primary = true, small = true) { scan.launch(com.journeyapps.barcodescanner.ScanOptions().setDesiredBarcodeFormats(com.journeyapps.barcodescanner.ScanOptions.PRODUCT_CODE_TYPES).setPrompt("Point at the barcode").setBeepEnabled(false).setOrientationLocked(true)) }
             Btn("+ New custom food", small = true) { custom = true }
+            Btn("Recipe", small = true) { recipe = true }
         }
     } else {
         Note(p.name, color = P.ink, size = 15); MonoText("per ${p.serving}: P ${p.protein.kg()} · C ${p.carbs.kg()} · F ${p.fat.kg()}", size = 11)

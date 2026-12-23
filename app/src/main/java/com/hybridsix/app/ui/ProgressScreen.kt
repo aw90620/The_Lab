@@ -50,6 +50,7 @@ fun ProgressScreen(s: Settings) {
     var openLift by remember { mutableStateOf<String?>(null) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
+        if (allSets.none { it.done } && checkIns.isEmpty()) Card(accent = P.mute) { H3("Nothing here yet"); Note("After your first session the calendar fills in; after the first Sunday check-in the bodyweight and expenditure cards appear; lift charts start once a main lift is logged.", size = 13) }
         HistorySection(s, sessions, allSets)
         PhotosSection(s, latestRow?.avgWeight?.d())
 
