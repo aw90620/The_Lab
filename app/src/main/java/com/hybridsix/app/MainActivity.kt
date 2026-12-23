@@ -100,7 +100,7 @@ fun Root() {
 @Composable
 fun Shell(s: Settings) {
     var tab by rememberSaveable { mutableStateOf(LaunchTab.tab?.let { runCatching { Tab.valueOf(it) }.getOrNull() } ?: Tab.TODAY) }
-    var workoutKey by rememberSaveable { mutableStateOf(LaunchTab.open ?: "") }
+    var workoutKey by rememberSaveable { mutableStateOf(LaunchTab.open?.replace(",", "|") ?: "") }
     val workout: Pair<Int, Weekday>? = workoutKey.split("|").takeIf { it.size == 2 }?.let { it[0].toIntOrNull()?.let { w -> runCatching { Weekday.valueOf(it[1]) }.getOrNull()?.let { d -> w to d } } }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     LaunchedEffect(Unit) { if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS) }

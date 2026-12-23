@@ -22,9 +22,9 @@ shot 05-fuel              demo-food --es tab FUEL
 shot 06-progress          done      --es tab PROG
 shot 07-setup             demo      --es tab SETUP
 shot 08-library           demo      --es tab LIB
-shot 09-flow-mon-lift     demo      --es open "1|MON" --es step 0
-shot 10-flow-mon-swap     demo      --es open "1|MON" --es step 2
-shot 11-workout           demo      --es open "1|MON" --es step 0 --es lift 1
-shot 12-summary-lift      done      --es open "1|MON" --es step 0 --es lift 1 --es summary 1
-shot 13-summary-run       done      --es open "1|TUE" --es step 0 --es lift 1 --es summary 1
-shot 14-day-complete      done      --es open "1|MON"
+shot 09-flow-mon-lift     demo      --es open 1,MON --es step 0
+shot 10-flow-mon-swap     demo      --es open 1,MON --es step 2
+shot 11-workout           demo      --es open 1,MON --es step 0 --es lift 1
+shot 12-summary-lift      done      --es open 1,MON --es step 0 --es lift 1 --es summary 1
+shot 13-summary-run       done      --es open 1,TUE --es step 0 --es lift 1 --es summary 1
+shot 14-day-complete      done      --es open 1,MON
