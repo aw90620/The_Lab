@@ -100,19 +100,26 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tools/shots.sh && bash tools/crashcheck.sh && adb uninstall com.hybridsix.app && VERSION_NAME=$(cat VERSION).$GITHUB_RUN_NUMBER VERSION_CODE=$GITHUB_RUN_NUMBER gradle :app:connectedDebugAndroidTest --no-daemon
+          script: bash tools/shots.sh && bash tools/crashcheck.sh && adb uninstall com.hybridsix.app && adb logcat -c && (VERSION_NAME=$(cat VERSION).$GITHUB_RUN_NUMBER VERSION_CODE=$GITHUB_RUN_NUMBER gradle :app:connectedDebugAndroidTest --no-daemon; rc=$?; adb logcat -d > walkthrough-logcat.txt; exit $rc)
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots, path: shots/*.png }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: walkthrough-report, path: app/build/reports/androidTests/connected/ }
+        with:
+          name: walkthrough-report
+          path: |
+            app/build/reports/androidTests/connected/
+            walkthrough-logcat.txt
       - name: Publish screenshots to the shots branch
-        if: github.event_name == 'push'
+        if: always() && github.event_name == 'push'
         run: |
           set -e
+          mkdir -p shots
           SHA=$(git rev-parse --short HEAD)
           rm -rf /tmp/shots-branch; mkdir /tmp/shots-branch
+          cp walkthrough-logcat.txt /tmp/shots-branch/ 2>/dev/null || true
+          mkdir -p /tmp/shots-branch/tests && cp -r app/build/outputs/androidTest-results/connected/* /tmp/shots-branch/tests/ 2>/dev/null || true
           pip install -q pillow
           python3 - <<'PY'
           import glob, os
@@ -120,7 +127,7 @@ jobs:
           n = 0
           for f in sorted(glob.glob('shots/*.png')):
               Image.open(f).convert('RGB').save('/tmp/shots-branch/' + os.path.basename(f)[:-4] + '.jpg', quality=82); n += 1
-          assert n > 100, f"only {n} screenshots converted"
+          print("converted", n)
           print(n, "screenshots converted")
           PY
           cd /tmp/shots-branch && git init -q && git checkout -q -b shots

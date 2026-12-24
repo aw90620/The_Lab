@@ -22,9 +22,11 @@ class WalkthroughTest {
 
     private fun launch(seed: String, vararg extras: Pair<String, String>) {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val i = Intent(ctx, MainActivity::class.java).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); putExtra("seed", seed); extras.forEach { putExtra(it.first, it.second) } }
+        val i = Intent(ctx, MainActivity::class.java).apply { putExtra("seed", seed); extras.forEach { putExtra(it.first, it.second) } }
         scenario = ActivityScenario.launch<MainActivity>(i)
+        scenario!!.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
         rule.waitForIdle()
+        rule.waitUntil(30_000) { rule.onAllNodes(isRoot()).fetchSemanticsNodes().isNotEmpty() }
     }
     @After fun close() { scenario?.close(); LaunchTab.tab = null; LaunchTab.day = null; LaunchTab.open = null; LaunchTab.step = null; LaunchTab.lift = false; LaunchTab.summary = false; LaunchTab.guide = false; LaunchTab.history = false; LaunchTab.editor = false; LaunchTab.fuel = null; LaunchTab.lib = false }
 
@@ -34,7 +36,7 @@ class WalkthroughTest {
 
     @Test fun onboarding_pickPlan_reachesToday() {
         launch("fresh")
-        waitFor("THE ", substring = true); tap("6 WEEK HYBRID ATHX")
+        tap("6 WEEK HYBRID ATHX")
         tap("Start 6 Week Hybrid ATHX", substring = true)
         tap("Start the plan")
         waitFor("THIS WEEK")            // Today's session card label
