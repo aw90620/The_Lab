@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hybridsix.app.data.Settings
+import com.hybridsix.app.data.today
 import com.hybridsix.app.ui.*
 import com.hybridsix.engine.Weekday
 import com.hybridsix.app.BuildConfig

@@ -14,8 +14,9 @@ import java.time.LocalDate
 object Demo {
     fun seed(ctx: Context, kind: String) = runBlocking {
         val app = App.instance; val monday = LocalDate.now().with(DayOfWeek.MONDAY); val today = LocalDate.now().toString()
+        val light = kind.endsWith("-light"); val kind = kind.removeSuffix("-light")
         val hc = kind != "plain"; val fb = kind == "fb"
-        app.settings.update { it.copy(onboarded = true, tourSeen = true, planId = if (fb) "fullbody" else "athx", startDate = monday.toString(), cycle = 1, bodyweight = 95.0, whatsNewSeen = if (kind == "plain") "" else com.hybridsix.app.BuildConfig.VERSION_NAME, healthPromptSeen = false,
+        app.settings.update { it.copy(theme = if (light) "light" else "dark", onboarded = true, tourSeen = true, planId = if (fb) "fullbody" else "athx", startDate = monday.toString(), cycle = 1, bodyweight = 95.0, whatsNewSeen = if (kind == "plain") "" else com.hybridsix.app.BuildConfig.VERSION_NAME, healthPromptSeen = false,
             healthOn = hc, healthAt = if (hc) System.currentTimeMillis() else 0, healthSleepH = 7.2, healthRhr = 52, healthRhrBase = 54, healthHrv = 61.0, healthHrvBase = 58.0,
             healthKcal = 2140, healthActiveKcal = 610, healthSteps = 8420, healthBurnDay = today) }
         val dao = app.db.dao()
