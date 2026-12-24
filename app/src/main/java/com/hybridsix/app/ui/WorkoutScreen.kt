@@ -164,7 +164,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                 // Name, the three numbers, then the table — above the fold. Everything else folds under DETAILS.
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Box(Modifier.weight(1f).clickable { historyFor = e.id to r.name }) { H1(r.name, size = if (isSuperset) 26 else 32) }; Box(Modifier.clickable { historyFor = e.id to r.name }) { Pill("HISTORY", P.mute) }; Box(Modifier.clickable { guideFor = e }) { Pill("HOW", P.mute) } }
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (tk != null) Box(Modifier.weight(1.2f).clickable { if (!bwLift) plateKg = tk }) { Stat((if (bwLift) "+" else "") + s.dk(tk), if (r.pctLabel != null) "${s.units} · ${r.pctLabel!!.lowercase()}" else if (!bwLift) "${s.units} · tap for plates" else "${s.units} added", Modifier, P.acc) }
+                    if (tk != null) Box(Modifier.weight(1.2f).clickable { if (!bwLift) plateKg = tk }) { Stat((if (bwLift) "+" else "") + s.dk(tk), if (r.pctLabel != null) "${s.units} · ${r.pctLabel!!.lowercase()}" else if (!bwLift) "${s.units} · plates ›" else "${s.units} added", Modifier, P.acc) }
                     Stat("${r.sets}×${r.reps}", "sets × ${if (e.isMainLift) "reps" else e.repLabel}", Modifier.weight(1f))
                     Stat(if (r.rest > 0) Running.formatTime(r.rest) else "—", "rest", Modifier.weight(1f), P.run)
                 }

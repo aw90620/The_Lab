@@ -1,5 +1,10 @@
 # The Lab — changelog
 
+## v1.58 — Verified end to end
+- Today: the session first; fuel card carries eaten / target, the three macros and the day's burn; readiness sits on the session card. Watch pulls show a spinner in the button and the outcome in the button — no sentences.
+- Fixed from the emulator pass: welcome screen said "The Wolf"; history trend bar drawn for a single session; Readiness card buttons wrapping; check-in and Setup copy cut; "+0%" PR noise.
+- Pipeline: build → emulator (60 screens and states, dark and light, crash check) → release. Nothing ships unless the pass is green.
+
 ## v1.57 — Overhaul
 - Navigation: a bottom bar (Today · Train · Fuel · Progress · More) replaces the hamburger menu. The top bar carries the page and one line of context (date and week, plan, goal and bodyweight); the duplicate page titles inside each tab are gone.
 - Section headers are small caps labels, not second headlines. Cards are flatter and tighter.
