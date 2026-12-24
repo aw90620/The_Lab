@@ -61,7 +61,7 @@ fun FuelScreen(s: Settings) {
             Btn("‹", small = true) { dateStr = date.minusDays(1).toString() }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 H2(date.format(DateTimeFormatter.ofPattern("EEEE d MMM")), size = 22)
-                MonoText("${tier.label()} day · ${s.goalMode.name.lowercase().replaceFirstChar { it.uppercase() }} · ${bw.kg()} kg", size = 11)
+                MonoText("${tier.label()} day", size = 11)
             }
             Btn("›", small = true) { dateStr = date.plusDays(1).toString() }
         }
@@ -69,11 +69,8 @@ fun FuelScreen(s: Settings) {
 
         // Targets with progress
         Card {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-                H3("Today's targets")
-                MonoText("${eaten.kcal} / ${target.kcal} kcal", color = P.ink, size = 13)
-            }
-            Spacer(Modifier.height(8.dp))
+            H3(if (date == java.time.LocalDate.now()) "Today" else date.format(java.time.format.DateTimeFormatter.ofPattern("EEEE")))
+            Spacer(Modifier.height(6.dp))
             Bar("Calories", eaten.kcal, target.kcal, "kcal", P.ink)
             Bar("Protein", eaten.protein, target.protein, "g", P.acc, floorAt = floor)
             Bar("Carbs", eaten.carbs, target.carbs, "g", P.run)

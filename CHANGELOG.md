@@ -1,5 +1,11 @@
 # The Lab — changelog
 
+## v1.57 — Overhaul
+- Navigation: a bottom bar (Today · Train · Fuel · Progress · More) replaces the hamburger menu. The top bar carries the page and one line of context (date and week, plan, goal and bodyweight); the duplicate page titles inside each tab are gone.
+- Section headers are small caps labels, not second headlines. Cards are flatter and tighter.
+- Cut: explanatory lines under the burn tiles, readiness sources, "TAP TO LOG / TAP TO EDIT" hints (rows show ✓ or n/m instead), the replace-chip rows (now behind "Can't do it today?"), plan descriptions once selected, duplicate goal/bodyweight/calorie lines on Fuel, "+0%" PR noise. The progression tables fold by default.
+- Both themes checked: the emulator run captures light mode too.
+
 ## v1.56 — Share card tells the truth
 - Share card: the session's own date (not today's), no mid-phrase truncation ("Stairmaster · replacing …" over "Mobility" read as the wrong swap), and every Share button — summary, Train, History — uses the watch record and session. A replaced run reads "Stairmaster (for the run)". Bodyweight/mobility items show ✓, not a rep count.
 - Copy tightened across Fuel (one takeaway, one protein box), the replacement card, the summary footers, the Garmin and Health Connect notes, and the what's-new card.
