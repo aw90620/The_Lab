@@ -254,7 +254,7 @@ fun ReplaceChips(current: String, expanded: Boolean = false, onPick: (String) ->
     var open by remember { mutableStateOf(expanded) }
     Column(Modifier.padding(top = 8.dp)) {
         if (current.isBlank() && !open) { MonoText("CAN'T DO IT TODAY? ›", size = 10, modifier = Modifier.clickable { open = true }); return@Column }
-        MonoText(if (current.isBlank()) "REPLACE WITH" else "REPLACED WITH", size = 10)
+        if (!expanded || current.isNotBlank()) MonoText(if (current.isBlank()) "REPLACE WITH" else "REPLACED WITH", size = 10)
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             CARDIO_ALTS.forEach { a -> Chip(a, current == a) { onPick(if (current == a) "" else a) } }
             if (current.isNotBlank()) Chip("Undo", false) { onPick("") }
