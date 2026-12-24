@@ -138,7 +138,7 @@ function setAvatar(file) { const r = new FileReader(); r.onload = () => { const 
 
 /* ---------- Views ---------- */
 function welcome() {
-  return `<div style="height:24px"></div><h1 class="h1" style="font-size:44px">The <b>Wolf</b></h1><p class="note ink">Six-week hybrid programmes with the day's lifts, rest, calories and run in one place. Pick a plan to start. You can switch plans later in Setup; the macros follow the plan.</p>
+  return `<div style="height:24px"></div><h1 class="h1" style="font-size:44px">The <b>Lab</b></h1><p class="note ink">Six-week hybrid programmes with the day's lifts, rest, calories and run in one place. Pick a plan to start. You can switch plans later in Setup; the macros follow the plan.</p>
   ${Object.values(PLANS).map(p => planCard(p, ui.pick === p.id)).join('')}
   <div class="plan"><h3 class="h3" style="font-size:24px">Plan three</h3><p class="note">Coming next. Plans are data files, so a new six-week block drops in without a rebuild.</p></div>
   <div style="height:20px"></div><button class="btn pri w" data-act="pickplan" ${ui.pick ? '' : 'disabled'}>${ui.pick ? 'Start ' + esc(PLANS[ui.pick].name) : 'Choose a plan'}</button>`;
@@ -147,7 +147,7 @@ const planCard = (p, on, compact = false) => compact && !on ? `<div class="plan"
 
 function onboarding() {
   const p = plan();
-  return `<h1 class="h1" style="font-size:32px">The <b>Wolf</b></h1><div class="mono ink">${esc(p.name)}</div><p class="note ink">Two minutes of setup. Every target in the app comes from these numbers, and you can change any of them later.</p>
+  return `<h1 class="h1" style="font-size:32px">The <b>Lab</b></h1><div class="mono ink">${esc(p.name)}</div><p class="note ink">Two minutes of setup. Every target in the app comes from these numbers, and you can change any of them later.</p>
   <h2 class="h2">Profile</h2><div class="card">${profileEditor()}</div>
   <h2 class="h2">You</h2><div class="card"><div class="row">${fld('Bodyweight (kg)', 'cfg.bw', '', '', 'decimal')}${fld('Target weight (kg)', 'cfg.target', '', '', 'decimal')}</div>
   <label class="lbl" style="margin-top:10px">Goal</label><div class="chips"><button class="chip${S.cfg.mode === 'CUT' ? ' on' : ''}" data-act="mode" data-v="CUT">Cut to target</button><button class="chip${S.cfg.mode === 'MAINTAIN' ? ' on' : ''}" data-act="mode" data-v="MAINTAIN">Maintain</button></div>
@@ -495,7 +495,7 @@ function shareImage() {
     if (d.watch) text('⌚ ' + [d.watch.sport.toUpperCase(), E.formatTime(d.watch.sec), d.watch.maxHr ? `MAX ${d.watch.maxHr} BPM` : null, d.watch.km > 0.3 ? `${d.watch.km.toFixed(2)} KM` : null].filter(Boolean).join(' · '), W - 80, H - 70, 22, mute, false, true);
     let y = 1010; [...(d.run ? [d.run] : []), ...d.lines].slice(0, 5).forEach(b => { text(b.name.slice(0, 24) + (b.pr ? '  ★ PR' : ''), 80, y, 32, b.pr ? ok : ink, false); text(b.best, W - 80, y, 32, ink, true, true); y += 50; });
     if (d.lines.length > 5) text(`+${d.lines.length - 5} more lifts`, 80, H - 70, 24, mute, false);
-    c.toBlob(async blob => { const file = new File([blob], 'wolf-workout.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Workout' }); return; } catch (e) { if (e.name === 'AbortError') return; } } download(blob, 'wolf-workout.png'); }, 'image/png');
+    c.toBlob(async blob => { const file = new File([blob], 'thelab-workout.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Workout' }); return; } catch (e) { if (e.name === 'AbortError') return; } } download(blob, 'wolf-workout.png'); }, 'image/png');
   };
   const load = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
   load(S.cfg.avatar || (isLight() ? 'icons/wolf_done_white.png' : 'icons/wolf_done.png')).then(photo => draw(photo, null));
@@ -754,7 +754,7 @@ function importText(t) { if (/^\s*(title,start_time|"?date"?,"?workout name)/i.t
     Object.entries(o.run || {}).forEach(([key, v]) => { const q = key.split('|'); const id = `athx|1|${+q[0] + 1}|${q[1].toUpperCase()}`; n.sessions[id] = { ...(n.sessions[id] || {}), ...(q[2] === 'r' ? { runA: v.a, runDistance: v.b, runHr: v.c, runNotes: v.d } : { condTime: v.a, condRounds: v.b, condNotes: v.d }) }; });
     Object.entries(o.chk || {}).forEach(([key, v]) => { const [w, , i] = key.split('|'); n.recovery[`athx|1|${+w + 1}|${i}`] = !!v; }); Object.entries(o.ck || {}).forEach(([w, v]) => n.checkIns[`athx|1|${+w + 1}`] = { plan: 'athx', cycle: 1, week: +w + 1, bw: v.bw, sleep: v.sleep, energy: v.energy, sore: v.sore, best: v.best }); if (o.tt) n.tt['athx|1'] = o.tt;
     S = n; persist(); ui.msg = 'Imported from the HTML log.'; return render(); }
-  ui.msg = 'That text is not a Wolf or Six Week Hybrid Log backup.'; render();
+  ui.msg = 'That text is not a Lab backup.'; render();
 }
 
 /* ---------- Render ---------- */

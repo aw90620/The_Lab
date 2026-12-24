@@ -55,7 +55,7 @@ fun ProfileEditor(s: Settings, name: String, onName: (String) -> Unit) {
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Btn("Choose photo", small = true) { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-                if (s.avatarFile.isNotBlank()) Btn("Use the wolf", small = true) { app.save { it.copy(avatarFile = "") } }
+                if (s.avatarFile.isNotBlank()) Btn("Use the mascot", small = true) { app.save { it.copy(avatarFile = "") } }
             }
         }
     }

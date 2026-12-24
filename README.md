@@ -26,7 +26,7 @@ Android is phasing in developer verification. If the phone refuses the APK:
 - **Fuel**: today's macros by day type, the meal split and a food log.
 - **Run**: heart-rate bands, the run progression and the 5 km test.
 - **Progress**: sessions, estimated 1RM, bodyweight against the target, and the Sunday check-in with its suggestions.
-- **Setup**: every number the app uses, plus Excel export, backup and restore (including a backup from the Six Week Hybrid Log web app).
+- **Setup**: every number the app uses, plus Excel export, backup and restore.
 
 Back up weekly from Setup → Save backup file. Uninstalling the app wipes its data.
 

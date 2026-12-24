@@ -160,23 +160,6 @@ fun streakWeeks(sessions: List<SessionLog>, trainDays: List<String>, week: Int):
     return n
 }
 
-/** Sessions done this week as a ring, with the streak of full weeks under it. Animates on every change. */
-@Composable
-fun WeekRing(done: Int, total: Int, streak: Int) {
-    val frac by androidx.compose.animation.core.animateFloatAsState(if (total == 0) 0f else done.toFloat() / total, androidx.compose.animation.core.tween(700), label = "ring")
-    val acc = P.acc; val inset = P.inset; val ok = P.ok
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
-            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                val stroke = 6.dp.toPx()
-                drawArc(inset, 0f, 360f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke))
-                drawArc(if (frac >= 1f) ok else acc, -90f, 360f * frac, false, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
-            }
-            MonoText("$done/$total", color = P.ink, size = 11)
-        }
-        if (streak > 0) MonoText("🔥 $streak wk", size = 10)
-    }
-}
 
 
 /** Twenty-second morning check: sleep, resting HR, optional HRV, soreness. Gives readiness without a watch. */
