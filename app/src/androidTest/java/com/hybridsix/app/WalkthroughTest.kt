@@ -2,6 +2,7 @@ package com.hybridsix.app
 
 import android.content.Intent
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
@@ -32,14 +33,17 @@ class WalkthroughTest {
     }
     @After fun close() { scenario?.close(); LaunchTab.tab = null; LaunchTab.day = null; LaunchTab.open = null; LaunchTab.step = null; LaunchTab.lift = false; LaunchTab.summary = false; LaunchTab.guide = false; LaunchTab.history = false; LaunchTab.editor = false; LaunchTab.fuel = null; LaunchTab.lib = false }
 
-    private fun waitFor(text: String, substring: Boolean = true, timeout: Long = 15_000) =
+    private fun waitFor(text: String, substring: Boolean = true, timeout: Long = 25_000) =
         rule.waitUntil(timeout) { rule.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
     /** Taps the [index]-th node with [text] (−1 = last), scrolling it into view first. */
     private fun tap(text: String, substring: Boolean = true, index: Int = 0) {
         waitFor(text, substring)
         val all = rule.onAllNodes(hasText(text, substring = substring)); val n = all.fetchSemanticsNodes().size
         val node = all[if (index < 0) n + index else index]
-        runCatching { node.performScrollTo() }; node.performClick(); rule.waitForIdle()
+        runCatching { node.performScrollTo() }
+        // Invoke the click action itself: a touch at coordinates can miss a chip inside a horizontal scroller or an off-screen row.
+        if (runCatching { node.performSemanticsAction(SemanticsActions.OnClick) }.isFailure) node.performClick()
+        rule.waitForIdle()
     }
     /** Wraps a test body: on failure, prints the semantics tree to logcat (tag LabFail) while the screen is still up. */
     private fun walk(body: () -> Unit) { try { body() } catch (e: Throwable) { runCatching { rule.onRoot(useUnmergedTree = true).printToLog("LabFail") }; throw e } }

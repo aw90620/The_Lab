@@ -15,7 +15,7 @@ object Demo {
     fun seed(ctx: Context, kind: String) = runBlocking {
         val app = App.instance; val monday = LocalDate.now().with(DayOfWeek.MONDAY); val today = LocalDate.now().toString()
         // Every seed starts from nothing: wipe the database and settings so states never bleed into each other.
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { app.db.clearAllTables() }; app.settings.update { com.hybridsix.app.data.Settings() }
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { app.db.clearAllTables() }; app.settings.update { com.hybridsix.app.data.Settings() }; app.seedFoods()
         val light = kind.endsWith("-light"); val kind = kind.removeSuffix("-light")
         val hc = kind != "plain" && kind != "fresh" && kind != "tour"; val fb = kind == "fb"; val hy = kind == "hyrox"
         app.settings.update { it.copy(theme = if (light) "light" else "dark", onboarded = kind != "fresh", tourSeen = kind != "tour", planId = if (fb) "fullbody" else if (hy) "hyrox" else "athx", startDate = monday.toString(), cycle = 1, bodyweight = 95.0, whatsNewSeen = if (kind == "plain") "" else com.hybridsix.app.BuildConfig.VERSION_NAME, healthPromptSeen = false,

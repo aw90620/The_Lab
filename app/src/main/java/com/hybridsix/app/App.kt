@@ -39,7 +39,7 @@ class App : Application() {
     }
 
     /** Built-in foods from the plan, inserted once. */
-    private suspend fun seedFoods() {
+    suspend fun seedFoods() {
         val dao = db.dao()
         if (dao.foodCount() == 0) {
             dao.upsertFoods(Plans.foods.foods.map { Food(it.id, it.name, it.serving, it.protein, it.carbs, it.fat, it.note, builtIn = true) })
