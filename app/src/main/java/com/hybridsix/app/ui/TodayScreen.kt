@@ -78,10 +78,11 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
         if (s.tourSeen) { if (whatsNewPending(s)) WhatsNewCard(s) else HealthPrompt(s) }
         // Readiness, when the watch feeds Health Connect; otherwise a quiet one-line ease-off.
         if (!s.hasReadiness() && today.day != Weekday.SUN) {
-            MorningCheck(s)
             val eased = s.isEased(); val d = java.time.LocalDate.now().toString()
-            if (eased) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) { Note("Eased today: one set fewer per accessory; the hard run is an easy run.", color = P.warn, size = 12, modifier = Modifier.weight(1f)); Btn("Undo", small = true) { app.save { it.copy(easeDays = it.easeDays - d) } } }
-            else Box(Modifier.fillMaxWidth().padding(bottom = 6.dp), contentAlignment = Alignment.CenterEnd) { MonoText("ROUGH NIGHT? EASE OFF", size = 10, modifier = Modifier.clickable { app.save { it.copy(easeDays = it.easeDays + d) } }) }
+            var morning by remember { mutableStateOf(false) }
+            if (eased) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) { Note("Eased today: one set fewer per accessory; hard run becomes easy.", color = P.warn, size = 12, modifier = Modifier.weight(1f)); Btn("Undo", small = true) { app.save { it.copy(easeDays = it.easeDays - d) } } }
+            else if (!morning) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.End) { MonoText("MORNING CHECK ›", size = 10, color = P.acc, modifier = Modifier.clickable { morning = true }); Spacer(Modifier.width(16.dp)); MonoText("EASE OFF TODAY", size = 10, modifier = Modifier.clickable { app.save { it.copy(easeDays = it.easeDays + d) } }) }
+            if (morning && !eased) MorningCheck(s, openNow = true)
         }
         if (s.burnToday() != null) { BurnCard(s, bare = true); Spacer(Modifier.height(10.dp)) }
         if (s.hasReadiness()) {
@@ -186,10 +187,10 @@ fun WeekRing(done: Int, total: Int, streak: Int) {
 
 /** Twenty-second morning check: sleep, resting HR, optional HRV, soreness. Gives readiness without a watch. */
 @Composable
-fun MorningCheck(s: Settings) {
+fun MorningCheck(s: Settings, openNow: Boolean = false) {
     val app = App.instance; val d = java.time.LocalDate.now().toString()
-    var open by remember { mutableStateOf(false) }
-    if (!open) { Box(Modifier.fillMaxWidth().padding(bottom = 6.dp), contentAlignment = Alignment.CenterEnd) { MonoText("MORNING CHECK · 20 S → READINESS", size = 10, color = P.acc, modifier = Modifier.clickable { open = true }) }; return }
+    var open by remember { mutableStateOf(openNow) }
+    if (!open) { Box(Modifier.fillMaxWidth().padding(bottom = 6.dp), contentAlignment = Alignment.CenterEnd) { MonoText("MORNING CHECK ›", size = 10, color = P.acc, modifier = Modifier.clickable { open = true }) }; return }
     var sleep by remember { mutableStateOf("") }; var rhr by remember { mutableStateOf("") }; var hrv by remember { mutableStateOf("") }; var sore by remember { mutableStateOf(0) }
     Card(accent = P.acc) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { H3("Morning check", size = 18); MonoText("SLEEP · PULSE · SORENESS", size = 10) }
