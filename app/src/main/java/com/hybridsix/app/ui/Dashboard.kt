@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
 import com.hybridsix.app.App
+import com.hybridsix.app.Tab
 import com.hybridsix.app.data.CheckInRow
 import com.hybridsix.app.data.SessionLog
 import com.hybridsix.app.data.Settings

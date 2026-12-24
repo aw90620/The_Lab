@@ -39,7 +39,6 @@ data class ModeSetting(
 data class CustomEx(val id: String, val name: String, val sets: Int = 3, val reps: String = "10", val rest: Int = 90, val muscles: List<String> = emptyList(), val pattern: String = "", val noLoad: Boolean = false, val repLabel: String = "reps", val lib: String? = null) {
     fun toDef() = com.hybridsix.engine.ExerciseDef(id = id, name = name, sets = sets, reps = reps, rest = rest, noLoad = noLoad, repLabel = repLabel)
 }
-@Serializable
 /** One day's vitals as the dashboard keeps them: readiness score, sleep, burn and steps. Written by refreshHealth and the morning check. */
 @Serializable
 data class DayVitals(val readiness: Int? = null, val sleepH: Double? = null, val kcal: Int? = null, val steps: Int? = null)
