@@ -9,9 +9,11 @@ mkdir -p shots
 # shot <name> <seed> <extras...>: first frame, then swipe until the screen stops changing (max 9 frames).
 shot() {
   local name="$1" seed="$2"; shift 2
+  adb logcat -c || true
   timeout 90 adb shell am start -S -n com.hybridsix.app/.MainActivity --es seed "$seed" "$@" >/dev/null || echo "am start timed out for $name"
+  for w in $(seq 1 40); do if adb logcat -d -s LabHarness:I 2>/dev/null | grep -q READY; then break; fi; sleep 0.5; done
   # Wait until the screen has stopped changing (splash gone, lists loaded): two identical frames a second apart, up to 15 s.
-  sleep 2
+  sleep 1
   local prev=""; local same=0
   for w in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
     timeout 30 adb exec-out screencap -p > "shots/$name-a.png"

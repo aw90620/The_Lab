@@ -58,6 +58,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Screenshot harness (debug builds only): `am start --es seed demo --es tab TRAIN --es day WED` seeds a demo state and opens that tab.
         if (BuildConfig.DEBUG) { intent.getStringExtra("seed")?.let { com.hybridsix.app.ui.Demo.seed(this, it) }; LaunchTab.tab = intent.getStringExtra("tab"); LaunchTab.day = intent.getStringExtra("day"); LaunchTab.open = intent.getStringExtra("open"); LaunchTab.step = intent.getStringExtra("step")?.toIntOrNull(); LaunchTab.lift = intent.getStringExtra("lift") == "1"; LaunchTab.summary = intent.getStringExtra("summary") == "1"; LaunchTab.share = intent.getStringExtra("share") == "1"; LaunchTab.guide = intent.getStringExtra("guide") == "1"; LaunchTab.history = intent.getStringExtra("history") == "1"; LaunchTab.editor = intent.getStringExtra("editor") == "1"; LaunchTab.fuel = intent.getStringExtra("fuel"); LaunchTab.lib = intent.getStringExtra("lib") == "1" }
+        // Screenshot harness: log READY ~1 s after the first drawn frame so captures never catch the splash.
+        if (BuildConfig.DEBUG) window.decorView.post { window.decorView.postDelayed({ android.util.Log.i("LabHarness", "READY") }, 1200) }
         val crashFile = java.io.File(filesDir, "crash.txt")
         setContent {
             var crash by remember { mutableStateOf(if (crashFile.exists()) crashFile.readText() else null) }
