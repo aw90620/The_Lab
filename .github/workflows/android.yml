@@ -103,7 +103,7 @@ jobs:
         run: |
           set -e
           SHA=$(git rev-parse --short HEAD)
-          rm -rf /tmp/shots-branch && mkdir /tmp/shots-branch && cp shots/*.png /tmp/shots-branch/
+          rm -rf /tmp/shots-branch && mkdir /tmp/shots-branch && (cd shots && mogrify -format jpg -quality 82 *.png) && cp shots/*.jpg /tmp/shots-branch/
           cd /tmp/shots-branch && git init -q && git checkout -q -b shots
           git config user.name "screenshots" && git config user.email "screenshots@users.noreply.github.com"
           echo "$SHA" > COMMIT && git add -A && git commit -qm "screenshots for $SHA"
