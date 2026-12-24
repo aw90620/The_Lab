@@ -250,8 +250,8 @@ val CARDIO_ALTS = listOf("Stairmaster", "Bike", "Row", "SkiErg", "Elliptical", "
 
 /** Chips to replace a run or conditioning block with another mode for today; remembered on the session. */
 @Composable
-fun ReplaceChips(current: String, onPick: (String) -> Unit) {
-    var open by remember { mutableStateOf(false) }
+fun ReplaceChips(current: String, expanded: Boolean = false, onPick: (String) -> Unit) {
+    var open by remember { mutableStateOf(expanded) }
     Column(Modifier.padding(top = 8.dp)) {
         if (current.isBlank() && !open) { MonoText("CAN'T DO IT TODAY? ›", size = 10, modifier = Modifier.clickable { open = true }); return@Column }
         MonoText(if (current.isBlank()) "REPLACE WITH" else "REPLACED WITH", size = 10)

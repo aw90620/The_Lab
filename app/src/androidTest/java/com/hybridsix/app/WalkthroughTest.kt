@@ -31,7 +31,7 @@ class WalkthroughTest {
         rule.waitForIdle()
         rule.waitUntil(30_000) { rule.onAllNodes(isRoot()).fetchSemanticsNodes().isNotEmpty() }
     }
-    @After fun close() { scenario?.close(); LaunchTab.tab = null; LaunchTab.day = null; LaunchTab.open = null; LaunchTab.step = null; LaunchTab.lift = false; LaunchTab.summary = false; LaunchTab.guide = false; LaunchTab.history = false; LaunchTab.editor = false; LaunchTab.fuel = null; LaunchTab.lib = false }
+    @After fun close() { scenario?.let { sc -> sc.close(); val t0 = System.currentTimeMillis(); while (System.currentTimeMillis() - t0 < 10_000 && runCatching { sc.state }.getOrNull() != androidx.lifecycle.Lifecycle.State.DESTROYED) Thread.sleep(100) }; Thread.sleep(500); LaunchTab.tab = null; LaunchTab.day = null; LaunchTab.open = null; LaunchTab.step = null; LaunchTab.lift = false; LaunchTab.summary = false; LaunchTab.guide = false; LaunchTab.history = false; LaunchTab.editor = false; LaunchTab.fuel = null; LaunchTab.lib = false; LaunchTab.cant = false }
 
     private fun waitFor(text: String, substring: Boolean = true, timeout: Long = 25_000) =
         rule.waitUntil(timeout) { rule.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
@@ -148,7 +148,7 @@ class WalkthroughTest {
     @Test fun today_cantDoIt_skip_andUndo() {
         walk {
         launch("demo", "tab" to "TODAY")
-        tap("CAN'T DO IT TODAY?", substring = true, viaAction = true)
+        tap("Can't do it today?", substring = false)
         tap("Skip the day")
         waitFor("SKIPPED")
         tap("Skipped today · undo", substring = true)

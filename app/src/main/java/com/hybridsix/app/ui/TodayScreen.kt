@@ -126,11 +126,11 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
             // Can't do it today: replace the run or conditioning, ease off, or skip the day on purpose.
             if (!skipped && !allDone && day != Weekday.SUN) {
                 Spacer(Modifier.height(6.dp))
-                if (!cant) MonoText("CAN'T DO IT TODAY? ›", size = 10, modifier = Modifier.clickable { cant = true })
+                if (!cant) Btn("Can't do it today?", small = true, modifier = Modifier.fillMaxWidth()) { cant = true }
                 else {
                     MonoText("CAN'T DO IT TODAY?", size = 10)
-                    if (def.run != null) { MonoText("THE RUN", size = 9, modifier = Modifier.padding(top = 6.dp)); ReplaceChips(session?.runSwap ?: "") { v -> saveSes { it.copy(runSwap = v) } } }
-                    if (def.conditioningFor(week).isNotBlank() && def.conditioningFor(week) != "None.") { MonoText("THE CONDITIONING", size = 9, modifier = Modifier.padding(top = 6.dp)); ReplaceChips(session?.condSwap ?: "") { v -> saveSes { it.copy(condSwap = v) } } }
+                    if (def.run != null) { MonoText("THE RUN", size = 9, modifier = Modifier.padding(top = 6.dp)); ReplaceChips(session?.runSwap ?: "", expanded = true) { v -> saveSes { it.copy(runSwap = v) } } }
+                    if (def.conditioningFor(week).isNotBlank() && def.conditioningFor(week) != "None.") { MonoText("THE CONDITIONING", size = 9, modifier = Modifier.padding(top = 6.dp)); ReplaceChips(session?.condSwap ?: "", expanded = true) { v -> saveSes { it.copy(condSwap = v) } } }
                     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (!easedNow) Btn("Ease off today", small = true) { app.save { it.copy(easeDays = it.easeDays + dateStr) }; cant = false }
                         Btn("Skip the day", small = true) { saveSes { it.copy(skipped = true) }; cant = false }
