@@ -41,23 +41,21 @@ class WalkthroughTest {
         val node = all[if (index < 0) n + index else index]
         runCatching { node.performScrollTo() }; node.performClick(); rule.waitForIdle()
     }
-    /** On failure, a screenshot lands next to the share image so the failing screen is visible, not guessed. */
-    @get:Rule val shotOnFail = object : org.junit.rules.TestWatcher() {
-        override fun failed(e: Throwable?, d: org.junit.runner.Description?) {
-            runCatching { rule.onRoot(useUnmergedTree = true).printToLog("LabFail") }
-            runCatching { val bmp = rule.onRoot().captureToImage().asAndroidBitmap(); val f = java.io.File(ApplicationProvider.getApplicationContext<android.content.Context>().getExternalFilesDir(null), "fail-${d?.methodName}.png"); f.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, it) } }
-        }
-    }
+    /** Wraps a test body: on failure, prints the semantics tree to logcat (tag LabFail) while the screen is still up. */
+    private fun walk(body: () -> Unit) { try { body() } catch (e: Throwable) { runCatching { rule.onRoot(useUnmergedTree = true).printToLog("LabFail") }; throw e } }
 
     @Test fun onboarding_pickPlan_reachesToday() {
+        walk {
         launch("fresh")
         tap("6 WEEK HYBRID ATHX")
         tap("Start 6 Week Hybrid ATHX", substring = true)
         tap("Start the plan")
         waitFor("THIS WEEK")            // Today's session card label
+        }
     }
 
     @Test fun workout_tickSets_finish_summary() {
+        walk {
         launch("demo", "open" to "1,MON", "step" to "0", "lift" to "1")
         waitFor("DEADLIFT")
         repeat(4) { tap("Set ", substring = true) }   // "Set n done ✓ · 100 kg × 5"
@@ -72,26 +70,32 @@ class WalkthroughTest {
         tap("Finish lifting", substring = true)
         waitFor("WORKOUT COMPLETE")
         rule.onAllNodes(hasText("KG LIFTED", substring = true)).onFirst().assertExists()
+        }
     }
 
     @Test fun train_replaceRun_showsTimeCard_andFillsFromWatch() {
+        walk {
         launch("plain", "tab" to "TRAIN", "day" to "TUE")
         tap("CAN'T DO IT TODAY?", substring = true, index = -1)   // the run's link is the last one on the page
         tap("Stairmaster", index = -1)
         waitFor("STAIRMASTER · ", substring = true)        // H3 renders "STAIRMASTER · 45 MIN"
         rule.onAllNodes(hasText("Reps / times", substring = true)).assertCountEquals(0)
+        }
     }
 
     @Test fun fuel_search_add_showsInLog() {
+        walk {
         launch("demo", "tab" to "FUEL")
         waitFor("FOOD LOG")
         rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("oats")
         rule.waitForIdle()
         tap("Add", substring = false)
         waitFor("Oats × 1", substring = true)
+        }
     }
 
     @Test fun setup_changeBodyweight_updatesFuelContext() {
+        walk {
         launch("demo", "tab" to "SETUP")
         waitFor("BODYWEIGHT")
         rule.onAllNodes(hasSetTextAction() and hasText("95")).onFirst().performTextClearance()
@@ -100,31 +104,40 @@ class WalkthroughTest {
         rule.waitForIdle()
         tap("FUEL")
         waitFor("90 kg", substring = true)
+        }
     }
 
     @Test fun progress_quickCheckIn_saves() {
+        walk {
         launch("done", "tab" to "PROG")
         tap("Quick check-in", substring = true)
         waitFor("W1", substring = true)
         rule.onAllNodes(hasText("Quick check-in", substring = true)).assertCountEquals(0)
+        }
     }
 
     @Test fun train_markSessionDone_todayShowsComplete() {
+        walk {
         launch("plain", "tab" to "TRAIN", "day" to "TUE")
         tap("Mark session done")
         waitFor("Session done")
+        }
     }
 
     @Test fun flow_replacedRun_done_advances() {
+        walk {
         launch("demo", "open" to "1,MON", "step" to "2")
         tap("Stairmaster done", substring = true)
         waitFor("COMPLETE", substring = true)
+        }
     }
 
     @Test fun library_search_opensGuide() {
+        walk {
         launch("demo", "tab" to "LIB")
         rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("hip thrust")
         tap("BARBELL HIP THRUST")
         waitFor("SET-UP")
+        }
     }
 }
