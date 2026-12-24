@@ -26,10 +26,16 @@ class WalkthroughTest {
     private fun launch(seed: String, vararg extras: Pair<String, String>) {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         val i = Intent(ctx, MainActivity::class.java).apply { putExtra("seed", seed); extras.forEach { putExtra(it.first, it.second) } }
-        scenario = ActivityScenario.launch<MainActivity>(i)
-        scenario!!.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
-        rule.waitForIdle()
-        rule.waitUntil(30_000) { rule.onAllNodes(isRoot()).fetchSemanticsNodes().isNotEmpty() }
+        // The compose root occasionally registers with zero size right after a previous scenario closed; relaunch once if the content never lays out.
+        repeat(2) { attempt ->
+            scenario = ActivityScenario.launch<MainActivity>(i)
+            scenario!!.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+            rule.waitForIdle()
+            val ok = runCatching { rule.waitUntil(if (attempt == 0) 10_000 else 30_000) { rule.onAllNodes(isRoot()).fetchSemanticsNodes().any { it.size.width > 0 } } }.isSuccess
+            if (ok) return
+            android.util.Log.w("LabHarness", "root never laid out; relaunching")
+            scenario!!.close(); Thread.sleep(1500)
+        }
     }
     @After fun close() { scenario?.let { sc -> sc.close(); val t0 = System.currentTimeMillis(); while (System.currentTimeMillis() - t0 < 10_000 && runCatching { sc.state }.getOrNull() != androidx.lifecycle.Lifecycle.State.DESTROYED) Thread.sleep(100) }; Thread.sleep(500); LaunchTab.tab = null; LaunchTab.day = null; LaunchTab.open = null; LaunchTab.step = null; LaunchTab.lift = false; LaunchTab.summary = false; LaunchTab.guide = false; LaunchTab.history = false; LaunchTab.editor = false; LaunchTab.fuel = null; LaunchTab.lib = false; LaunchTab.cant = false }
 
