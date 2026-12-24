@@ -330,9 +330,9 @@ private fun SummaryView(s: Settings, def: DayDef, week: Int, day: Weekday, sets:
             ?: run {
                 var hmsg by remember { mutableStateOf("") }
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Note(if (s.healthOn) "HR and kcal arrive from the watch after sync." else "HR and kcal come from the watch via Health Connect.", size = 11, modifier = Modifier.weight(1f))
+                    Note(if (s.healthOn) "From the watch:" else "HR and kcal come from the watch via Health Connect.", size = 11, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(8.dp))
-                    if (s.healthOn) Btn("Pull from the watch ⌚", small = true, primary = true) { hmsg = "Reading…"; app.io { hmsg = runCatching { val n = refreshHealth(ctx); if (n > 0) "Pulled $n activit${if (n == 1) "y" else "ies"}." else "Nothing new in Health Connect yet — open Garmin Connect so the watch syncs, then tap again." }.getOrElse { "Couldn't read: ${it.message}" } } }
+                    if (s.healthOn) AsyncBtn("Pull from the watch ⌚", primary = true) { val n = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { refreshHealth(ctx) }; if (n > 0) "$n pulled" else null }
                     else ConnectHealthButton(s) { hmsg = it }
                 }
                 if (hmsg.isNotBlank()) Note(hmsg, color = P.ink, size = 12)

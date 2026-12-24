@@ -13,6 +13,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.layoutId
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -256,6 +258,34 @@ fun ReplaceChips(current: String, onPick: (String) -> Unit) {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             CARDIO_ALTS.forEach { a -> Chip(a, current == a) { onPick(if (current == a) "" else a) } }
             if (current.isNotBlank()) Chip("Undo", false) { onPick("") }
+        }
+    }
+}
+
+/**
+ * A button that does slow work: a spinner replaces the label while it runs, then the button itself shows the outcome
+ * (✓ 2 pulled · nothing new · failed) with no sentence under it. [work] returns the short outcome, or null for "nothing new".
+ */
+@Composable
+fun AsyncBtn(label: String, primary: Boolean = false, small: Boolean = true, modifier: Modifier = Modifier, work: suspend () -> String?) {
+    var state by remember { mutableStateOf(0) } // 0 idle, 1 running, 2 ok, 3 nothing, 4 failed
+    var outcome by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    val fg = when (state) { 2 -> P.ok; 3 -> P.mute; 4 -> P.warn; else -> if (primary) P.accInk else P.ink }
+    val border = when (state) { 2 -> P.ok; 3 -> P.line; 4 -> P.warn; else -> if (primary) P.acc else P.line }
+    val bg = if (primary && state < 2) P.acc else Color.Transparent
+    Box(
+        modifier.clip(RoundedCornerShape(8.dp)).background(bg).border(1.5.dp, border, RoundedCornerShape(8.dp))
+            .clickable(enabled = state != 1) { state = 1; scope.launch { val r = runCatching { work() }; state = if (r.isFailure) 4 else if (r.getOrNull() == null) 3 else 2; outcome = r.getOrNull() ?: ""; if (state != 2) { kotlinx.coroutines.delay(2500); state = 0 } } }
+            .padding(horizontal = if (small) 12.dp else 16.dp, vertical = if (small) 8.dp else 11.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        when (state) {
+            1 -> androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), color = if (primary) P.accInk else P.acc, strokeWidth = 2.dp)
+            2 -> Text("✓ $outcome", fontFamily = Body, fontWeight = FontWeight.SemiBold, fontSize = if (small) 13.sp else 15.sp, color = fg)
+            3 -> Text("Nothing new", fontFamily = Body, fontWeight = FontWeight.SemiBold, fontSize = if (small) 13.sp else 15.sp, color = fg)
+            4 -> Text("Failed", fontFamily = Body, fontWeight = FontWeight.SemiBold, fontSize = if (small) 13.sp else 15.sp, color = fg)
+            else -> Text(label, fontFamily = Body, fontWeight = FontWeight.SemiBold, fontSize = if (small) 13.sp else 15.sp, color = fg)
         }
     }
 }

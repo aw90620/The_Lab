@@ -35,7 +35,7 @@ fun SwapRunCard(s: Settings, session: SessionLog, ri: RunInfo, save: ((SessionLo
             MonoText("LOG", size = 11)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (wt != null) Btn("From the watch ⌚", small = true) { save { it.copy(runA = "${wt.minutes}", runHr = wt.hr?.toString() ?: "", runDistance = if (wt.km > 0.3) "%.2f".format(wt.km) else "", runNotes = "garmin") } }
-                else if (s.healthOn) Btn("Pull from the watch ⌚", small = true, primary = true) { msg = "Reading Health Connect…"; app.io { msg = runCatching { val n = refreshHealth(ctx); if (n > 0) "Pulled $n activit${if (n == 1) "y" else "ies"}." else "Nothing new in Health Connect yet — open Garmin Connect so the watch syncs, then tap again." }.getOrElse { "Couldn't read: ${it.message}" } } }
+                else if (s.healthOn) AsyncBtn("Pull from the watch ⌚", primary = true) { val n = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { refreshHealth(ctx) }; if (n > 0) "$n pulled" else null }
             }
         }
         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -43,7 +43,6 @@ fun SwapRunCard(s: Settings, session: SessionLog, ri: RunInfo, save: ((SessionLo
             Labeled("Avg HR", Modifier.weight(1f)) { Field(session.runHr, { v -> save { it.copy(runHr = v) } }, numeric = true, center = true) }
         }
         if (wt != null) MonoText("⌚ ${wt.sport} · ${Running.formatTime(wt.sec)}" + (wt.hr?.let { " · $it bpm" } ?: "") + (wt.kcal?.let { " · $it kcal" } ?: ""), size = 11, modifier = Modifier.padding(top = 6.dp))
-        else if (s.healthOn) Note("Fills from the watch once Garmin Connect has synced.", size = 12, modifier = Modifier.padding(top = 6.dp))
         else { Note("Connect Health Connect and the watch fills this in.", size = 12, modifier = Modifier.padding(top = 6.dp)); Spacer(Modifier.height(6.dp)); ConnectHealthButton(s) { msg = it } }
         if (msg.isNotBlank()) Note(msg, color = P.ink, size = 12, modifier = Modifier.padding(top = 4.dp))
     }

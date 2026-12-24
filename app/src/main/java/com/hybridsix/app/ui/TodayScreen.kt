@@ -84,16 +84,9 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
             else if (!morning) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.End) { MonoText("MORNING CHECK ›", size = 10, color = P.acc, modifier = Modifier.clickable { morning = true }); Spacer(Modifier.width(16.dp)); MonoText("EASE OFF TODAY", size = 10, modifier = Modifier.clickable { app.save { it.copy(easeDays = it.easeDays + d) } }) }
             if (morning && !eased) MorningCheck(s, openNow = true)
         }
-        if (s.burnToday() != null) { BurnCard(s, bare = true); Spacer(Modifier.height(10.dp)) }
-        if (s.hasReadiness()) {
-            val r = readiness(s, null)
-            val eased = s.isEased()
-            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { onOpen(Tab.PROG) }, verticalAlignment = Alignment.CenterVertically) {
-                Pill(if (eased) "EASED TODAY" else "READINESS ${r.score} · ${r.label.uppercase()}", if (eased) P.run else if (r.score >= 75) P.ok else if (r.score >= 55) P.warn else P.acc)
-                Spacer(Modifier.width(8.dp)); Note(if (eased) "One set fewer per accessory; hard run becomes easy." else r.advice, size = 12, modifier = Modifier.weight(1f))
-            }
-            if (r.score < 55 || eased) { val d = java.time.LocalDate.now().toString(); Btn(if (eased) "Undo ease-off" else "Ease off today", small = true, primary = !eased) { app.save { it.copy(easeDays = if (eased) it.easeDays - d else it.easeDays + d) } }; Spacer(Modifier.height(8.dp)) }
-        }
+        val ready = if (s.hasReadiness()) readiness(s, null) else null
+        val easedNow = s.isEased()
+        if (ready != null && (ready.score < 55 || easedNow)) { val d = java.time.LocalDate.now().toString(); Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.End) { Btn(if (easedNow) "Undo ease-off" else "Ease off today", small = true, primary = !easedNow) { app.save { it.copy(easeDays = if (easedNow) it.easeDays - d else it.easeDays + d) } } } }
 
         // The day in order
         val condLogged = session?.condLogged() == true
@@ -101,7 +94,7 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
         val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session?.done == true, runLogged, condLogged, session?.runLaps ?: "", session?.runSwap ?: "", session?.condSwap ?: "")
         Card(accent = if (day == Weekday.SUN) P.ok else P.acc) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f)) { MonoText("${day.full().uppercase()} · $weekDone/${trainDays.size} THIS WEEK" + (if (streak > 1) " · $streak-WEEK STREAK" else ""), size = 11); H1(def.title, size = 34) }
+                Column(Modifier.weight(1f)) { MonoText("${day.full().uppercase()} · $weekDone/${trainDays.size} THIS WEEK" + (if (streak > 1) " · $streak-WEEK STREAK" else ""), size = 11); H1(def.title, size = 34); if (ready != null) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) { Pill(if (easedNow) "EASED TODAY" else "READINESS ${ready.score} · ${ready.label.uppercase()}", if (easedNow) P.run else if (ready.score >= 75) P.ok else if (ready.score >= 55) P.warn else P.acc); Spacer(Modifier.width(8.dp)); Note(if (easedNow) "One set fewer per accessory; hard run becomes easy." else ready.advice, size = 12) } }
                 Pill(def.tag, when (def.load) { "HARD" -> P.acc; "MODERATE" -> P.warn; else -> P.ok })
             }
             Spacer(Modifier.height(8.dp))
@@ -119,16 +112,17 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
             Btn(if (allDone) "Day done ✓ · review or edit" else if (blocks.any { it.done }) "Continue" else "Start", primary = !allDone, on = allDone, modifier = Modifier.fillMaxWidth()) { onStartWorkout(week, day) }
         }
 
-        // Fuel: the numbers only. Tap for the Fuel tab.
+        // Fuel: eaten against the target, the three macros, and the burn on one line. Tap for the Fuel tab.
+        val burn = s.burnToday()
         Card(accent = P.warn, modifier = Modifier.clickable { onOpen(Tab.FUEL) }) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-                Column { MonoText("TODAY'S FUEL · ${tier.label().uppercase()} DAY", size = 11); Row(verticalAlignment = Alignment.Bottom) { Text("${target.kcal}", fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 44.sp, color = P.ink, lineHeight = 44.sp); Spacer(Modifier.width(6.dp)); MonoText("kcal", color = P.ink, size = 13) } }
-                MonoText("${eaten.kcal} eaten ›", size = 11)
+                Column { MonoText("FUEL · ${tier.label().uppercase()} DAY", size = 11); Row(verticalAlignment = Alignment.Bottom) { Text("${eaten.kcal}", fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, color = P.ink, lineHeight = 40.sp); Spacer(Modifier.width(6.dp)); MonoText("/ ${target.kcal} kcal", color = P.ink, size = 13) } }
+                if (burn != null) Column(horizontalAlignment = Alignment.End) { MonoText("BURNED", size = 10); Text("${burn.first?.let { "%,d".format(it) } ?: "–"}", fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = P.acc, lineHeight = 22.sp); burn.third?.let { MonoText("%,d steps".format(it), size = 10) } }
             }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Stat("${target.protein} g", "protein", Modifier.weight(1f), P.acc)
-                Stat("${target.carbs} g", "carbs", Modifier.weight(1f), P.run)
-                Stat("${target.fat} g", "fat", Modifier.weight(1f), P.warn)
+                MacroMini("protein", eaten.protein, target.protein, P.acc, Modifier.weight(1f))
+                MacroMini("carbs", eaten.carbs, target.carbs, P.run, Modifier.weight(1f))
+                MacroMini("fat", eaten.fat, target.fat, P.warn, Modifier.weight(1f))
             }
         }
         Spacer(Modifier.height(16.dp))
@@ -206,5 +200,14 @@ fun MorningCheck(s: Settings, openNow: Boolean = false) {
             app.save { it.copy(morning = it.morning + (d to com.hybridsix.app.data.Morning(sleep.d(), rhr.i(), hrv.d(), sore.takeIf { x -> x > 0 }))) }
         }
         Note("Resting HR from the watch or a 30-second count. Three mornings set your baseline.", size = 11)
+    }
+}
+
+/** One macro: eaten / target with a thin bar. */
+@Composable
+fun MacroMini(label: String, eaten: Int, target: Int, color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { MonoText(label.uppercase(), size = 10); MonoText("$eaten / $target g", color = P.ink, size = 11) }
+        Box(Modifier.fillMaxWidth().padding(top = 4.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(P.inset)) { Box(Modifier.fillMaxWidth((if (target > 0) eaten.toFloat() / target else 0f).coerceIn(0f, 1f)).fillMaxHeight().background(color)) }
     }
 }
