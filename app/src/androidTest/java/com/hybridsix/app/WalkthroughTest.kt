@@ -144,4 +144,25 @@ class WalkthroughTest {
         waitFor("SET-UP")
         }
     }
+
+    @Test fun today_cantDoIt_skip_andUndo() {
+        walk {
+        launch("demo", "tab" to "TODAY")
+        tap("CAN'T DO IT TODAY?", substring = true, viaAction = true)
+        tap("Skip the day")
+        waitFor("SKIPPED")
+        tap("Skipped today · undo", substring = true)
+        waitFor("Start", substring = false)
+        }
+    }
+
+    @Test fun today_logWeight_updatesTile() {
+        walk {
+        launch("plain", "tab" to "TODAY")
+        tap("LOG WEIGHT", viaAction = true)
+        rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("93.4")
+        tap("Save", substring = false)
+        waitFor("93.4", substring = true)
+        }
+    }
 }

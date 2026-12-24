@@ -40,6 +40,11 @@ data class CustomEx(val id: String, val name: String, val sets: Int = 3, val rep
     fun toDef() = com.hybridsix.engine.ExerciseDef(id = id, name = name, sets = sets, reps = reps, rest = rest, noLoad = noLoad, repLabel = repLabel)
 }
 @Serializable
+/** One day's vitals as the dashboard keeps them: readiness score, sleep, burn and steps. Written by refreshHealth and the morning check. */
+@Serializable
+data class DayVitals(val readiness: Int? = null, val sleepH: Double? = null, val kcal: Int? = null, val steps: Int? = null)
+
+@Serializable
 data class Morning(val sleepH: Double? = null, val rhr: Int? = null, val hrv: Double? = null, val sore: Int? = null)
 
 @Serializable
@@ -54,6 +59,12 @@ data class Settings(
     val tourSeen: Boolean = false,
     val healthPromptSeen: Boolean = false,
     val whatsNewSeen: String = "",
+    /** Daily vitals history, date → values (last 60 days kept). */
+    val daily: Map<String, DayVitals> = emptyMap(),
+    /** Weight log, date → kg: Log weight on Today, later the scale. Feeds the kg tile and Progress. */
+    val weights: Map<String, Double> = emptyMap(),
+    /** When training starts, for the session card's clock times. */
+    val trainStart: String = "18:00",
     /** The one-time hint above Share on the finish screen has been shown. */
     val shareHint: Boolean = false,
     val planId: String = "athx",

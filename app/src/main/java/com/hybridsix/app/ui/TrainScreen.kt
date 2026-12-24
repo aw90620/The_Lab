@@ -246,6 +246,7 @@ fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }, init
 private fun SessionBar(count: String?, session: SessionLog, onToggle: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         MonoText(count ?: "", size = 13)
+        if (session.skipped) MonoText("SKIPPED", color = P.warn, size = 11, weight = FontWeight.Bold, modifier = Modifier.padding(end = 8.dp))
         Btn(if (session.done) "Session done" else "Mark session done", primary = !session.done, on = session.done, onClick = onToggle)
     }
 }

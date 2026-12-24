@@ -125,7 +125,17 @@ suspend fun refreshHealth(ctx: Context): Int {
     val app = App.instance; val s = app.settings.current()
     if (!s.healthOn || HealthConnectClient.getSdkStatus(ctx) != HealthConnectClient.SDK_AVAILABLE) return 0
     runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthWeight = h.weightKg, healthSleepAvg = h.sleepAvg, healthAt = System.currentTimeMillis(), healthKcal = h.kcal, healthActiveKcal = h.activeKcal, healthSteps = h.steps, healthBurnDay = java.time.LocalDate.now().toString()) } }
+    recordToday(app)
     return runCatching { val runs = readHealthRuns(ctx).filter { !it.isRun || it.distanceKm > 0.3 }; if (runs.isNotEmpty()) applyRuns(app.settings.current(), app.db.dao(), runs, "health").first else 0 }.getOrDefault(0)
+}
+
+/** Writes today's vitals (readiness, sleep, burn, steps) into the daily history the dashboard draws from. */
+suspend fun recordToday(app: App) {
+    val s = app.settings.current(); val d = java.time.LocalDate.now().toString()
+    val r = if (s.hasReadiness()) readiness(s, null).score else null
+    val sleep = s.morning[d]?.sleepH ?: s.healthSleepH
+    val v = com.hybridsix.app.data.DayVitals(r, sleep, s.healthKcal?.takeIf { s.healthBurnDay == d }, s.healthSteps?.takeIf { s.healthBurnDay == d })
+    app.settings.update { it.copy(daily = (it.daily + (d to v)).toSortedMap().entries.toList().takeLast(60).associate { e -> e.key to e.value }) }
 }
 
 fun readiness(s: Settings, soreness: Int?): Readiness.Score {

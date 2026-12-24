@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hybridsix.app.App
 import com.hybridsix.app.Tab
 import com.hybridsix.app.data.SessionLog
+import androidx.compose.ui.platform.LocalContext
 import com.hybridsix.app.data.*
 import com.hybridsix.engine.Tier
 import com.hybridsix.engine.*
@@ -86,38 +87,66 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
         }
         val ready = if (s.hasReadiness()) readiness(s, null) else null
         val easedNow = s.isEased()
-        if (ready != null && (ready.score < 55 || easedNow)) { val d = java.time.LocalDate.now().toString(); Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.End) { Btn(if (easedNow) "Undo ease-off" else "Ease off today", small = true, primary = !easedNow) { app.save { it.copy(easeDays = if (easedNow) it.easeDays - d else it.easeDays + d) } } } }
+        var morningOpen by remember { mutableStateOf(false) }
 
-        // The day in order
+        // 1 · Glance strip, 4 · week, 5 · verdict
+        GlanceStrip(s, checkIns, onOpen)
+        if (today.started && !today.complete) WeekStrip(s, sessions, week, streak)
+        Verdict(s, ready, easedNow)
+        if (morningOpen && !s.hasReadiness()) { Spacer(Modifier.height(8.dp)); MorningCheck(s, openNow = true) }
+        Spacer(Modifier.height(4.dp))
+
+        // 2 · The session, in order, with clock times from the training start
         val condLogged = session?.condLogged() == true
         val runLogged = session?.runLogged() == true
         val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session?.done == true, runLogged, condLogged, session?.runLaps ?: "", session?.runSwap ?: "", session?.condSwap ?: "")
-        Card(accent = if (day == Weekday.SUN) P.ok else P.acc) {
+        val skipped = session?.skipped == true
+        var cant by remember { mutableStateOf(false) }
+        fun saveSes(f: (SessionLog) -> SessionLog) { app.io { dao.upsert(f(session ?: SessionLog(SessionLog.id(plan.id, s.cycle, week, day.name), s.cycle, week, day.name, plan = plan.id))) } }
+        Card(accent = if (skipped) P.mute else if (day == Weekday.SUN) P.ok else P.acc) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f)) { MonoText("${day.full().uppercase()} · $weekDone/${trainDays.size} THIS WEEK" + (if (streak > 1) " · $streak-WEEK STREAK" else ""), size = 11); H1(def.title, size = 34); if (ready != null) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) { Pill(if (easedNow) "EASED TODAY" else "READINESS ${ready.score} · ${ready.label.uppercase()}", if (easedNow) P.run else if (ready.score >= 75) P.ok else if (ready.score >= 55) P.warn else P.acc); if (easedNow || ready.score < 75) { Spacer(Modifier.width(8.dp)); Note(if (easedNow) "One set fewer per accessory; hard run becomes easy." else ready.advice, size = 12, modifier = Modifier.weight(1f)) } } }
-                Pill(def.tag, when (def.load) { "HARD" -> P.acc; "MODERATE" -> P.warn; else -> P.ok })
+                Column(Modifier.weight(1f)) { MonoText("${day.full().uppercase()} · $weekDone/${trainDays.size} THIS WEEK", size = 11); H1(def.title, size = 34) }
+                Pill(if (skipped) "SKIPPED" else def.tag, if (skipped) P.mute else when (def.load) { "HARD" -> P.acc; "MODERATE" -> P.warn; else -> P.ok })
             }
             Spacer(Modifier.height(8.dp))
+            var clock = runCatching { java.time.LocalTime.parse(s.trainStart) }.getOrDefault(java.time.LocalTime.of(18, 0))
             blocks.forEachIndexed { i, b ->
                 if (i > 0) Divider()
                 Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(28.dp).clip(RoundedCornerShape(14.dp)).background(if (b.done) P.ok else P.inset), contentAlignment = Alignment.Center) { Text(if (b.done) "✓" else "${i + 1}", fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = if (b.done) androidx.compose.ui.graphics.Color.White else P.ink) }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) { Note(b.title, color = P.ink, size = 15); Note(b.detail, size = 12) }
-                    b.minutes?.let { MonoText("~$it min", size = 11) }
+                    Column(Modifier.width(44.dp)) { MonoText(clock.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")), color = if (b.done) P.ok else P.mute, size = 11) }
+                    Column(Modifier.weight(1f)) { Note(b.title, color = if (b.done || skipped) P.mute else P.ink, size = 15); Note(b.detail, size = 12) }
+                    if (b.done) MonoText("✓", color = P.ok, size = 14, weight = FontWeight.Bold) else b.minutes?.let { MonoText("~$it min", size = 11) }
                 }
+                clock = clock.plusMinutes((b.minutes ?: 10).toLong())
             }
             Spacer(Modifier.height(10.dp))
             val allDone = blocks.isNotEmpty() && blocks.all { it.done }
-            Btn(if (allDone) "Day done ✓ · review or edit" else if (blocks.any { it.done }) "Continue" else "Start", primary = !allDone, on = allDone, modifier = Modifier.fillMaxWidth()) { onStartWorkout(week, day) }
+            if (!skipped) Btn(if (allDone) "Day done ✓ · review or edit" else if (blocks.any { it.done }) "Continue" else "Start", primary = !allDone, on = allDone, modifier = Modifier.fillMaxWidth()) { onStartWorkout(week, day) }
+            else Btn("Skipped today · undo", modifier = Modifier.fillMaxWidth()) { saveSes { it.copy(skipped = false) } }
+            // Can't do it today: replace the run or conditioning, ease off, or skip the day on purpose.
+            if (!skipped && !allDone && day != Weekday.SUN) {
+                Spacer(Modifier.height(6.dp))
+                if (!cant) MonoText("CAN'T DO IT TODAY? ›", size = 10, modifier = Modifier.clickable { cant = true })
+                else {
+                    MonoText("CAN'T DO IT TODAY?", size = 10)
+                    if (def.run != null) { MonoText("THE RUN", size = 9, modifier = Modifier.padding(top = 6.dp)); ReplaceChips(session?.runSwap ?: "") { v -> saveSes { it.copy(runSwap = v) } } }
+                    if (def.conditioningFor(week).isNotBlank() && def.conditioningFor(week) != "None.") { MonoText("THE CONDITIONING", size = 9, modifier = Modifier.padding(top = 6.dp)); ReplaceChips(session?.condSwap ?: "") { v -> saveSes { it.copy(condSwap = v) } } }
+                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (!easedNow) Btn("Ease off today", small = true) { app.save { it.copy(easeDays = it.easeDays + dateStr) }; cant = false }
+                        Btn("Skip the day", small = true) { saveSes { it.copy(skipped = true) }; cant = false }
+                        Btn("Close", small = true) { cant = false }
+                    }
+                    Note("Skipping counts as a missed session; the loads still assume you did it.", size = 11, modifier = Modifier.padding(top = 4.dp))
+                }
+            }
         }
 
-        // Fuel: eaten against the target, the three macros, and the burn on one line. Tap for the Fuel tab.
+        // 3 · Fuel: eaten against the target, what's left, the macros. Tap for the Fuel tab.
         val burn = s.burnToday()
         Card(accent = P.warn, modifier = Modifier.clickable { onOpen(Tab.FUEL) }) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
                 Column { MonoText("FUEL · ${tier.label().uppercase()} DAY", size = 11); Row(verticalAlignment = Alignment.Bottom) { Text("${eaten.kcal}", fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, color = P.ink, lineHeight = 40.sp); Spacer(Modifier.width(6.dp)); MonoText("/ ${target.kcal} kcal", color = P.ink, size = 13) } }
-                if (burn != null) Column(horizontalAlignment = Alignment.End) { MonoText("BURNED", size = 10); Text("${burn.first?.let { "%,d".format(it) } ?: "–"}", fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = P.acc, lineHeight = 22.sp); burn.third?.let { MonoText("%,d steps".format(it), size = 10) } }
+                Column(horizontalAlignment = Alignment.End) { MonoText("TO GO", size = 10); Text("${"%,d".format((target.kcal - eaten.kcal).coerceAtLeast(0))}", fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = P.acc, lineHeight = 22.sp); MonoText("${(target.protein - eaten.protein).coerceAtLeast(0)} g protein", size = 10) }
             }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 MacroMini("protein", eaten.protein, target.protein, P.acc, Modifier.weight(1f))
@@ -125,6 +154,15 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
                 MacroMini("fat", eaten.fat, target.fat, P.warn, Modifier.weight(1f))
             }
         }
+
+        // 6 · Yesterday, 7 · quick actions, 8 · goal
+        val allSets by dao.allSets(plan.id, s.cycle).collectAsStateWithLifecycle(emptyList())
+        YesterdayCard(s, sessions, allSets)
+        val ctx = LocalContext.current
+        val y = LocalDate.now().minusDays(1); val ty = s.today(y)
+        QuickActions(s, onMorning = { morningOpen = !morningOpen }, onShare = if (ty.started && !ty.complete) ({ val ydef = plan.day(ty.day); val yses = sessions.firstOrNull { it.week == ty.week && it.day == ty.day.name }; runCatching { shareSummary(ctx, s, ydef.title, ty.week, summarise(s, allSets.filter { it.week == ty.week && it.day == ty.day.name }, emptyList(), ydef, null, com.hybridsix.engine.Watch.parse(yses?.watch ?: ""), yses, ty.week), y) } }) else null)
+        Spacer(Modifier.height(8.dp))
+        GoalCard(s, checkIns, week)
         Spacer(Modifier.height(16.dp))
     }
 }
@@ -180,7 +218,7 @@ fun MorningCheck(s: Settings, openNow: Boolean = false) {
         Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { (1..5).forEach { n -> Chip(if (n == 1) "1 fresh" else if (n == 5) "5 wrecked" else "$n", sore == n) { sore = n } } }
         Spacer(Modifier.height(8.dp))
         Btn("Score today", primary = true, enabled = sleep.d() != null || rhr.i() != null || sore > 0, modifier = Modifier.fillMaxWidth()) {
-            app.save { it.copy(morning = it.morning + (d to com.hybridsix.app.data.Morning(sleep.d(), rhr.i(), hrv.d(), sore.takeIf { x -> x > 0 }))) }
+            app.save { it.copy(morning = it.morning + (d to com.hybridsix.app.data.Morning(sleep.d(), rhr.i(), hrv.d(), sore.takeIf { x -> x > 0 }))) }; app.io { kotlinx.coroutines.delay(300); recordToday(app) }
         }
         Note("Resting HR from the watch or a 30-second count. Three mornings set your baseline.", size = 11)
     }

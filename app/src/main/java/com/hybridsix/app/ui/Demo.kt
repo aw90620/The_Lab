@@ -20,7 +20,9 @@ object Demo {
         val hc = kind != "plain" && kind != "fresh" && kind != "tour"; val fb = kind == "fb"; val hy = kind == "hyrox"
         app.settings.update { it.copy(theme = if (light) "light" else "dark", onboarded = kind != "fresh", tourSeen = kind != "tour", planId = if (fb) "fullbody" else if (hy) "hyrox" else "athx", startDate = monday.toString(), cycle = 1, bodyweight = 95.0, whatsNewSeen = if (kind == "plain") "" else com.hybridsix.app.BuildConfig.VERSION_NAME, healthPromptSeen = false,
             healthOn = hc, healthAt = if (hc) System.currentTimeMillis() else 0, healthSleepH = 7.2, healthRhr = 52, healthRhrBase = 54, healthHrv = 61.0, healthHrvBase = 58.0,
-            healthKcal = 2140, healthActiveKcal = 610, healthSteps = 8420, healthBurnDay = today) }
+            healthKcal = 2140, healthActiveKcal = 610, healthSteps = 8420, healthBurnDay = today,
+            daily = if (hc) (6 downTo 0).associate { i -> LocalDate.now().minusDays(i.toLong()).toString() to com.hybridsix.app.data.DayVitals(listOf(72, 80, 65, 88, 84, 78, 90)[6 - i], listOf(6.8, 7.4, 6.1, 7.9, 7.2, 6.9, 7.2)[6 - i], listOf(2310, 2480, 1990, 2620, 2210, 2050, 2140)[6 - i], listOf(9100, 11200, 6400, 12800, 8900, 7300, 8420)[6 - i]) } else emptyMap(),
+            weights = if (hc) (13 downTo 0).associate { i -> LocalDate.now().minusDays(i.toLong()).toString() to (95.0 - (13 - i) * 0.07 + listOf(0.2, -0.1, 0.3, 0.0, -0.2, 0.1, 0.0)[i % 7]) } else emptyMap()) }
         val dao = app.db.dao()
         if (hy) {
             dao.upsert(SessionLog(SessionLog.id("hyrox", 1, 1, "MON"), 1, 1, "MON", plan = "hyrox", watch = "3900|151|172|720|hiit|", done = true))
