@@ -28,5 +28,5 @@ shot 11-workout           demo      --es open 1,MON --es step 0 --es lift 1
 shot 12-summary-lift      done      --es open 1,MON --es step 0 --es lift 1 --es summary 1
 shot 13-summary-run       done      --es open 1,TUE --es step 0 --es lift 1 --es summary 1
 shot 14-day-complete      done      --es open 1,MON
-shot 15-summary-fb-wed    fb        --es open 1,WED --es step 0 --es lift 1 --es summary 1 --es share 1
+shot 15-summary-fb-wed    fb        --es open 1,WED --es step 1 --es lift 1 --es summary 1 --es share 1
 adb pull /sdcard/Android/data/com.hybridsix.app/files/share.png shots/16-share-card.png || adb shell run-as com.hybridsix.app cat files/../share.png > /dev/null || echo "no share.png"
