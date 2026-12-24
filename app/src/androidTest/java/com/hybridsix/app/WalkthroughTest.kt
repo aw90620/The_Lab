@@ -36,13 +36,13 @@ class WalkthroughTest {
     private fun waitFor(text: String, substring: Boolean = true, timeout: Long = 25_000) =
         rule.waitUntil(timeout) { rule.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
     /** Taps the [index]-th node with [text] (−1 = last), scrolling it into view first. */
-    private fun tap(text: String, substring: Boolean = true, index: Int = 0) {
+    private fun tap(text: String, substring: Boolean = true, index: Int = 0, viaAction: Boolean = false) {
         waitFor(text, substring)
         val all = rule.onAllNodes(hasText(text, substring = substring)); val n = all.fetchSemanticsNodes().size
         val node = all[if (index < 0) n + index else index]
         runCatching { node.performScrollTo() }
-        // Invoke the click action itself: a touch at coordinates can miss a chip inside a horizontal scroller or an off-screen row.
-        if (runCatching { node.performSemanticsAction(SemanticsActions.OnClick) }.isFailure) node.performClick()
+        // Chips inside a horizontal scroller can be missed by a touch at coordinates: invoke the click action directly for those.
+        if (viaAction) { if (runCatching { node.performSemanticsAction(SemanticsActions.OnClick) }.isFailure) node.performClick() } else node.performClick()
         rule.waitForIdle()
     }
     /** Wraps a test body: on failure, prints the semantics tree to logcat (tag LabFail) while the screen is still up. */
@@ -80,8 +80,8 @@ class WalkthroughTest {
     @Test fun train_replaceRun_showsTimeCard_andFillsFromWatch() {
         walk {
         launch("plain", "tab" to "TRAIN", "day" to "TUE")
-        tap("CAN'T DO IT TODAY?", substring = true, index = -1)   // the run's link is the last one on the page
-        tap("Stairmaster", index = -1)
+        tap("CAN'T DO IT TODAY?", substring = true, index = -1, viaAction = true)   // the run's link is the last one on the page
+        tap("Stairmaster", index = -1, viaAction = true)
         waitFor("STAIRMASTER · ", substring = true)        // H3 renders "STAIRMASTER · 45 MIN"
         rule.onAllNodes(hasText("Reps / times", substring = true)).assertCountEquals(0)
         }
