@@ -73,8 +73,8 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     val endAt by RestTimer.endAt.collectAsStateWithLifecycle()
     val restLabel by RestTimer.label.collectAsStateWithLifecycle()
     plateKg?.let { PlateSheet(it) { plateKg = null } }
-    var guideFor by remember { mutableStateOf<ExerciseDef?>(null) }
-    var historyFor by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var guideFor by remember { mutableStateOf<ExerciseDef?>(if (com.hybridsix.app.LaunchTab.guide) s.exercises(def).firstOrNull() else null) }
+    var historyFor by remember { mutableStateOf<Pair<String, String>?>(if (com.hybridsix.app.LaunchTab.history) s.exercises(def).firstOrNull()?.let { it.id to it.name } else null) }
     guideFor?.let { ExerciseSheet(s, it) { guideFor = null } }
     historyFor?.let { HistorySheet(s, it.first, it.second) { historyFor = null } }
     // Keep the screen on while the workout is open.

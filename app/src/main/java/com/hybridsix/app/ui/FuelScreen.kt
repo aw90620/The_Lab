@@ -53,7 +53,7 @@ fun FuelScreen(s: Settings) {
     val meals = Meals.plan(target, rest = tier == Tier.REST)
     val week = Nutrition.week(bw, cfg, s.weekTiers, s.adjust)
     val avg = Nutrition.weeklyAverage(week)
-    var showAdd by remember { mutableStateOf(false) }
+    var showAdd by remember { mutableStateOf(com.hybridsix.app.LaunchTab.fuel != null) }
 
     SectionColumn(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
         // Date strip
@@ -100,7 +100,7 @@ fun FuelScreen(s: Settings) {
 
         // Food log
         Card {
-            var addMode by remember { mutableStateOf("") }
+            var addMode by remember { mutableStateOf(com.hybridsix.app.LaunchTab.fuel?.takeIf { it != "search" } ?: "") }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 H3("Food log")
                 if (showAdd) Btn("Close", small = true) { showAdd = false }

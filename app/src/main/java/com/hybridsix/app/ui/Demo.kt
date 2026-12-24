@@ -15,12 +15,15 @@ object Demo {
     fun seed(ctx: Context, kind: String) = runBlocking {
         val app = App.instance; val monday = LocalDate.now().with(DayOfWeek.MONDAY); val today = LocalDate.now().toString()
         val light = kind.endsWith("-light"); val kind = kind.removeSuffix("-light")
-        val hc = kind != "plain"; val fb = kind == "fb"
-        app.settings.update { it.copy(theme = if (light) "light" else "dark", onboarded = true, tourSeen = true, planId = if (fb) "fullbody" else "athx", startDate = monday.toString(), cycle = 1, bodyweight = 95.0, whatsNewSeen = if (kind == "plain") "" else com.hybridsix.app.BuildConfig.VERSION_NAME, healthPromptSeen = false,
+        val hc = kind != "plain" && kind != "fresh" && kind != "tour"; val fb = kind == "fb"; val hy = kind == "hyrox"
+        app.settings.update { it.copy(theme = if (light) "light" else "dark", onboarded = kind != "fresh", tourSeen = kind != "tour", planId = if (fb) "fullbody" else if (hy) "hyrox" else "athx", startDate = monday.toString(), cycle = 1, bodyweight = 95.0, whatsNewSeen = if (kind == "plain") "" else com.hybridsix.app.BuildConfig.VERSION_NAME, healthPromptSeen = false,
             healthOn = hc, healthAt = if (hc) System.currentTimeMillis() else 0, healthSleepH = 7.2, healthRhr = 52, healthRhrBase = 54, healthHrv = 61.0, healthHrvBase = 58.0,
             healthKcal = 2140, healthActiveKcal = 610, healthSteps = 8420, healthBurnDay = today) }
         val dao = app.db.dao()
-        if (kind != "plain") {
+        if (hy) {
+            dao.upsert(SessionLog(SessionLog.id("hyrox", 1, 1, "MON"), 1, 1, "MON", plan = "hyrox", watch = "3900|151|172|720|hiit|", done = true))
+        }
+        if (kind != "plain" && !hy && kind != "fresh" && kind != "tour") {
             val mon = SessionLog(SessionLog.id("athx", 1, 1, "MON"), 1, 1, "MON", plan = "athx", runSwap = "Stairmaster", watch = "2460|142|160|410|Stairmaster|", runA = "41", runHr = "142", runNotes = "health", done = kind == "done")
             dao.upsert(mon)
         }

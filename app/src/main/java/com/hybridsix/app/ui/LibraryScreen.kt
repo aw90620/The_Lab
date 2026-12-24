@@ -34,7 +34,7 @@ fun LibraryScreen(s: Settings) {
     var equip by rememberSaveable { mutableStateOf("") }
     var only by rememberSaveable { mutableStateOf("plan") }
     var shownN by rememberSaveable { mutableStateOf(60) }
-    var open by remember { mutableStateOf<ExerciseDef?>(null) }
+    var open by remember { mutableStateOf<ExerciseDef?>(if (com.hybridsix.app.LaunchTab.lib) ExerciseDef(id = "sq", name = "Back squat") else null) }
     val all = remember(s.customExercises) {
         // One entry per exercise name: the same lift under two plans (bench press in ATHX and Full Body) is one row.
         val plan = (Plans.guide.keys + s.customExercises.keys).distinct().mapNotNull { id -> s.guide(id)?.let { Entry(id, it, s.libEx(id)) } }.distinctBy { it.g.name.lowercase().trim() }

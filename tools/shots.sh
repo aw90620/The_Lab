@@ -1,37 +1,60 @@
 #!/usr/bin/env bash
-# Captures every screen and state of the debug build on the running emulator. Used by .github/workflows/screenshots.yml.
+# Captures every screen, sheet and state of the debug build on the running emulator, dark and light. Used by .github/workflows/android.yml.
 set -euo pipefail
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant com.hybridsix.app android.permission.POST_NOTIFICATIONS || true
 adb shell settings put global hide_error_dialogs 1
 mkdir -p shots
-# shot <name> <seed> <extras...>   e.g. shot today-plain plain --es tab TODAY
+# shot <name> <seed> <extras...>: first frame, then swipe until the screen stops changing (max 9 frames).
 shot() {
   local name="$1" seed="$2"; shift 2
   adb shell am start -S -W -n com.hybridsix.app/.MainActivity --es seed "$seed" "$@" >/dev/null
-  sleep 8
+  sleep 7
   adb exec-out screencap -p > "shots/$name-a.png"
-  for i in b c d; do adb shell input swipe 540 1900 540 500 400; sleep 1.5; adb exec-out screencap -p > "shots/$name-$i.png"; done
+  local prev; prev=$(md5sum "shots/$name-a.png" | cut -c1-32)
+  for i in b c d e f g h i; do
+    adb shell input swipe 540 1900 540 500 400; sleep 1.2
+    adb exec-out screencap -p > "shots/$name-$i.png"
+    local cur; cur=$(md5sum "shots/$name-$i.png" | cut -c1-32)
+    if [ "$cur" = "$prev" ]; then rm "shots/$name-$i.png"; break; fi
+    prev=$cur
+  done
   echo "captured $name"
 }
-shot 01-today-plain       plain     --es tab TODAY
-shot 02-today-connected   demo      --es tab TODAY
-shot 03-train-mon-swapped demo      --es tab TRAIN --es day MON
-shot 04-train-tue-run     plain     --es tab TRAIN --es day TUE
-shot 05-fuel              demo-food --es tab FUEL
-shot 06-progress          done      --es tab PROG
-shot 07-setup             demo      --es tab SETUP
-shot 08-library           demo      --es tab LIB
-shot 09-flow-mon-lift     demo      --es open 1,MON --es step 0
-shot 10-flow-mon-swap     demo      --es open 1,MON --es step 2
-shot 11-workout           demo      --es open 1,MON --es step 0 --es lift 1
-shot 12-summary-lift      done      --es open 1,MON --es step 0 --es lift 1 --es summary 1
-shot 13-summary-run       done      --es open 1,TUE --es step 0 --es lift 1 --es summary 1
-shot 14-day-complete      done      --es open 1,MON
-shot 20-light-today       demo-light --es tab TODAY
-shot 21-light-train        demo-light --es tab TRAIN --es day MON
-shot 22-light-fuel         demo-food-light --es tab FUEL
-shot 23-light-progress     done-light --es tab PROG
-shot 24-light-summary      done-light --es open 1,MON --es step 0 --es lift 1 --es summary 1
-shot 15-summary-fb-wed    fb        --es open 1,WED --es step 1 --es lift 1 --es summary 1 --es share 1
-adb pull /sdcard/Android/data/com.hybridsix.app/files/share.png shots/16-share-card.png || adb shell run-as com.hybridsix.app cat files/../share.png > /dev/null || echo "no share.png"
+run_theme() { # $1 = suffix ("" or "-light"), $2 = name prefix
+  local T="$1" N="$2"
+  shot ${N}01-welcome          fresh$T
+  shot ${N}02-tour             tour$T       --es tab TODAY
+  shot ${N}03-today-plain      plain$T      --es tab TODAY
+  shot ${N}04-today            demo$T       --es tab TODAY
+  shot ${N}05-train-mon-swap   demo$T       --es tab TRAIN --es day MON
+  shot ${N}06-train-tue        plain$T      --es tab TRAIN --es day TUE
+  shot ${N}07-train-sun        demo$T       --es tab TRAIN --es day SUN
+  shot ${N}08-train-editor     demo$T       --es tab TRAIN --es day TUE --es editor 1
+  shot ${N}09-fuel             demo-food$T  --es tab FUEL
+  shot ${N}10-fuel-add         demo-food$T  --es tab FUEL --es fuel search
+  shot ${N}11-fuel-custom      demo$T       --es tab FUEL --es fuel custom
+  shot ${N}12-fuel-recipe      demo$T       --es tab FUEL --es fuel recipe
+  shot ${N}13-progress         done$T       --es tab PROG
+  shot ${N}14-progress-empty   plain$T      --es tab PROG
+  shot ${N}15-setup            demo$T       --es tab SETUP
+  shot ${N}16-library          demo$T       --es tab LIB
+  shot ${N}17-library-guide    demo$T       --es tab LIB --es lib 1
+  shot ${N}18-flow-lift        demo$T       --es open 1,MON --es step 0
+  shot ${N}19-flow-cond        demo$T       --es open 1,MON --es step 1
+  shot ${N}20-flow-swap        demo$T       --es open 1,MON --es step 2
+  shot ${N}21-flow-run         plain$T      --es open 1,TUE --es step 1
+  shot ${N}22-workout          demo$T       --es open 1,MON --es step 0 --es lift 1
+  shot ${N}23-workout-guide    demo$T       --es open 1,MON --es step 0 --es lift 1 --es guide 1
+  shot ${N}24-workout-history  done$T       --es open 1,MON --es step 0 --es lift 1 --es history 1
+  shot ${N}25-summary-lift     done$T       --es open 1,MON --es step 0 --es lift 1 --es summary 1
+  shot ${N}26-summary-run      done$T       --es open 1,TUE --es step 0 --es lift 1 --es summary 1
+  shot ${N}27-summary-fb       fb$T         --es open 1,WED --es step 1 --es lift 1 --es summary 1 --es share 1
+  shot ${N}28-hyrox-today      hyrox$T      --es tab TODAY
+  shot ${N}29-hyrox-train      hyrox$T      --es tab TRAIN --es day WED
+  shot ${N}30-hyrox-flow       hyrox$T      --es open 1,WED --es step 0
+}
+run_theme "" "d"
+run_theme "-light" "l"
+adb pull /sdcard/Android/data/com.hybridsix.app/files/share.png shots/d31-share-card.png || echo "no share.png"
+ls shots | wc -l
