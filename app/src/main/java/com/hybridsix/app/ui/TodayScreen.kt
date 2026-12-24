@@ -207,7 +207,7 @@ fun MorningCheck(s: Settings, openNow: Boolean = false) {
 @Composable
 fun MacroMini(label: String, eaten: Int, target: Int, color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier) {
     Column(modifier) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { MonoText(label.uppercase(), size = 10); MonoText("$eaten / $target g", color = P.ink, size = 11) }
+        MonoText(label.uppercase(), size = 10); MonoText("$eaten / $target g", color = P.ink, size = 12)
         Box(Modifier.fillMaxWidth().padding(top = 4.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(P.inset)) { Box(Modifier.fillMaxWidth((if (target > 0) eaten.toFloat() / target else 0f).coerceIn(0f, 1f)).fillMaxHeight().background(color)) }
     }
 }
