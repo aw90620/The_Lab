@@ -1,5 +1,10 @@
 # The Lab — changelog
 
+## v1.56 — Share card tells the truth
+- Share card: the session's own date (not today's), no mid-phrase truncation ("Stairmaster · replacing …" over "Mobility" read as the wrong swap), and every Share button — summary, Train, History — uses the watch record and session. A replaced run reads "Stairmaster (for the run)". Bodyweight/mobility items show ✓, not a rep count.
+- Copy tightened across Fuel (one takeaway, one protein box), the replacement card, the summary footers, the Garmin and Health Connect notes, and the what's-new card.
+- Review infrastructure: the emulator run now renders the share image itself, so the card is checked, not inferred.
+
 ## v1.55 — Visible
 - "New in this version" card at the top of Today after every update: what changed, and the one button it needs (Connect Health Connect / Allow steps & calories). Dismiss with Got it.
 - If Health Connect was connected before 1.50, the steps & calories permission was never asked for and today's burn stayed empty. Today now asks for it directly.

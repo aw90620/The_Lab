@@ -288,7 +288,7 @@ fun summarise(s: Settings, sets: List<SetLog>, prs: List<String>, def: DayDef, c
         val ss = work.filter { it.exerciseId == e.id }; if (ss.isEmpty()) return@mapNotNull null
         val top = ss.maxByOrNull { (it.kg.d() ?: 0.0) * 1000 + (it.reps.i() ?: 0) }!!
         val name = (s.swaps[e.id] ?: e.name ?: s.plan.lift(e.lift!!).name).replace(Regex("^[A-D]\\d "), "")
-        BestLine(name, (if (top.kg.isNotBlank()) "${s.dkStr(top.kg)} ${s.units} × " else "") + top.reps.ifBlank { "✓" }, ss.size, e.id in prs)
+        BestLine(name, if (top.kg.isBlank() && (top.reps.isBlank() || top.reps.trim() == "1")) "✓" else (if (top.kg.isNotBlank()) "${s.dkStr(top.kg)} ${s.units} × " else "") + top.reps.ifBlank { "✓" }, ss.size, e.id in prs)
     }
     val prNames = prs.mapNotNull { id -> exs.firstOrNull { it.id == id }?.let { it.name ?: s.plan.lift(it.lift!!).name } }
     return Summary(mins, work.size, roundHalfUp(vol), prNames, best, watch, title, runLine, if (watch != null && watch.km > 0.3) watch.km else runKm, watch?.hr ?: runHr)
