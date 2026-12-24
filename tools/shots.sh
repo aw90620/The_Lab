@@ -10,9 +10,16 @@ mkdir -p shots
 shot() {
   local name="$1" seed="$2"; shift 2
   timeout 90 adb shell am start -S -n com.hybridsix.app/.MainActivity --es seed "$seed" "$@" >/dev/null || echo "am start timed out for $name"
-  sleep 4
-  timeout 30 adb exec-out screencap -p > "shots/$name-a.png"
-  local prev; prev=$(md5sum "shots/$name-a.png" | cut -c1-32)
+  # Wait until the screen has stopped changing (splash gone, lists loaded): two identical frames a second apart, up to 15 s.
+  sleep 2
+  local prev=""; local same=0
+  for w in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
+    timeout 30 adb exec-out screencap -p > "shots/$name-a.png"
+    local cur; cur=$(md5sum "shots/$name-a.png" | cut -c1-32)
+    if [ "$cur" = "$prev" ]; then same=$((same+1)); [ $same -ge 1 ] && break; else same=0; fi
+    prev=$cur; sleep 1
+  done
+  prev=$(md5sum "shots/$name-a.png" | cut -c1-32)
   for i in b c d e f g h; do
     adb shell input swipe 540 1900 540 500 300; sleep 0.9
     timeout 30 adb exec-out screencap -p > "shots/$name-$i.png" || break
