@@ -8,14 +8,14 @@ mkdir -p shots
 # shot <name> <seed> <extras...>: first frame, then swipe until the screen stops changing (max 9 frames).
 shot() {
   local name="$1" seed="$2"; shift 2
-  adb shell pm clear com.hybridsix.app >/dev/null
-  adb shell pm grant com.hybridsix.app android.permission.POST_NOTIFICATIONS || true
+  if [ "${LAST_SEED:-}" != "$seed" ]; then adb shell pm clear com.hybridsix.app >/dev/null; adb shell pm grant com.hybridsix.app android.permission.POST_NOTIFICATIONS || true; fi
+  LAST_SEED="$seed"
   adb shell am start -S -W -n com.hybridsix.app/.MainActivity --es seed "$seed" "$@" >/dev/null
-  sleep 7
+  sleep 4
   adb exec-out screencap -p > "shots/$name-a.png"
   local prev; prev=$(md5sum "shots/$name-a.png" | cut -c1-32)
-  for i in b c d e f g h i; do
-    adb shell input swipe 540 1900 540 500 400; sleep 1.2
+  for i in b c d e f g h; do
+    adb shell input swipe 540 1900 540 500 300; sleep 0.9
     adb exec-out screencap -p > "shots/$name-$i.png"
     local cur; cur=$(md5sum "shots/$name-$i.png" | cut -c1-32)
     if [ "$cur" = "$prev" ]; then rm "shots/$name-$i.png"; break; fi
