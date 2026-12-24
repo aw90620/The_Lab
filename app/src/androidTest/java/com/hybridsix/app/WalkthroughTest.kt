@@ -2,6 +2,7 @@ package com.hybridsix.app
 
 import android.content.Intent
 import androidx.compose.ui.test.*
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -33,7 +34,19 @@ class WalkthroughTest {
 
     private fun waitFor(text: String, substring: Boolean = true, timeout: Long = 15_000) =
         rule.waitUntil(timeout) { rule.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
-    private fun tap(text: String, substring: Boolean = true) { waitFor(text, substring); rule.onAllNodes(hasText(text, substring = substring)).onFirst().performClick(); rule.waitForIdle() }
+    /** Taps the [index]-th node with [text] (−1 = last), scrolling it into view first. */
+    private fun tap(text: String, substring: Boolean = true, index: Int = 0) {
+        waitFor(text, substring)
+        val all = rule.onAllNodes(hasText(text, substring = substring)); val n = all.fetchSemanticsNodes().size
+        val node = all[if (index < 0) n + index else index]
+        runCatching { node.performScrollTo() }; node.performClick(); rule.waitForIdle()
+    }
+    /** On failure, a screenshot lands next to the share image so the failing screen is visible, not guessed. */
+    @get:Rule val shotOnFail = object : org.junit.rules.TestWatcher() {
+        override fun failed(e: Throwable?, d: org.junit.runner.Description?) {
+            runCatching { val bmp = rule.onRoot().captureToImage().asAndroidBitmap(); val f = java.io.File(ApplicationProvider.getApplicationContext<android.content.Context>().getExternalFilesDir(null), "fail-${d?.methodName}.png"); f.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, it) } }
+        }
+    }
 
     @Test fun onboarding_pickPlan_reachesToday() {
         launch("fresh")
@@ -62,8 +75,8 @@ class WalkthroughTest {
 
     @Test fun train_replaceRun_showsTimeCard_andFillsFromWatch() {
         launch("plain", "tab" to "TRAIN", "day" to "TUE")
-        tap("CAN'T DO IT TODAY?", substring = true)
-        tap("Stairmaster")
+        tap("CAN'T DO IT TODAY?", substring = true, index = -1)   // the run's link is the last one on the page
+        tap("Stairmaster", index = -1)
         waitFor("Stairmaster · ", substring = true)        // "Stairmaster · 45 min"
         rule.onAllNodes(hasText("Reps / times", substring = true)).assertCountEquals(0)
     }
@@ -73,15 +86,16 @@ class WalkthroughTest {
         waitFor("FOOD LOG")
         rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("oats")
         rule.waitForIdle()
-        tap("Add")
-        waitFor("Oats", substring = true)
+        tap("Add", substring = false)
+        waitFor("Oats × 1", substring = true)
     }
 
     @Test fun setup_changeBodyweight_updatesFuelContext() {
         launch("demo", "tab" to "SETUP")
         waitFor("BODYWEIGHT")
-        val field = rule.onAllNodes(hasSetTextAction() and hasText("95")).onFirst()
-        field.performTextClearance(); field.performTextInput("90")
+        rule.onAllNodes(hasSetTextAction() and hasText("95")).onFirst().performTextClearance()
+        rule.waitForIdle()
+        rule.onAllNodes(hasSetTextAction() and hasText("")).onFirst().performTextInput("90")
         rule.waitForIdle()
         tap("FUEL")
         waitFor("90 kg", substring = true)
