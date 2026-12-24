@@ -44,6 +44,7 @@ class WalkthroughTest {
     /** On failure, a screenshot lands next to the share image so the failing screen is visible, not guessed. */
     @get:Rule val shotOnFail = object : org.junit.rules.TestWatcher() {
         override fun failed(e: Throwable?, d: org.junit.runner.Description?) {
+            runCatching { rule.onRoot(useUnmergedTree = true).printToLog("LabFail") }
             runCatching { val bmp = rule.onRoot().captureToImage().asAndroidBitmap(); val f = java.io.File(ApplicationProvider.getApplicationContext<android.content.Context>().getExternalFilesDir(null), "fail-${d?.methodName}.png"); f.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, it) } }
         }
     }
