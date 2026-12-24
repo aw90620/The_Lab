@@ -54,14 +54,6 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
         val trainDays = plan.days.filter { it.tier != Tier.REST }.map { it.day.name }
         val weekDone = sessions.count { it.week == week && it.done && it.day in trainDays }
         val streak = remember(sessions) { streakWeeks(sessions, trainDays, week) }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Column { H1("Today", size = 30); MonoText(plan.name, size = 11) }
-            if (today.started && !today.complete) WeekRing(weekDone, trainDays.size, streak)
-            Column(horizontalAlignment = Alignment.End) {
-                MonoText(LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d MMM")), color = P.ink, size = 12)
-                MonoText(when { !today.started -> "Starts ${s.start.format(DateTimeFormatter.ofPattern("d MMM"))}"; today.complete -> "Cycle complete"; else -> "Week $week of ${plan.weeks}" }, size = 11)
-            }
-        }
 
         // First open: a four-card tour, dismissed once.
         if (!s.tourSeen) {
@@ -91,13 +83,13 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
             if (eased) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) { Note("Eased today: one set fewer per accessory; the hard run is an easy run.", color = P.warn, size = 12, modifier = Modifier.weight(1f)); Btn("Undo", small = true) { app.save { it.copy(easeDays = it.easeDays - d) } } }
             else Box(Modifier.fillMaxWidth().padding(bottom = 6.dp), contentAlignment = Alignment.CenterEnd) { MonoText("ROUGH NIGHT? EASE OFF", size = 10, modifier = Modifier.clickable { app.save { it.copy(easeDays = it.easeDays + d) } }) }
         }
-        if (s.burnToday() != null) { BurnCard(s); Spacer(Modifier.height(8.dp)) }
+        if (s.burnToday() != null) { BurnCard(s, bare = true); Spacer(Modifier.height(10.dp)) }
         if (s.hasReadiness()) {
             val r = readiness(s, null)
             val eased = s.isEased()
             Row(Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { onOpen(Tab.PROG) }, verticalAlignment = Alignment.CenterVertically) {
                 Pill(if (eased) "EASED TODAY" else "READINESS ${r.score} · ${r.label.uppercase()}", if (eased) P.run else if (r.score >= 75) P.ok else if (r.score >= 55) P.warn else P.acc)
-                Spacer(Modifier.width(8.dp)); Note(if (eased) "One set fewer per accessory; the hard run is an easy run." else r.advice + "  ·  from " + (if (r.parts.isEmpty()) "nothing yet" else r.parts.joinToString(", ") { it.first.lowercase() }), size = 12, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp)); Note(if (eased) "One set fewer per accessory; hard run becomes easy." else r.advice, size = 12, modifier = Modifier.weight(1f))
             }
             if (r.score < 55 || eased) { val d = java.time.LocalDate.now().toString(); Btn(if (eased) "Undo ease-off" else "Ease off today", small = true, primary = !eased) { app.save { it.copy(easeDays = if (eased) it.easeDays - d else it.easeDays + d) } }; Spacer(Modifier.height(8.dp)) }
         }
@@ -108,7 +100,7 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
         val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session?.done == true, runLogged, condLogged, session?.runLaps ?: "", session?.runSwap ?: "", session?.condSwap ?: "")
         Card(accent = if (day == Weekday.SUN) P.ok else P.acc) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f)) { MonoText("TODAY · ${day.full().uppercase()}", size = 11); H1(def.title, size = 34) }
+                Column(Modifier.weight(1f)) { MonoText("${day.full().uppercase()} · $weekDone/${trainDays.size} THIS WEEK" + (if (streak > 1) " · $streak-WEEK STREAK" else ""), size = 11); H1(def.title, size = 34) }
                 Pill(def.tag, when (def.load) { "HARD" -> P.acc; "MODERATE" -> P.warn; else -> P.ok })
             }
             Spacer(Modifier.height(8.dp))

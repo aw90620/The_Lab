@@ -22,6 +22,11 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.Insights
+import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.CircleShape
@@ -108,34 +113,26 @@ fun Shell(s: Settings) {
     val w = workout
     if (w != null) { DayFlowScreen(s, w.first, w.second) { workoutKey = "" }; return }
 
-    var menu by remember { mutableStateOf(false) }
+    var more by remember { mutableStateOf(false) }
+    val plan = s.plan; val today = s.today()
+    val context = when (tab) {
+        Tab.TODAY -> java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")) + " · " + (when { !today.started -> "starts " + s.start.format(java.time.format.DateTimeFormatter.ofPattern("d MMM")); today.complete -> "cycle complete"; else -> "week ${today.week} of ${plan.weeks}" })
+        Tab.TRAIN -> plan.name
+        Tab.FUEL -> "${s.goalMode.name.lowercase().replaceFirstChar { it.uppercase() }} · ${s.bodyweight.kg()} kg"
+        else -> ""
+    }
     Column(Modifier.fillMaxSize().background(P.bg).statusBarsPadding()) {
-        // Top bar: menu top-left with a dropdown of the sections, wolf mark, current section
-        Row(Modifier.fillMaxWidth().background(P.card).padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box {
-                Row(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).clickable { menu = true }.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Menu, contentDescription = "Menu", tint = P.ink)
-                    Spacer(Modifier.width(8.dp))
-                    Text(tab.label.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 18.sp, letterSpacing = 1.sp, color = P.ink)
-                }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    Tab.values().forEach { t ->
-                        DropdownMenuItem(
-                            text = { Text(t.label.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 18.sp, letterSpacing = 1.sp, color = if (t == tab) P.acc else P.ink) },
-                            onClick = { tab = t; menu = false },
-                        )
-                    }
-                }
+        // Top bar: the page and its one line of context; theme and profile on the right. Navigation lives at the bottom.
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(tab.label.uppercase(), fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, letterSpacing = 0.5.sp, color = P.ink, lineHeight = 24.sp)
+                if (context.isNotBlank()) Text(context, fontFamily = Mono, fontSize = 11.sp, color = P.mute)
             }
-            Spacer(Modifier.weight(1f))
-            // Sun / moon: one tap between light and dark.
             val light = s.theme == "light"
-            Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).combinedClickable(onLongClick = { App.instance.save { st -> st.copy(theme = "system") }; android.widget.Toast.makeText(App.instance, "Theme follows the phone", android.widget.Toast.LENGTH_SHORT).show() }) { App.instance.save { st -> st.copy(theme = if (light) "dark" else "light") } }.semantics { contentDescription = if (light) "Switch to dark mode" else "Switch to light mode" }, contentAlignment = Alignment.Center) { Text(if (light) "☾" else "☀", fontSize = 20.sp, color = P.ink) }
-            Row(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).clickable { tab = Tab.SETUP }.padding(start = 10.dp, top = 2.dp, bottom = 2.dp, end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(s.profileName.uppercase().ifBlank { "PROFILE" }, fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, letterSpacing = 1.sp, color = P.mute)
-                Spacer(Modifier.width(8.dp))
-                Avatar(s, 32)
+            Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).combinedClickable(onLongClick = { App.instance.save { st -> st.copy(theme = "system") }; android.widget.Toast.makeText(App.instance, "Theme follows the phone", android.widget.Toast.LENGTH_SHORT).show() }) { App.instance.save { st -> st.copy(theme = if (light) "dark" else "light") } }, contentAlignment = Alignment.Center) {
+                Text(if (light) "☾" else "☀", fontSize = 20.sp, color = if (light) P.ink else P.acc)
             }
+            Box(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).clickable { tab = Tab.SETUP }.padding(4.dp)) { Avatar(s, 32) }
         }
         Box(Modifier.weight(1f)) {
             when (tab) {
@@ -148,6 +145,26 @@ fun Shell(s: Settings) {
             }
         }
         RestBar()
+        // Bottom navigation: the four daily tabs, and More for Library and Setup.
+        Row(Modifier.fillMaxWidth().background(P.card).padding(top = 6.dp, bottom = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            listOf(Tab.TODAY to Icons.Rounded.Today, Tab.TRAIN to Icons.Rounded.FitnessCenter, Tab.FUEL to Icons.Rounded.Restaurant, Tab.PROG to Icons.Rounded.Insights).forEach { (t, ic) ->
+                val on = tab == t
+                Column(Modifier.weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).clickable { tab = t }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(ic, contentDescription = t.label, tint = if (on) P.acc else P.mute, modifier = Modifier.size(22.dp))
+                    Text(t.label.uppercase(), fontFamily = Mono, fontSize = 10.sp, letterSpacing = 1.sp, color = if (on) P.ink else P.mute)
+                }
+            }
+            Box(Modifier.weight(1f)) {
+                val on = tab == Tab.LIB || tab == Tab.SETUP
+                Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).clickable { more = true }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Rounded.MoreHoriz, contentDescription = "More", tint = if (on) P.acc else P.mute, modifier = Modifier.size(22.dp))
+                    Text("MORE", fontFamily = Mono, fontSize = 10.sp, letterSpacing = 1.sp, color = if (on) P.ink else P.mute)
+                }
+                DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                    listOf(Tab.LIB, Tab.SETUP).forEach { t -> DropdownMenuItem(text = { Text(t.label.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 16.sp, letterSpacing = 1.sp, color = if (t == tab) P.acc else P.ink) }, onClick = { tab = t; more = false }) }
+                }
+            }
+        }
         Spacer(Modifier.navigationBarsPadding())
     }
 }

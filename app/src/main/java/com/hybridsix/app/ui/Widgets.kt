@@ -46,13 +46,13 @@ fun H1(text: String, color: Color = P.ink, size: Int = 26) =
  */
 @Composable
 fun H2(text: String, size: Int = 24, modifier: Modifier = Modifier, key: String? = null) {
-    if (key == null) { Text(text.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = size.sp, color = P.ink, lineHeight = (size * 1.0).sp, modifier = modifier); return }
+    if (key == null) { Text(text.uppercase(), fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.5.sp, color = P.mute, modifier = modifier.padding(top = 6.dp, bottom = 2.dp)); return }
     val s by App.instance.settings.flow.collectAsStateWithLifecycle(initialValue = null)
     val off = isFolded(s, key)
     val rot by androidx.compose.animation.core.animateFloatAsState(if (off) -90f else 0f, label = "chev")
     Row(modifier.fillMaxWidth().layoutId("sec:$key").clickable { App.instance.save { st -> val cur = isFolded(st, key); st.copy(collapsed = if (cur) st.collapsed - key else st.collapsed + key, foldsTouched = st.foldsTouched + key) } }, verticalAlignment = Alignment.CenterVertically) {
-        Text(text.uppercase(), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = size.sp, color = P.ink, lineHeight = (size * 1.0).sp, modifier = Modifier.weight(1f))
-        Text("⌄", fontSize = 22.sp, color = P.mute, modifier = Modifier.graphicsLayer { rotationZ = rot })
+        Text(text.uppercase(), fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.5.sp, color = P.mute, modifier = Modifier.weight(1f))
+        Text("⌄", fontSize = 18.sp, color = P.mute, modifier = Modifier.graphicsLayer { rotationZ = rot })
     }
 }
 
@@ -115,14 +115,13 @@ fun Card(accent: Color? = null, modifier: Modifier = Modifier, content: @Composa
     Column(
         modifier
             .fillMaxWidth()
-            .padding(top = 12.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .padding(top = 8.dp)
+            .clip(RoundedCornerShape(14.dp))
             .background(P.card)
-            .border(1.dp, P.line, RoundedCornerShape(10.dp))
     ) {
         // The accent bar is drawn, not laid out: measuring the content by intrinsic size squeezed complex children (the calendar grid) to nothing.
         val barPx = with(androidx.compose.ui.platform.LocalDensity.current) { 5.dp.toPx() }
-        Column(Modifier.fillMaxWidth().then(if (accent != null) Modifier.drawBehind { drawRect(accent, size = androidx.compose.ui.geometry.Size(barPx, size.height)) } else Modifier).padding(start = if (accent != null) 5.dp else 0.dp).padding(14.dp), content = content)
+        Column(Modifier.fillMaxWidth().then(if (accent != null) Modifier.drawBehind { drawRect(accent, size = androidx.compose.ui.geometry.Size(barPx, size.height)) } else Modifier).padding(start = if (accent != null) 5.dp else 0.dp).padding(12.dp), content = content)
     }
 }
 

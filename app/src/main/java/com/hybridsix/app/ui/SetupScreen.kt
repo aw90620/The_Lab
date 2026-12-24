@@ -28,7 +28,6 @@ fun SetupScreen(s: Settings) {
 
         H2("Plan", modifier = Modifier.padding(top = 22.dp), key = "plan")
         Card {
-            Note("Each plan keeps its own logs; macros follow the plan.", size = 12)
             Spacer(Modifier.height(8.dp))
             Plans.all.forEach { p -> PlanCard(p, s.planId == p.id, compact = true) { if (s.planId != p.id) save { it.copy(planId = p.id, tierOverride = null) } } }
         }

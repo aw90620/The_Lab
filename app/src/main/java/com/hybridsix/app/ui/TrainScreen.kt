@@ -56,17 +56,7 @@ fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }, init
     Column(Modifier.fillMaxSize()) {
         // Sticky top: brand, week chips, day chips
         Column(Modifier.fillMaxWidth().background(P.bg).padding(horizontal = 16.dp, vertical = 10.dp)) {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                Column { H1("Train", size = 30); MonoText(plan.name, size = 11) }
-                MonoText(
-                    when {
-                        !today.started -> "Starts " + s.start.format(DateTimeFormatter.ofPattern("EEE d MMM"))
-                        today.complete -> "Cycle complete"
-                        else -> "Week ${today.week} of 6"
-                    }
-                )
-            }
-            Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 (1..6).forEach { w -> Chip("W$w", week == w, current = w == today.week && today.started && !today.complete, modifier = Modifier.weight(1f)) { week = w } }
             }
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

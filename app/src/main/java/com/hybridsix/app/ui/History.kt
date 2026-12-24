@@ -72,7 +72,7 @@ fun PhotosSection(s: Settings, latestWeight: Double?) {
 
     H2("Progress photos", modifier = Modifier.padding(top = 22.dp), key = "progress-photos")
     Card {
-        if (photos.isEmpty()) Note("Same spot, same light, same pose, Sunday mornings.", size = 12)
+        if (photos.isEmpty()) Note("Sunday mornings, same spot and light.", size = 12)
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Btn("Upload", primary = true, small = true) { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
             Btn("Take photo", small = true) {

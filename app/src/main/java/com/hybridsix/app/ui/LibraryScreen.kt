@@ -50,9 +50,7 @@ fun LibraryScreen(s: Settings) {
             (only.isBlank() || (only == "plan") == !e.id.startsWith("lib:"))
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) { H1("Library", size = 30); MonoText("${shown.size} OF ${all.size}", size = 11) }
-        Spacer(Modifier.height(8.dp))
-        Field(q, { q = it; shownN = 60 }, Modifier.fillMaxWidth(), placeholder = "Search exercises or muscles", mono = false)
+        Field(q, { q = it; shownN = 60 }, Modifier.fillMaxWidth(), placeholder = "Search ${all.size} exercises or muscles", mono = false)
         Spacer(Modifier.height(8.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Chip("ALL", only.isBlank()) { only = "" }; Chip("IN YOUR PLANS", only == "plan") { only = "plan" }; Chip("FULL LIBRARY", only == "lib") { only = "lib" }

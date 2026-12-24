@@ -48,7 +48,7 @@ fun PlanCard(p: Programme, selected: Boolean, compact: Boolean = false, onClick:
             if (selected) Pill("SELECTED", P.acc) else Pill("${p.weeks} WEEKS", P.mute)
         }
         Spacer(Modifier.height(4.dp)); Note(p.tagline, color = P.ink, size = 14)
-        Spacer(Modifier.height(6.dp)); Note(p.description, size = 13)
+        if (!compact && !selected) { Spacer(Modifier.height(6.dp)); Note(p.description, size = 13) }
         Spacer(Modifier.height(10.dp))
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { p.summary.forEach { Pill(it.uppercase(), P.run) } }
     }
