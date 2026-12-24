@@ -21,7 +21,7 @@ fun Welcome(onPick: (Programme) -> Unit) {
     var picked by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().background(P.bg).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Spacer(Modifier.height(24.dp))
-        Row { H1("The ", size = 44); H1("Wolf", color = P.acc, size = 44) }
+        Row { H1("The ", size = 44); H1("Lab", color = P.acc, size = 44) }
         Spacer(Modifier.height(6.dp))
         Note("Six-week hybrid programmes with the day's lifts, rest, calories and run in one place. Pick a plan to start. You can switch plans later in Setup; the macros follow the plan.", size = 14)
         Spacer(Modifier.height(18.dp))

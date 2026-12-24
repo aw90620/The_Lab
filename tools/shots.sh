@@ -8,6 +8,8 @@ mkdir -p shots
 # shot <name> <seed> <extras...>: first frame, then swipe until the screen stops changing (max 9 frames).
 shot() {
   local name="$1" seed="$2"; shift 2
+  adb shell pm clear com.hybridsix.app >/dev/null
+  adb shell pm grant com.hybridsix.app android.permission.POST_NOTIFICATIONS || true
   adb shell am start -S -W -n com.hybridsix.app/.MainActivity --es seed "$seed" "$@" >/dev/null
   sleep 7
   adb exec-out screencap -p > "shots/$name-a.png"

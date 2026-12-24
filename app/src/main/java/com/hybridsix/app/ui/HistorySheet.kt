@@ -52,8 +52,8 @@ fun HistorySheet(s: Settings, exerciseId: String, title: String, onDismiss: () -
                 val pager = rememberPagerState { pages.size }
                 val scope = rememberCoroutineScope()
                 Spacer(Modifier.height(10.dp))
-                // Trend strip: one bar per session, oldest left, tap to jump.
-                Row(Modifier.fillMaxWidth().height(36.dp), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom) {
+                // Trend strip: one bar per session, oldest left, tap to jump. Needs two sessions to be a trend.
+                if (pages.size > 1) Row(Modifier.fillMaxWidth().height(36.dp), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom) {
                     pages.indices.reversed().forEach { i -> val p = pages[i]; val f = if (allBest == null || allBest == 0.0) 0.3f else ((p.best ?: 0.0) / allBest).toFloat().coerceIn(0.15f, 1f)
                         Box(Modifier.weight(1f).fillMaxHeight(f).clip(RoundedCornerShape(2.dp)).background(if (i == pager.currentPage) P.acc else P.inset).clickable { scope.launch { pager.animateScrollToPage(i) } })
                     }
