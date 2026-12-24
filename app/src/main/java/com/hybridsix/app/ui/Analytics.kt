@@ -126,7 +126,7 @@ fun AnalyticsSection(s: Settings, sets: List<SetLog>, sessions: List<SessionLog>
             val byLift = events.groupBy { it.ex }; val gains = byLift.map { (ex, es) -> ex to (if (es.size >= 2) (es.last().e1 / es.first().e1 - 1) * 100 else 0.0) }.sortedByDescending { it.second }
             fun nm(id: String) = plan.lifts.firstOrNull { it.id == id }?.name ?: id
             val stale = byLift.filter { it.value.last().date.isBefore(LocalDate.now().minusDays(21)) }.keys.map { nm(it) }
-            SoWhat(if (rec14 > 0) "$rec14 PR${if (rec14 == 1) "" else "s"} in the last two weeks; ${nm(gains[0].first)} is moving fastest (+${Math.round(gains[0].second)}% since you started)." + (if (stale.isNotEmpty()) " ${stale.joinToString(", ")} ${if (stale.size > 1) "haven't" else "hasn't"} moved in 3 weeks." else "") else "No PRs in two weeks. That's normal on a cut or a deload; if neither, check sleep and the check-in.")
+            SoWhat(if (rec14 > 0) "$rec14 PR${if (rec14 == 1) "" else "s"} in the last two weeks" + (if (gains[0].second >= 1) "; ${nm(gains[0].first)} is moving fastest (+${Math.round(gains[0].second)}%)." else ".") + (if (stale.isNotEmpty()) " ${stale.joinToString(", ")} ${if (stale.size > 1) "haven't" else "hasn't"} moved in 3 weeks." else "") else "No PRs in two weeks. That's normal on a cut or a deload; if neither, check sleep and the check-in.")
         }
         events.takeLast(8).reversed().forEach { ev ->
             val name = plan.lifts.firstOrNull { it.id == ev.ex }?.name ?: ev.ex

@@ -67,7 +67,7 @@ fun SoWhat(text: String, tone: Color? = null) {
 }
 
 /** Sections folded until the user opens them once. */
-val DEFAULT_FOLDED = setOf("meals", "running", "race-predictor", "advanced-nutrition", "advanced-tier-per-weekday", "cloud-sync")
+val DEFAULT_FOLDED = setOf("meals", "running", "progression", "race-predictor", "advanced-nutrition", "advanced-tier-per-weekday", "cloud-sync")
 fun isFolded(s: com.hybridsix.app.data.Settings?, key: String): Boolean = if (s == null) false else if (key in s.foldsTouched) key in s.collapsed else key in s.collapsed || key in DEFAULT_FOLDED
 
 /**
@@ -249,9 +249,10 @@ val CARDIO_ALTS = listOf("Stairmaster", "Bike", "Row", "SkiErg", "Elliptical", "
 /** Chips to replace a run or conditioning block with another mode for today; remembered on the session. */
 @Composable
 fun ReplaceChips(current: String, onPick: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
     Column(Modifier.padding(top = 8.dp)) {
-
-        MonoText(if (current.isBlank()) "CAN'T DO IT TODAY?" else "REPLACED WITH", size = 10)
+        if (current.isBlank() && !open) { MonoText("CAN'T DO IT TODAY? ›", size = 10, modifier = Modifier.clickable { open = true }); return@Column }
+        MonoText(if (current.isBlank()) "REPLACE WITH" else "REPLACED WITH", size = 10)
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             CARDIO_ALTS.forEach { a -> Chip(a, current == a) { onPick(if (current == a) "" else a) } }
             if (current.isNotBlank()) Chip("Undo", false) { onPick("") }

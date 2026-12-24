@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.Text
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -131,10 +132,10 @@ fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }, init
                 if (e.id !in expanded) {
                     done += exDone
                     if (exDone < r.sets) {
-                        Card { Row(Modifier.fillMaxWidth().clickable { expanded = expanded + e.id }, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Column { H3(r.name, size = 18); MonoText((r.targetKg?.let { s.dk(it) + " ${s.units} · " } ?: "") + "${r.sets}×${r.reps}" + (if (exDone > 0) " · $exDone / ${r.sets} done" else ""), size = 11) }; MonoText(if (exDone > 0) "CONTINUE" else "TAP TO LOG", size = 10) } }
+                        Card { Row(Modifier.fillMaxWidth().clickable { expanded = expanded + e.id }, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { H3(r.name, size = 18); MonoText((r.targetKg?.let { s.dk(it) + " ${s.units} · " } ?: "") + "${r.sets}×${r.reps}", size = 11) }; if (exDone > 0) MonoText("$exDone/${r.sets}", color = P.warn, size = 12, weight = FontWeight.Bold) else Text("›", fontSize = 20.sp, color = P.mute) } }
                         return@forEach
                     }
-                    Card(accent = P.ok) { Row(Modifier.fillMaxWidth().clickable { expanded = expanded + e.id }, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Column { H3(r.name, size = 18); MonoText("${r.sets} sets done · " + (0 until r.sets).mapNotNull { setMap[SetLog.id(plan.id, s.cycle, week, day.name, e.id, it)] }.joinToString(" · ") { (if (it.kg.isNotBlank()) "${it.kg}×" else "") + it.reps }, size = 11) }; MonoText("TAP TO EDIT", size = 10) } }
+                    Card(accent = P.ok) { Row(Modifier.fillMaxWidth().clickable { expanded = expanded + e.id }, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { H3(r.name, size = 18); MonoText((0 until r.sets).mapNotNull { setMap[SetLog.id(plan.id, s.cycle, week, day.name, e.id, it)] }.joinToString(" · ") { (if (it.kg.isNotBlank()) "${it.kg}×" else "") + it.reps }, size = 11) }; MonoText("✓", color = P.ok, size = 16, weight = FontWeight.Bold) } }
                     return@forEach
                 }
                 Card(accent = if (e.isMainLift) P.acc else null) {

@@ -25,8 +25,8 @@ fun SwapRunCard(s: Settings, session: SessionLog, ri: RunInfo, save: ((SessionLo
     val sm = Running.swapMinutes(ri.title + " " + ri.text); val z = Running.zone2(s.effectiveMaxHr); val wt = Watch.parse(session.watch)
     var msg by remember { mutableStateOf("") }
     Card(accent = P.run) {
-        H3("$sm min · ${z.first}–${z.last} bpm")
-        Note("Steady, by heart rate. The run's time, not its pace.", color = P.ink, size = 15)
+        H3("${session.runSwap} · $sm min")
+        Note("Steady at ${z.first}–${z.last} bpm. The run's time, not its pace.", color = P.ink, size = 15)
         ReplaceChips(session.runSwap) { v -> save { it.copy(runSwap = v) } }
     }
     Spacer(Modifier.height(8.dp))
