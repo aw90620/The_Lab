@@ -167,7 +167,7 @@ fun HistorySection(s: Settings, sessions: List<SessionLog>, allSets: List<SetLog
                 if (ses?.runLogged() == true) Note("Run: " + listOfNotNull(ses.runA.takeIf { it.isNotBlank() && it != "done" }, ses.runDistance.takeIf { it.isNotBlank() }?.let { "$it km" }, ses.runHr.takeIf { it.isNotBlank() }?.let { "$it bpm" }).joinToString(" · ").ifBlank { "done" }, color = P.ink, size = 13)
                 lapsLine(ses?.runLaps ?: "")?.let { MonoText(it, color = P.ink, size = 12); lapsSummary(ses!!.runLaps)?.let { sm -> Note(sm, size = 12) } }
                 if (ses?.condLogged() == true) Note("Conditioning: " + listOfNotNull(ses.condTime.takeIf { it.isNotBlank() }, ses.condRounds.takeIf { it.isNotBlank() }?.let { "$it rounds" }, ses.condNotes.takeIf { it.isNotBlank() }).joinToString(" · "), color = P.ink, size = 13)
-                if (logged.isNotEmpty()) { val ctx2 = LocalContext.current; Spacer(Modifier.height(6.dp)); Btn("Share this session", small = true) { runCatching { shareSummary(ctx2, s, def.title, w, summarise(s, allSets.filter { it.week == w && it.day == day.name }, emptyList(), def, null, com.hybridsix.engine.Watch.parse(ses?.watch ?: ""), ses, w)) } }; Spacer(Modifier.height(4.dp)) }
+                if (logged.isNotEmpty()) { val ctx2 = LocalContext.current; Spacer(Modifier.height(6.dp)); Btn("Share this session", small = true) { runCatching { shareSummary(ctx2, s, def.title, w, summarise(s, allSets.filter { it.week == w && it.day == day.name }, emptyList(), def, null, com.hybridsix.engine.Watch.parse(ses?.watch ?: ""), ses, w), d) } }; Spacer(Modifier.height(4.dp)) }
                 if (logged.isEmpty() && ses?.runLogged() != true && ses?.condLogged() != true) Note("Nothing logged.", size = 12)
                 else s.exercises(def).forEach { e ->
                     val sets = logged.filter { it.exerciseId == e.id }.sortedBy { it.setIndex }
@@ -237,7 +237,7 @@ fun GarminCard(s: Settings) {
     }
     H2("Garmin", modifier = Modifier.padding(top = 22.dp), key = "garmin")
     Card(accent = P.run) {
-        Note(if (s.healthOn) "Runs arrive by themselves through Health Connect each time the app opens. The file import below is the fallback for anything older." else "Connect Health Connect (Progress → Readiness) and runs arrive by themselves. Until then, import files from Garmin Connect: open the run → ⋯ → Export (TCX / GPX / Original), or Activities → Export CSV for the lot.", color = P.ink, size = 13)
+        Note(if (s.healthOn) "Activities arrive through Health Connect on open. Import a file for anything older." else "Connect Health Connect (Today) and activities arrive by themselves. Or import a Garmin Connect export (FIT / TCX / GPX / CSV).", color = P.ink, size = 13)
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Btn("Import file", primary = true, small = true) { open.launch(arrayOf("*/*")) }
             Btn("Week's runs → calendar", small = true) {

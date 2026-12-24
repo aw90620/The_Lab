@@ -109,7 +109,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
         }
 
         if (s.exercises(def).isEmpty() || finished) {
-            SummaryView(s, def, week, sets, prs, session, clock, loaded = sessionsLoaded != null, onEdit = { finished = false }, onReopen = { finished = false; app.io { dao.upsert(session.copy(done = false)) } }) { onExit() }
+            SummaryView(s, def, week, day, sets, prs, session, clock, loaded = sessionsLoaded != null, onEdit = { finished = false }, onReopen = { finished = false; app.io { dao.upsert(session.copy(done = false)) } }) { onExit() }
             return@Column
         }
         // A session already marked done stays fully editable; one tap back to its summary.
@@ -275,7 +275,7 @@ fun summarise(s: Settings, sets: List<SetLog>, prs: List<String>, def: DayDef, c
     val runHr = session?.runHr?.trim()?.toIntOrNull()
     val runKm = session?.runDistance?.toDoubleOrNull() ?: 0.0
     val runLine = if (ri != null && session != null && session.runSwap != "Rest") BestLine(
-        if (swapped) "${session.runSwap} · replacing the run" else ri.title,
+        if (swapped) "${session.runSwap} (for the run)" else ri.title,
         listOfNotNull((watch?.minutes ?: runMin)?.let { "$it min" }, if (runKm > 0.3) "%.1f km".format(runKm) else null, (watch?.hr ?: runHr)?.let { "$it bpm" }).joinToString(" · ").ifBlank { if (session.runLogged()) "✓" else "–" }, 0, false) else null
     val title = if (swapped && vol > 0) "${def.title} + ${session!!.runSwap}" else if (swapped) session!!.runSwap else def.title
     val liftMin = clock?.let { Running.parseTime(it) }?.div(60) ?: if (ts.size >= 2) ((ts.max() - ts.min()) / 60000).toInt() else 0
@@ -309,17 +309,18 @@ fun tilesOf(s: Settings, sum: Summary): List<Triple<String, String, Int>> {
 }
 
 @Composable
-private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>, prs: List<String>, session: SessionLog, clock: String?, loaded: Boolean = true, onEdit: () -> Unit = {}, onReopen: () -> Unit = {}, onExit: () -> Unit) {
+private fun SummaryView(s: Settings, def: DayDef, week: Int, day: Weekday, sets: List<SetLog>, prs: List<String>, session: SessionLog, clock: String?, loaded: Boolean = true, onEdit: () -> Unit = {}, onReopen: () -> Unit = {}, onExit: () -> Unit) {
     val app = App.instance; val dao = app.db.dao(); val ctx = LocalContext.current
     val plan = s.plan
     val sum = summarise(s, sets, prs, def, clock, com.hybridsix.engine.Watch.parse(session.watch), session, week)
     // Finishing marks the session done; no extra tap.
     LaunchedEffect(loaded, session.done) { if (loaded && !session.done) dao.upsert(session.copy(done = true)) }
+    LaunchedEffect(loaded) { if (loaded && com.hybridsix.app.LaunchTab.share) runCatching { shareSummary(ctx, s, def.title, week, sum, s.start.plusWeeks((week - 1).toLong()).plusDays(day.ordinal.toLong())) } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Box(Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(16.dp))) {
             Image(painterResource(if (s.theme == "light") com.hybridsix.app.R.drawable.wolf_done_white else com.hybridsix.app.R.drawable.wolf_done), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(), alignment = Alignment.TopCenter)
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, if (s.theme == "light") Color(0xCCFBF9F5) else Color(0xCC0A0A0B)))))
-            Column(Modifier.align(Alignment.BottomStart).padding(14.dp)) { MonoText("${sum.title.uppercase()} · W$week · ${java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM"))}", color = P.ink, size = 11); H1(if (sum.run != null && sum.volumeKg == 0) "Session complete" else "Workout complete", size = 34) }
+            Column(Modifier.align(Alignment.BottomStart).padding(14.dp)) { MonoText("${sum.title.uppercase()} · W$week · ${s.start.plusWeeks((week - 1).toLong()).plusDays(day.ordinal.toLong()).format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM"))}", color = P.ink, size = 11); H1(if (sum.run != null && sum.volumeKg == 0) "Session complete" else "Workout complete", size = 34) }
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -329,7 +330,7 @@ private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>,
             ?: run {
                 var hmsg by remember { mutableStateOf("") }
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Note(if (s.healthOn) "Minutes, HR and calories come from the watch once Garmin Connect has synced." else "Heart rate and calories come from the watch through Health Connect.", size = 11, modifier = Modifier.weight(1f))
+                    Note(if (s.healthOn) "HR and kcal arrive from the watch after sync." else "HR and kcal come from the watch via Health Connect.", size = 11, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(8.dp))
                     if (s.healthOn) Btn("Pull from the watch ⌚", small = true, primary = true) { hmsg = "Reading…"; app.io { hmsg = runCatching { val n = refreshHealth(ctx); if (n > 0) "Pulled $n activit${if (n == 1) "y" else "ies"}." else "Nothing new in Health Connect yet — open Garmin Connect so the watch syncs, then tap again." }.getOrElse { "Couldn't read: ${it.message}" } } }
                     else ConnectHealthButton(s) { hmsg = it }
@@ -348,19 +349,19 @@ private fun SummaryView(s: Settings, def: DayDef, week: Int, sets: List<SetLog>,
             if (sum.bestLines.isEmpty() && sum.run == null) Note("No sets logged.", size = 13)
         }
         Spacer(Modifier.height(16.dp))
-        if (!s.shareHint) Note("Share makes a card with your photo and today's numbers — once, then it's just the button.", size = 12, modifier = Modifier.fillMaxWidth())
-        Btn("Share", primary = true, modifier = Modifier.fillMaxWidth()) { if (!s.shareHint) App.instance.save { it.copy(shareHint = true) }; runCatching { shareSummary(ctx, s, def.title, week, sum) } }
+        if (!s.shareHint) Note("Share makes a picture card of today's numbers.", size = 12, modifier = Modifier.fillMaxWidth())
+        Btn("Share", primary = true, modifier = Modifier.fillMaxWidth()) { if (!s.shareHint) App.instance.save { it.copy(shareHint = true) }; runCatching { shareSummary(ctx, s, def.title, week, sum, s.start.plusWeeks((week - 1).toLong()).plusDays(day.ordinal.toLong())) } }
         Spacer(Modifier.height(8.dp))
         Btn("Done", modifier = Modifier.fillMaxWidth()) { onExit() }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Btn("Edit sets", small = true) { onEdit() }; Btn("Not finished yet", small = true) { onReopen() } }
-        Note("Edit keeps the session marked done. Not finished yet reopens it so Today shows it as in progress.", size = 11)
+        Note("Edit keeps it done · Not finished reopens it.", size = 11)
         Spacer(Modifier.height(16.dp))
     }
 }
 
 /** Share card (1080×1350): your profile photo as the background, the session name, four numbers, the lifts. */
-fun shareSummary(ctx: Context, s: Settings, title: String, week: Int, sum: Summary) {
+fun shareSummary(ctx: Context, s: Settings, title: String, week: Int, sum: Summary, date: java.time.LocalDate = java.time.LocalDate.now()) {
     val w = 1080; val h = 1350
     val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val c = Canvas(bmp)
     c.drawColor(0xFF0A0A0B.toInt())
@@ -378,7 +379,7 @@ fun shareSummary(ctx: Context, s: Settings, title: String, week: Int, sum: Summa
     val acc = 0xFFE8851C.toInt(); val ink = 0xFFFFFFFF.toInt(); val mute = 0xFFC9C4BC.toInt(); val ok = 0xFF62C48C.toInt()
     fun text(t: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean = true, right: Boolean = false) { p.color = color; p.textSize = size; p.typeface = Typeface.create(Typeface.DEFAULT, if (bold) Typeface.BOLD else Typeface.NORMAL); p.textAlign = if (right) Paint.Align.RIGHT else Paint.Align.LEFT; p.setShadowLayer(6f, 0f, 2f, 0x99000000.toInt()); c.drawText(t, x, y, p); p.clearShadowLayer() }
     // Only the session name and the date above the numbers.
-    text(java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")).uppercase() + " · W$week", 80f, 640f, 26f, mute)
+    text(date.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")).uppercase() + " · W$week", 80f, 640f, 26f, mute)
     val ttl = sum.title.ifBlank { title }
     text(ttl.uppercase(), 80f, 730f, if (ttl.length > 14) 72f else 92f, ink)
     val tiles = tilesOf(s, sum)
@@ -386,7 +387,9 @@ fun shareSummary(ctx: Context, s: Settings, title: String, week: Int, sum: Summa
     tiles.forEachIndexed { i, (v, l, tone) -> val x = 80f + i * (tw + 16); p.color = 0x8C101012.toInt(); c.drawRoundRect(x, 780f, x + tw, 930f, 20f, 20f, p); text(v, x + 20f, 876f, if (v.length > 4) 48f else 64f, when (tone) { 1 -> acc; 2 -> ok; else -> ink }); text(l, x + 20f, 912f, 22f, mute) }
     var y = 1010f
     (listOfNotNull(sum.run) + sum.bestLines).take(5).forEach { b ->
-        text(b.name.take(24) + (if (b.pr) "  ★ PR" else ""), 80f, y, 32f, if (b.pr) ok else ink, bold = false)
+        p.textSize = 32f; p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL); val room = (w - 160f) - p.measureText(b.best) - 24f
+        var nm = b.name; while (nm.length > 4 && p.measureText(nm + (if (b.pr) "  ★ PR" else "")) > room) nm = nm.dropLast(2).trimEnd() + "…"
+        text(nm + (if (b.pr) "  ★ PR" else ""), 80f, y, 32f, if (b.pr) ok else ink, bold = false)
         text(b.best, w - 80f, y, 32f, ink, right = true)
         y += 50f
     }
@@ -394,6 +397,7 @@ fun shareSummary(ctx: Context, s: Settings, title: String, week: Int, sum: Summa
     sum.watch?.let { wt -> text("⌚ " + listOfNotNull(wt.sport.uppercase(), Running.formatTime(wt.sec), wt.maxHr?.let { "MAX $it BPM" }, if (wt.km > 0.3) "%.2f KM".format(wt.km) else null).joinToString(" · "), w - 80f, h - 70f, 22f, mute, bold = false, right = true) }
     val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
     val f = File(dir, "wolf-workout.png"); f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    if (com.hybridsix.app.BuildConfig.DEBUG && com.hybridsix.app.LaunchTab.share) { f.copyTo(File(ctx.getExternalFilesDir(null), "share.png"), overwrite = true); return }
     val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
     ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Share workout"))
 }

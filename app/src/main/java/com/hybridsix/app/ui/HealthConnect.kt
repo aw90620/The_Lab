@@ -43,7 +43,7 @@ fun HealthPrompt(s: Settings) {
     Card(accent = P.ok) {
         MonoText("PHONE + WATCH", size = 11)
         H3(if (missing) "Allow steps & calories" else "Connect Health Connect")
-        Note("Steps and calories burned today, the watch's workouts (minutes, heart rate, calories on the share card), sleep, HRV and resting HR for readiness. One permission screen; Garmin Connect must have Health Connect switched on.", color = P.ink, size = 14)
+        Note("Steps, calories, the watch's workouts, sleep and HR — one permission screen. Garmin Connect needs Health Connect switched on.", color = P.ink, size = 14)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ConnectHealthButton(s, if (missing) "Allow steps & calories" else "Connect Health Connect") { msg = it; missing = false }

@@ -251,7 +251,7 @@ val CARDIO_ALTS = listOf("Stairmaster", "Bike", "Row", "SkiErg", "Elliptical", "
 @Composable
 fun ReplaceChips(current: String, onPick: (String) -> Unit) {
     Column(Modifier.padding(top = 8.dp)) {
-        if (current.isNotBlank()) Note("$current today, replacing the plan's block. Same slot, same log.", color = P.warn, size = 12)
+
         MonoText(if (current.isBlank()) "CAN'T DO IT TODAY?" else "REPLACED WITH", size = 10)
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             CARDIO_ALTS.forEach { a -> Chip(a, current == a) { onPick(if (current == a) "" else a) } }

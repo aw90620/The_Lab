@@ -212,6 +212,6 @@ fun MorningCheck(s: Settings) {
         Btn("Score today", primary = true, enabled = sleep.d() != null || rhr.i() != null || sore > 0, modifier = Modifier.fillMaxWidth()) {
             app.save { it.copy(morning = it.morning + (d to com.hybridsix.app.data.Morning(sleep.d(), rhr.i(), hrv.d(), sore.takeIf { x -> x > 0 }))) }
         }
-        Note("Resting HR from any watch or a 30-second count. After three mornings the app knows your baseline and the score means more.", size = 11)
+        Note("Resting HR from the watch or a 30-second count. Three mornings set your baseline.", size = 11)
     }
 }

@@ -13,9 +13,9 @@ import com.hybridsix.app.data.Settings
 /** What changed in the installed version, shown once at the top of Today, with the one action it needs. Keep to three lines; newest release first. */
 private val NOTES: List<Pair<String, List<String>>> = listOf(
     "1.55" to listOf(
-        "Today's burn — steps and calories from the phone and the watch — on Today and Fuel. Needs the steps & calories permission: the button below asks for it.",
-        "Replaced a run with Stairmaster/bike? Train → the day shows a time card; \"Pull from the watch\" fills minutes, HR and calories.",
-        "Run-day share card: minutes · HR · kcal · km, no sets/kg.",
+        "Today's burn (steps + calories) on Today and Fuel — allow it below.",
+        "Replaced runs are time cards; the watch fills minutes, HR and kcal.",
+        "Share card shows the session's own date; run days get min · HR · kcal · km.",
     ),
 )
 

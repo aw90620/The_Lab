@@ -24,8 +24,8 @@ fun BurnCard(s: Settings, eatenKcal: Int? = null, bare: Boolean = false) {
             KV(steps?.let { "%,d".format(it) } ?: "–", "steps", P.ink, Modifier.weight(1f))
         }
         val line = when {
-            eatenKcal != null && total != null -> { val net = eatenKcal - total; if (net < 0) "Eaten ${"%,d".format(eatenKcal)} vs burned ${"%,d".format(total)} so far: ${"%,d".format(-net)} kcal in deficit right now. The day's target already assumes your usual burn — a big active number is a reason to add carbs, not to skip the deficit." else "Eaten ${"%,d".format(eatenKcal)} vs burned ${"%,d".format(total)} so far: ${"%,d".format(net)} kcal ahead of the burn. Evening training still to come counts against it." }
-            else -> "Phone steps and the watch's workouts, merged by Health Connect. Updates each time the app opens or on Refresh."
+            eatenKcal != null && total != null -> { val net = eatenKcal - total; if (net < 0) "Eaten ${"%,d".format(eatenKcal)} · burned ${"%,d".format(total)} → ${"%,d".format(-net)} kcal deficit so far." else "Eaten ${"%,d".format(eatenKcal)} · burned ${"%,d".format(total)} → ${"%,d".format(net)} kcal ahead of the burn." }
+            else -> "Phone steps + watch workouts, via Health Connect."
         }
         SoWhat(line, P.ok)
     }

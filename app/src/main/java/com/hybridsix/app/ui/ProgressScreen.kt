@@ -52,7 +52,7 @@ fun ProgressScreen(s: Settings) {
     var openLift by remember { mutableStateOf<String?>(null) }
 
     SectionColumn(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
-        if (allSets.none { it.done } && checkIns.isEmpty()) Card(accent = P.mute) { H3("Nothing here yet"); Note("After your first session the calendar fills in; after the first Sunday check-in the bodyweight and expenditure cards appear; lift charts start once a main lift is logged.", size = 13) }
+        if (allSets.none { it.done } && checkIns.isEmpty()) Card(accent = P.mute) { H3("Nothing here yet"); Note("Fills in after your first session and first Sunday check-in.", size = 13) }
         HistorySection(s, sessions, allSets)
         GarminCard(s)
         PhotosSection(s, latestRow?.avgWeight?.d())
@@ -146,7 +146,7 @@ fun ProgressScreen(s: Settings) {
             val t = Adapt.tdee(logs)
             if (t != null) H2("Expenditure", modifier = Modifier.padding(top = 22.dp), key = "expenditure")
             if (t != null) Card {
-                if (t == null) Note("Needs two consecutive weeks with a Sunday weigh-in and at least four logged days each. Then the app works out what you actually burn and sets calories from it.", size = 13)
+                if (t == null) Note("Needs two consecutive weeks of Sunday weigh-ins with 4+ logged days; then calories follow what you actually burn.", size = 13)
                 else {
                     val rate = if (s.goalMode == GoalMode.CUT) 0.75 else 0.0
                     val want = Adapt.intakeFor(t.kcal, bw, rate)

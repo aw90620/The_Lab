@@ -41,7 +41,7 @@ import com.hybridsix.engine.Weekday
 import com.hybridsix.app.BuildConfig
 
 /** Launch flags for the screenshot harness. */
-object LaunchTab { var tab: String? = null; var day: String? = null; var open: String? = null; var step: Int? = null; var lift = false; var summary = false }
+object LaunchTab { var tab: String? = null; var day: String? = null; var open: String? = null; var step: Int? = null; var lift = false; var summary = false; var share = false }
 
 enum class Tab(val label: String) { TODAY("Today"), TRAIN("Train"), FUEL("Fuel"), PROG("Progress"), LIB("Library"), SETUP("Setup") }
 
@@ -51,7 +51,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Screenshot harness (debug builds only): `am start --es seed demo --es tab TRAIN --es day WED` seeds a demo state and opens that tab.
-        if (BuildConfig.DEBUG) { intent.getStringExtra("seed")?.let { com.hybridsix.app.ui.Demo.seed(this, it) }; LaunchTab.tab = intent.getStringExtra("tab"); LaunchTab.day = intent.getStringExtra("day"); LaunchTab.open = intent.getStringExtra("open"); LaunchTab.step = intent.getStringExtra("step")?.toIntOrNull(); LaunchTab.lift = intent.getStringExtra("lift") == "1"; LaunchTab.summary = intent.getStringExtra("summary") == "1" }
+        if (BuildConfig.DEBUG) { intent.getStringExtra("seed")?.let { com.hybridsix.app.ui.Demo.seed(this, it) }; LaunchTab.tab = intent.getStringExtra("tab"); LaunchTab.day = intent.getStringExtra("day"); LaunchTab.open = intent.getStringExtra("open"); LaunchTab.step = intent.getStringExtra("step")?.toIntOrNull(); LaunchTab.lift = intent.getStringExtra("lift") == "1"; LaunchTab.summary = intent.getStringExtra("summary") == "1"; LaunchTab.share = intent.getStringExtra("share") == "1" }
         val crashFile = java.io.File(filesDir, "crash.txt")
         setContent {
             var crash by remember { mutableStateOf(if (crashFile.exists()) crashFile.readText() else null) }

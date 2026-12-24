@@ -102,7 +102,7 @@ fun TrainScreen(s: Settings, onStart: (Int, Weekday) -> Unit = { _, _ -> }, init
             }
             // Any day can be run as the guided session, not just today — for a day moved or made up later.
             var editing by remember { mutableStateOf(false) }
-            if (day != Weekday.SUN) { Spacer(Modifier.height(8.dp)); Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Btn("Start this session", primary = true, small = true) { onStart(week, day) }; Btn(if (editing) "Close editor" else "Edit day", small = true) { editing = !editing }; if (sets.any { it.done && !it.isWarmup }) Btn("Share", small = true) { runCatching { shareSummary(ctx, s, def.title, week, summarise(s, sets, emptyList(), def, null)) } } } }
+            if (day != Weekday.SUN) { Spacer(Modifier.height(8.dp)); Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Btn("Start this session", primary = true, small = true) { onStart(week, day) }; Btn(if (editing) "Close editor" else "Edit day", small = true) { editing = !editing }; if (sets.any { it.done && !it.isWarmup } || session.runLogged() || session.watch.isNotBlank()) Btn("Share", small = true) { runCatching { shareSummary(ctx, s, def.title, week, summarise(s, sets, emptyList(), def, null, com.hybridsix.engine.Watch.parse(session.watch), session, week), s.start.plusWeeks((week - 1).toLong()).plusDays(day.ordinal.toLong())) } } } }
             if (editing) DayEditor(s, def) { editing = false }
 
             if (day == Weekday.SUN) {

@@ -26,7 +26,7 @@ fun SwapRunCard(s: Settings, session: SessionLog, ri: RunInfo, save: ((SessionLo
     var msg by remember { mutableStateOf("") }
     Card(accent = P.run) {
         H3("$sm min · ${z.first}–${z.last} bpm")
-        Note("Replacing the run: steady effort for the run's time, judged by heart rate, not speed. None of the run's pace targets apply.", color = P.ink, size = 15)
+        Note("Steady, by heart rate. The run's time, not its pace.", color = P.ink, size = 15)
         ReplaceChips(session.runSwap) { v -> save { it.copy(runSwap = v) } }
     }
     Spacer(Modifier.height(8.dp))
@@ -43,8 +43,8 @@ fun SwapRunCard(s: Settings, session: SessionLog, ri: RunInfo, save: ((SessionLo
             Labeled("Avg HR", Modifier.weight(1f)) { Field(session.runHr, { v -> save { it.copy(runHr = v) } }, numeric = true, center = true) }
         }
         if (wt != null) MonoText("⌚ ${wt.sport} · ${Running.formatTime(wt.sec)}" + (wt.hr?.let { " · $it bpm" } ?: "") + (wt.kcal?.let { " · $it kcal" } ?: ""), size = 11, modifier = Modifier.padding(top = 6.dp))
-        else if (s.healthOn) Note("The watch's minutes, HR and calories land here and on the share card once Garmin Connect has synced to Health Connect.", size = 12, modifier = Modifier.padding(top = 6.dp))
-        else { Note("The watch fills this in through Health Connect — minutes, HR and calories here and on the share card.", size = 12, modifier = Modifier.padding(top = 6.dp)); Spacer(Modifier.height(6.dp)); ConnectHealthButton(s) { msg = it } }
+        else if (s.healthOn) Note("Fills from the watch once Garmin Connect has synced.", size = 12, modifier = Modifier.padding(top = 6.dp))
+        else { Note("Connect Health Connect and the watch fills this in.", size = 12, modifier = Modifier.padding(top = 6.dp)); Spacer(Modifier.height(6.dp)); ConnectHealthButton(s) { msg = it } }
         if (msg.isNotBlank()) Note(msg, color = P.ink, size = 12, modifier = Modifier.padding(top = 4.dp))
     }
 }

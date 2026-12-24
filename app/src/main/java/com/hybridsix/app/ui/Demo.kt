@@ -14,14 +14,20 @@ import java.time.LocalDate
 object Demo {
     fun seed(ctx: Context, kind: String) = runBlocking {
         val app = App.instance; val monday = LocalDate.now().with(DayOfWeek.MONDAY); val today = LocalDate.now().toString()
-        val hc = kind != "plain"
-        app.settings.update { it.copy(onboarded = true, tourSeen = true, planId = "athx", startDate = monday.toString(), cycle = 1, bodyweight = 95.0, whatsNewSeen = if (kind == "plain") "" else com.hybridsix.app.BuildConfig.VERSION_NAME, healthPromptSeen = false,
+        val hc = kind != "plain"; val fb = kind == "fb"
+        app.settings.update { it.copy(onboarded = true, tourSeen = true, planId = if (fb) "fullbody" else "athx", startDate = monday.toString(), cycle = 1, bodyweight = 95.0, whatsNewSeen = if (kind == "plain") "" else com.hybridsix.app.BuildConfig.VERSION_NAME, healthPromptSeen = false,
             healthOn = hc, healthAt = if (hc) System.currentTimeMillis() else 0, healthSleepH = 7.2, healthRhr = 52, healthRhrBase = 54, healthHrv = 61.0, healthHrvBase = 58.0,
             healthKcal = 2140, healthActiveKcal = 610, healthSteps = 8420, healthBurnDay = today) }
         val dao = app.db.dao()
         if (kind != "plain") {
             val mon = SessionLog(SessionLog.id("athx", 1, 1, "MON"), 1, 1, "MON", plan = "athx", runSwap = "Stairmaster", watch = "2460|142|160|410|Stairmaster|", runA = "41", runHr = "142", runNotes = "health", done = kind == "done")
             dao.upsert(mon)
+        }
+        if (fb) {
+            // The user's case: Full Body Wednesday (Easy run + strides + mobility), run replaced by the Stairmaster, mobility ticked, watch record attached.
+            dao.upsert(SessionLog(SessionLog.id("fullbody", 1, 1, "WED"), 1, 1, "WED", plan = "fullbody", runSwap = "Stairmaster", watch = "2460|142|160|410|Stairmaster|", runA = "41", runHr = "142", runNotes = "health", done = true))
+            val mob = app.settings.current().exercises(app.settings.current().plan.day(com.hybridsix.engine.Weekday.WED)).lastOrNull()
+            if (mob != null) dao.upsert(SetLog(SetLog.id("fullbody", 1, 1, "WED", mob.id, 0), 1, 1, "WED", mob.id, 0, kg = "", reps = "1", done = true, ts = System.currentTimeMillis() - 600000, plan = "fullbody"))
         }
         if (kind == "done") {
             // Monday's lifting logged: the first three exercises, every set, plus a run-only Tuesday with the watch and no lifting.

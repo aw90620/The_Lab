@@ -84,19 +84,15 @@ fun FuelScreen(s: Settings) {
                 val share = if (isToday) ((hr - 6) / 16.0).coerceIn(0.1, 1.0) else 1.0
                 val tk = target.kcal; val kc = eaten.kcal; val expK = Math.round(tk * share).toInt(); val pLeft = maxOf(0, target.protein - eaten.protein)
                 SoWhat(if (!isToday) (if (kc > tk * 1.1) "${kc - tk} kcal over target that day." else if (kc < tk * 0.85) "${tk - kc} kcal under target that day — a few of these a week and the cut runs faster than the 1% ceiling." else "On target that day.")
-                    else if (kc > tk) "${kc - tk} kcal over for the day already — a lighter dinner, or call it and keep tomorrow clean."
-                    else if (kc > expK * 1.25) "Ahead of pace for $hr:00 — ${tk - kc} kcal left for the rest of the day."
-                    else if (kc < expK * 0.6 && hr >= 12) "Behind for $hr:00: ${tk - kc} kcal and $pLeft g protein still to eat. Under-eating on a training day costs the session, not the cut."
-                    else "On pace. ${tk - kc} kcal and $pLeft g protein left; the meal plan below has it split.", if (kc > tk) P.warn else P.ok)
-            }
-            if (eaten.protein < floor && entries.isNotEmpty() && date == java.time.LocalDate.now() && java.time.LocalTime.now().hour >= 18) {
-                Spacer(Modifier.height(6.dp))
-                Note("${(floor - eaten.protein).toInt()} g of protein still to go: the floor is $floor g (${cfg.proteinFloorGkg} g/kg).", color = P.warn)
+                    else if (kc > tk) "${kc - tk} kcal over already — lighter dinner, or keep tomorrow clean."
+                    else if (kc > expK * 1.25) "Ahead of pace: ${tk - kc} kcal left for the day."
+                    else if (kc < expK * 0.6 && hr >= 12) "Behind for $hr:00: ${tk - kc} kcal and $pLeft g protein still to eat."
+                    else "On pace: ${tk - kc} kcal and $pLeft g protein left.", if (kc > tk) P.warn else P.ok)
             }
             val left = target.protein - eaten.protein
             if (left > 0 && java.time.LocalTime.now().hour >= 18 && dateStr == LocalDate.now().toString()) {
                 Spacer(Modifier.height(6.dp))
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(P.inset).padding(8.dp)) { Note("$left g protein to go. ${Plans.foods.tips.proteinRescue}", color = P.ink) }
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(P.inset).padding(8.dp)) { Note("$left g protein to go" + (if (eaten.protein < floor) " (floor $floor g)" else "") + ". ${Plans.foods.tips.proteinRescue}", color = P.ink) }
             }
             val carbsLeft = target.carbs - eaten.carbs
             if (carbsLeft >= 50 && java.time.LocalTime.now().hour >= 18 && dateStr == LocalDate.now().toString()) {
