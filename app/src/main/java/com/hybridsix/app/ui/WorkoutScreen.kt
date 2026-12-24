@@ -98,7 +98,7 @@ fun WorkoutScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
 
     Column(Modifier.fillMaxSize().background(P.bg).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Column { MonoText("${day.full()} · W$week" + (clock?.let { " · $it" } ?: ""), size = 11); H2(def.title, size = 22) }
+            Column { MonoText("${day.full()} · W$week" + (clock?.let { " · $it" } ?: ""), size = 11); H1(def.title, size = 22) }
             Btn("Exit", small = true) { val n = sets.count { it.done && !it.exerciseId.startsWith("wu:") }; if (n > 0 && !finished) android.widget.Toast.makeText(ctx, "Saved · $n set" + (if (n == 1) "" else "s"), android.widget.Toast.LENGTH_SHORT).show(); onExit() }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
