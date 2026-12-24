@@ -1,5 +1,10 @@
 # The Lab — changelog
 
+## v1.59
+- Today is a dashboard: glance strip (readiness, sleep, weight with weekly trend, burned, steps — each with a 7-day sparkline), this week as seven dots, a one-line verdict, the session with clock times from your training start, fuel with what's left, yesterday with Share, quick actions (pull the watch, morning check, log weight, share) and the bodyweight goal with ETA and this week's main-lift targets.
+- "Can't do it today?" on the session card: replace the run or conditioning, ease off, or skip the day (counts as missed).
+- Log weight from Today; the weight log feeds the KG tile and the goal bar.
+
 ## v1.58 — Verified end to end
 - Today: the session first; fuel card carries eaten / target, the three macros and the day's burn; readiness sits on the session card. Watch pulls show a spinner in the button and the outcome in the button — no sentences.
 - Fixed from the emulator pass: welcome screen said "The Wolf"; history trend bar drawn for a single session; Readiness card buttons wrapping; check-in and Setup copy cut; "+0%" PR noise.

@@ -87,7 +87,7 @@ fun GlanceStrip(s: Settings, checkIns: List<CheckInRow>, onOpen: (Tab) -> Unit) 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Tile(readyNow?.toString() ?: "–", if (ready != null) ready.label.uppercase() else "READY", if ((readyNow ?: 0) >= 75) P.ok else if ((readyNow ?: 0) >= 55) P.warn else if (readyNow == null) P.mute else P.acc, vit.map { it?.readiness?.toDouble() }, P.ok, Modifier.weight(1f)) { onOpen(Tab.PROG) }
         Tile(sleepNow?.let { "%.1f".format(it) } ?: "–", "SLEEP H", P.ink, vit.map { it?.sleepH }, P.run, Modifier.weight(1f)) { onOpen(Tab.PROG) }
-        Tile(kg?.let { "%.1f".format(it) } ?: "–", if (perWeek != null) "KG · ${if (perWeek >= 0) "+" else ""}${"%.1f".format(perWeek)}/WK" else "KG", P.ink, kgSpark, P.acc, Modifier.weight(1f)) { onOpen(Tab.PROG) }
+        Tile(kg?.let { "%.1f".format(it) } ?: "–", if (perWeek != null) "KG ${if (perWeek >= 0) "▲" else "▼"}${"%.1f".format(kotlin.math.abs(perWeek))}" else "KG", P.ink, kgSpark, P.acc, Modifier.weight(1f)) { onOpen(Tab.PROG) }
         Tile(burn?.first?.let { "%,d".format(it) } ?: "–", "BURNED", if (burn?.first != null) P.acc else P.mute, vit.map { it?.kcal?.toDouble() }, P.acc, Modifier.weight(1f)) { onOpen(Tab.FUEL) }
         Tile(burn?.third?.let { if (it >= 1000) "%.1fk".format(it / 1000.0) else "$it" } ?: "–", "STEPS", if (burn?.third != null) P.ink else P.mute, vit.map { it?.steps?.toDouble() }, P.mute, Modifier.weight(1f)) { onOpen(Tab.FUEL) }
     }
@@ -181,8 +181,8 @@ fun GoalCard(s: Settings, checkIns: List<CheckInRow>, week: Int) {
     val lifts = s.plan.lifts.take(3).map { l -> l.id.uppercase() to Lifting.target(s.liftConfig(l.id), week, s.deloadWeek) }
     Card {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            MonoText("BODYWEIGHT ${start.kg()} → ${target.kg()} KG", size = 10)
-            MonoText("${cur.kg()}" + (eta?.let { " · ETA ${it.format(java.time.format.DateTimeFormatter.ofPattern("d MMM"))}" } ?: if (cur <= target) " · THERE" else ""), color = P.ink, size = 10)
+            MonoText("BODYWEIGHT ${"%.0f".format(start)} → ${"%.0f".format(target)} KG", size = 10)
+            MonoText("%.1f".format(cur) + (eta?.let { " · ETA ${it.format(java.time.format.DateTimeFormatter.ofPattern("d MMM"))}" } ?: if (cur <= target) " · THERE" else ""), color = P.ink, size = 10)
         }
         Box(Modifier.fillMaxWidth().padding(top = 4.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(P.inset)) { Box(Modifier.fillMaxWidth(frac.toFloat()).fillMaxHeight().background(P.acc)) }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {

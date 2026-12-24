@@ -12,6 +12,11 @@ import com.hybridsix.app.data.Settings
 
 /** What changed in the installed version, shown once at the top of Today, with the one action it needs. Keep to three lines; newest release first. */
 private val NOTES: List<Pair<String, List<String>>> = listOf(
+    "1.59" to listOf(
+        "Today is a dashboard: glance tiles with 7-day trends, the week, the session with clock times, fuel left, yesterday, quick actions and your goal.",
+        "Can't do it today? — on the session card: replace the run, ease off, or skip the day.",
+        "Log weight from Today; it feeds the KG tile and the goal bar.",
+    ),
     "1.55" to listOf(
         "Today's burn (steps + calories) on Today and Fuel — allow it below.",
         "Replaced runs are time cards; the watch fills minutes, HR and kcal.",

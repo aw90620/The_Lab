@@ -37,6 +37,7 @@ run_theme() { # $1 = suffix ("" or "-light"), $2 = name prefix
   shot ${N}02-tour             tour$T       --es tab TODAY
   shot ${N}03-today-plain      plain$T      --es tab TODAY
   shot ${N}04-today            demo$T       --es tab TODAY
+  shot ${N}04b-today-cant      demo$T       --es tab TODAY --es cant 1
   shot ${N}05-train-mon-swap   demo$T       --es tab TRAIN --es day MON
   shot ${N}06-train-tue        plain$T      --es tab TRAIN --es day TUE
   shot ${N}07-train-sun        demo$T       --es tab TRAIN --es day SUN

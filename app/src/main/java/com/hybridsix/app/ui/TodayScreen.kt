@@ -101,7 +101,7 @@ fun TodayScreen(s: Settings, onOpen: (Tab) -> Unit, onStartWorkout: (week: Int, 
         val runLogged = session?.runLogged() == true
         val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session?.done == true, runLogged, condLogged, session?.runLaps ?: "", session?.runSwap ?: "", session?.condSwap ?: "")
         val skipped = session?.skipped == true
-        var cant by remember { mutableStateOf(false) }
+        var cant by remember { mutableStateOf(com.hybridsix.app.LaunchTab.cant) }
         fun saveSes(f: (SessionLog) -> SessionLog) { app.io { dao.upsert(f(session ?: SessionLog(SessionLog.id(plan.id, s.cycle, week, day.name), s.cycle, week, day.name, plan = plan.id))) } }
         Card(accent = if (skipped) P.mute else if (day == Weekday.SUN) P.ok else P.acc) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
