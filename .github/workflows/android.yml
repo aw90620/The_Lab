@@ -120,7 +120,7 @@ jobs:
           rm -rf /tmp/shots-branch; mkdir /tmp/shots-branch
           cp walkthrough-logcat.txt /tmp/shots-branch/ 2>/dev/null || true
           mkdir -p /tmp/shots-branch/tests && cp -r app/build/outputs/androidTest-results/connected/* /tmp/shots-branch/tests/ 2>/dev/null || true
-          cp shots/testfails/*.png /tmp/shots-branch/ 2>/dev/null || true
+          find shots/testfails -name '*.png' -exec cp {} /tmp/shots-branch/ \; 2>/dev/null || true
           pip install -q pillow
           python3 - <<'PY'
           import glob, os

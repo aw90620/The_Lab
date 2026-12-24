@@ -77,7 +77,7 @@ class WalkthroughTest {
         launch("plain", "tab" to "TRAIN", "day" to "TUE")
         tap("CAN'T DO IT TODAY?", substring = true, index = -1)   // the run's link is the last one on the page
         tap("Stairmaster", index = -1)
-        waitFor("Stairmaster · ", substring = true)        // "Stairmaster · 45 min"
+        waitFor("STAIRMASTER · ", substring = true)        // H3 renders "STAIRMASTER · 45 MIN"
         rule.onAllNodes(hasText("Reps / times", substring = true)).assertCountEquals(0)
     }
 
