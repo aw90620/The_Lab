@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Captures every screen, sheet and state of the debug build on the running emulator, dark and light. Used by .github/workflows/android.yml.
 set -euo pipefail
+set -x
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant com.hybridsix.app android.permission.POST_NOTIFICATIONS || true
 adb shell settings put global hide_error_dialogs 1
@@ -8,15 +9,15 @@ mkdir -p shots
 # shot <name> <seed> <extras...>: first frame, then swipe until the screen stops changing (max 9 frames).
 shot() {
   local name="$1" seed="$2"; shift 2
-  if [ "${LAST_SEED:-}" != "$seed" ]; then adb shell pm clear com.hybridsix.app >/dev/null; adb shell pm grant com.hybridsix.app android.permission.POST_NOTIFICATIONS || true; fi
+  if [ "${LAST_SEED:-}" != "$seed" ]; then timeout 60 adb shell am force-stop com.hybridsix.app || true; timeout 60 adb shell pm clear com.hybridsix.app || echo "pm clear timed out"; timeout 30 adb shell pm grant com.hybridsix.app android.permission.POST_NOTIFICATIONS || true; fi
   LAST_SEED="$seed"
-  adb shell am start -S -W -n com.hybridsix.app/.MainActivity --es seed "$seed" "$@" >/dev/null
+  timeout 90 adb shell am start -S -n com.hybridsix.app/.MainActivity --es seed "$seed" "$@" >/dev/null || echo "am start timed out for $name"
   sleep 4
-  adb exec-out screencap -p > "shots/$name-a.png"
+  timeout 30 adb exec-out screencap -p > "shots/$name-a.png"
   local prev; prev=$(md5sum "shots/$name-a.png" | cut -c1-32)
   for i in b c d e f g h; do
     adb shell input swipe 540 1900 540 500 300; sleep 0.9
-    adb exec-out screencap -p > "shots/$name-$i.png"
+    timeout 30 adb exec-out screencap -p > "shots/$name-$i.png" || break
     local cur; cur=$(md5sum "shots/$name-$i.png" | cut -c1-32)
     if [ "$cur" = "$prev" ]; then rm "shots/$name-$i.png"; break; fi
     prev=$cur
