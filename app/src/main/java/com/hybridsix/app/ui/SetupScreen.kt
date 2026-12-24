@@ -132,10 +132,10 @@ fun SetupScreen(s: Settings) {
             Toggle("Beeps at 3-2-1 and go", s.restBeeps) { save { it.copy(restBeeps = !it.restBeeps) } }
             Toggle("Haptics: set done · PR · rest over", s.haptics) { save { it.copy(haptics = !it.haptics) } }
             Toggle("Show loads in lb (plan and logs stay in kg)", s.units == "lb") { save { it.copy(units = if (it.units == "lb") "kg" else "lb") } }
-            Note("The rest notification counts down on the lock screen with a \"Set done\" button that logs the next set at target and starts the next rest.", size = 12)
+            Note("Lock-screen countdown with a Set done button.", size = 12)
             Toggle("Sunday check-in reminder", s.remindCheckIn) { save { it.copy(remindCheckIn = !it.remindCheckIn) } }
             Toggle("Supplement reminders (creatine daily, caffeine Tue/Thu)", s.remindSupplements) { save { it.copy(remindSupplements = !it.remindSupplements) } }
-            Note("Check-in reminder: Sunday 18:00, plus a backup nudge at 20:00. Supplements: creatine 09:00 daily, caffeine 17:00 Tue/Thu.", size = 12)
+            Note("Sunday 18:00 (nudge 20:00) · creatine 09:00 · caffeine 17:00 Tue/Thu.", size = 12)
         }
 
         SyncCard(s)
@@ -252,7 +252,7 @@ private fun DataSection(s: Settings) {
             }
         }
     }
-    Note("Your logs save to this phone. Export gives you an Excel file with one sheet per day plus nutrition, targets, check-ins and estimated 1RM.", size = 13)
+    Note("Excel export: a sheet per day, nutrition, check-ins, 1RM.", size = 13)
     Spacer(Modifier.height(10.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Btn("Export spreadsheet", primary = true, small = true) { saveXlsx.launch("The Lab log.xlsx") }
@@ -266,10 +266,10 @@ private fun DataSection(s: Settings) {
         }
     }
     Spacer(Modifier.height(16.dp)); H3("Restore from a backup", size = 18)
-    Note("A Wolf backup, or a backup from the Six Week Hybrid Log web app. This replaces everything currently in the app.", size = 12)
+    Note("A Lab backup file. Replaces everything in the app.", size = 12)
     Spacer(Modifier.height(8.dp))
     Btn("Open backup file", small = true) { openJson.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "*/*")) }
-    Spacer(Modifier.height(6.dp)); Note("Moving from Hevy or Strong? Export their CSV (Hevy: Settings → Export data · Strong: Settings → Export) and open it here: your sets come in, main lifts match by name, the rest join your library.", size = 12)
+    Spacer(Modifier.height(6.dp)); Note("Hevy / Strong CSV export: sets come in, main lifts match by name.", size = 12)
     Btn("Import Hevy / Strong CSV", small = true) { openJson.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*")) }
     if (msg.isNotBlank()) { Spacer(Modifier.height(8.dp)); Note(msg, color = P.ink) }
     Spacer(Modifier.height(10.dp))

@@ -179,7 +179,7 @@ fun ProgressScreen(s: Settings) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         KV("${upTo.last().toInt()}", "This week", P.ink, Modifier.weight(1f))
                         KV(ratio?.let { "%.2f".format(it) } ?: "–", "Acute : chronic", if (ratio == null) P.mute else if (ratio in 0.8..1.3) P.ok else if (ratio <= 1.5) P.warn else P.acc, Modifier.weight(1f))
-                        KV(ratio?.let { Adapt.acwrLabel(it) } ?: "needs 2 weeks", "", P.mute, Modifier.weight(1f))
+                        KV(ratio?.let { Adapt.acwrLabel(it) } ?: "–", if (ratio == null) "ratio · 2 wks" else "", P.mute, Modifier.weight(1f))
                     }
                     BarChart(loads.mapIndexed { i, l -> Bar("W${i + 1}", listOf(Math.round(l).toDouble() to (if (i + 1 == cur) P.acc else if (i + 1 < cur) P.run else P.inset))) }, highlight = cur - 1, height = 130)
                     Note("Load = run minutes × intensity + 1.5 per lifted set.", size = 12)
@@ -189,7 +189,7 @@ fun ProgressScreen(s: Settings) {
         }
 
         H2("Weekly check-in", modifier = Modifier.padding(top = 22.dp), key = "weekly-check-in")
-        Note("Fill in every Sunday: the week's average morning weight (3–4 weigh-ins), sleep, energy and soreness. Average protein fills in from the food log.")
+        Note("Sundays: average weight, sleep, energy, soreness.")
         val todayWeek = s.today().week
         var openWeeks by remember { mutableStateOf(setOf(todayWeek)) }
         (1..todayWeek.coerceIn(1, 6)).forEach { w ->
@@ -214,7 +214,7 @@ fun ProgressScreen(s: Settings) {
                     Btn("Quick check-in: ${qw.kg()} kg · sleep ${qs?.let { "%.1f h".format(it) } ?: "–"} · energy 3 · soreness 2" + (avgP?.let { " · protein %.0f g".format(it) } ?: ""), primary = true, small = true) {
                         save { it.copy(avgWeight = qw.kg(), avgSleep = qs?.let { x -> "%.1f".format(x) } ?: it.avgSleep, energy = it.energy.ifBlank { "3" }, soreness = it.soreness.ifBlank { "2" }, avgProtein = it.avgProtein.ifBlank { avgP?.let { x -> "%.0f".format(x) } ?: "" }) }
                     }
-                    Note(if (s.healthWeight != null) "Weight from Health Connect." else "Weight is your setup value — type this week's average if it differs.", size = 11)
+                    if (s.healthWeight != null) Note("Weight from Health Connect.", size = 11)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
                     Labeled("Avg bodyweight (kg)", Modifier.weight(1f)) { Field(row.avgWeight, { v -> save { it.copy(avgWeight = v) } }, decimal = true) }
@@ -225,8 +225,7 @@ fun ProgressScreen(s: Settings) {
                     Labeled("Soreness 1–5", Modifier.weight(1f)) { Field(row.soreness, { v -> save { it.copy(soreness = v) } }, numeric = true) }
                     Labeled("Avg protein (g)", Modifier.weight(1f)) { Field(row.avgProtein, { v -> save { it.copy(avgProtein = v) } }, numeric = true, placeholder = avgP?.let { "%.0f".format(it) } ?: "") }
                 }
-                if (avgP != null && row.avgProtein.isBlank()) Note("From the food log: ${"%.0f".format(avgP)} g a day over ${days.size} logged day${if (days.size == 1) "" else "s"}. Tap Use to fill it in.", size = 12)
-                if (avgP != null && row.avgProtein.isBlank()) { Spacer(Modifier.height(4.dp)); Btn("Use ${"%.0f".format(avgP)} g", small = true) { save { it.copy(avgProtein = "%.0f".format(avgP)) } } }
+                if (avgP != null && row.avgProtein.isBlank()) { Spacer(Modifier.height(4.dp)); Btn("Use ${"%.0f".format(avgP)} g from the food log", small = true) { save { it.copy(avgProtein = "%.0f".format(avgP)) } } }
                 Spacer(Modifier.height(8.dp)); Labeled("Best performance") { Field(row.best, { v -> save { it.copy(best = v) } }, mono = false) }
                 if (row.applied.isNotBlank()) { Spacer(Modifier.height(6.dp)); MonoText("Applied: ${row.applied}", color = P.ok, size = 11) }
             }

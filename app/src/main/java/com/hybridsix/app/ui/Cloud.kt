@@ -139,6 +139,7 @@ fun readiness(s: Settings, soreness: Int?): Readiness.Score {
 /** True when there is anything to score today: a watch reading or a typed morning check. */
 fun Settings.hasReadiness(): Boolean = (healthOn && healthAt > 0) || morning.containsKey(java.time.LocalDate.now().toString())
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun HealthCard(s: Settings, soreness: Int?) {
     val app = App.instance; val ctx = LocalContext.current
@@ -165,7 +166,7 @@ fun HealthCard(s: Settings, soreness: Int?) {
             status == HealthConnectClient.SDK_UNAVAILABLE -> Note("Health Connect isn't available on this phone. Soreness from the check-in still counts.", size = 12)
             status == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> Note("Health Connect needs updating in the Play Store.", size = 12)
             !s.healthOn -> { Btn("Connect Health Connect", primary = true, small = true) { ask.launch(HC_PERMS) }; Note("One-time setup on the phone: Garmin Connect app → More → Settings → Health Connect → turn on, and allow it to write sleep, heart rate, HRV and activities. Then this reads sleep, HRV, resting HR and your runs from there every time the app opens — no exporting.", size = 12) }
-            else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            else -> androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AsyncBtn("Refresh") { val n = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { refreshHealth(ctx) }; if (n > 0) "$n pulled" else null }
                 var needCal by remember { mutableStateOf(false) }
                 LaunchedEffect(s.healthAt) { needCal = runCatching { val g = HealthConnectClient.getOrCreate(ctx).permissionController.getGrantedPermissions(); HC_PERMS.any { it !in g } }.getOrDefault(false) }
