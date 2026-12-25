@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.hybridsix.app.WalkthroughTest" tests="13" failures="0" errors="0" skipped="0" time="123.207" timestamp="2026-12-25T18:58:05" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="today_cantDoIt_skip_andUndo" classname="com.hybridsix.app.WalkthroughTest" time="3.892" />
+  <testcase name="progress_quickCheckIn_saves" classname="com.hybridsix.app.WalkthroughTest" time="3.655" />
+  <testcase name="fuel_search_add_showsInLog" classname="com.hybridsix.app.WalkthroughTest" time="4.205" />
+  <testcase name="setup_changeBodyweight_updatesFuelContext" classname="com.hybridsix.app.WalkthroughTest" time="4.455" />
+  <testcase name="everyPlan_everyTab_renders" classname="com.hybridsix.app.WalkthroughTest" time="77.818" />
+  <testcase name="train_replaceRun_showsTimeCard_andFillsFromWatch" classname="com.hybridsix.app.WalkthroughTest" time="2.2" />
+  <testcase name="onboarding_pickPlan_reachesToday" classname="com.hybridsix.app.WalkthroughTest" time="2.59" />
+  <testcase name="train_markSessionDone_todayShowsComplete" classname="com.hybridsix.app.WalkthroughTest" time="2.558" />
+  <testcase name="today_logWeight_updatesTile" classname="com.hybridsix.app.WalkthroughTest" time="2.457" />
+  <testcase name="library_search_opensGuide" classname="com.hybridsix.app.WalkthroughTest" time="4.153" />
+  <testcase name="flow_replacedRun_done_advances" classname="com.hybridsix.app.WalkthroughTest" time="1.869" />
+  <testcase name="hyrox_everyTab_renders" classname="com.hybridsix.app.WalkthroughTest" time="4.219" />
+  <testcase name="workout_tickSets_finish_summary" classname="com.hybridsix.app.WalkthroughTest" time="7.721" />
+</testsuite>

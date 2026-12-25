@@ -1,0 +1,259 @@
+12-25 18:57:56.227 15514 15535 I TestRunner: started: workout_tickSets_finish_summary(com.hybridsix.app.WalkthroughTest)
+12-25 18:57:56.235 15514 15535 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@ad04b32]
+12-25 18:57:56.237 15514 15535 I UiAutomationPermGranter: Permission: android.permission.POST_NOTIFICATIONS is already granted!
+12-25 18:57:56.238 15514 15535 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-25 18:57:56.325   832   869 D SplashScreenView: Build android.window.SplashScreenView{83db903 V.E...... ......ID 0,0-0,0}
+12-25 18:57:56.325   832   869 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-25 18:57:56.325   832   869 D SplashScreenView: Branding: view: android.view.View{bf8e080 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-25 18:57:56.388  1052  1052 W FrameTracker: Missed App frame:UNKNOWN: 76, 165793, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-25 18:57:56.388  1052  1052 W FrameTracker: Missed SF frame:UNKNOWN: 76, 165793, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-25 18:57:56.389  1052  1052 W FrameTracker: Missing HWUI jank callback for vsyncId: 165793, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-25 18:57:56.389  1052  1052 W FrameTracker: Missed App frame:UNKNOWN: 74, 165808, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-25 18:57:56.389  1052  1052 W FrameTracker: Missed SF frame:UNKNOWN: 74, 165808, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-25 18:57:56.389  1052  1052 W FrameTracker: Missing HWUI jank callback for vsyncId: 165808, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-25 18:57:56.389  1052  1052 W FrameTracker: Missed App frame:UNKNOWN: 74, 165889, 275806295, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-25 18:57:56.389  1052  1052 W FrameTracker: Missed SF frame:UNKNOWN: 74, 165889, 275806295, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-25 18:57:56.389  1052  1052 W FrameTracker: Missed App frame:UNKNOWN: 74, 165941, 171557994, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-25 18:57:56.389  1052  1052 W FrameTracker: Missed SF frame:UNKNOWN: 74, 165941, 171557994, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-25 18:57:56.389  1052  1052 W FrameTracker: Missed App frame:UNKNOWN: 74, 165956, 133633023, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-25 18:57:56.389  1052  1052 W FrameTracker: Missed SF frame:UNKNOWN: 74, 165956, 133633023, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-25 18:57:56.389   405   415 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-25 18:57:56.452 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@49a8956 in: PRE_ON_CREATE
+12-25 18:57:56.452 15514 15514 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was DESTROYED
+12-25 18:57:56.452 15514 15514 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-25 18:57:56.456 15578 15578 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@9b615e5
+12-25 18:57:56.457   522  2223 W InputManager-JNI: Input channel object 'e2bf9f8 com.hybridsix.app.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-25 18:57:56.667 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@49a8956 in: CREATED
+12-25 18:57:56.667 15514 15514 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.hybridsix.app.MainActivity@49a8956
+12-25 18:57:56.667 15514 15514 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.hybridsix.app.MainActivity@49a8956
+12-25 18:57:56.668 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@49a8956 in: STARTED
+12-25 18:57:56.673 15514 15514 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.hybridsix.app.MainActivity@49a8956
+12-25 18:57:56.673 15514 15514 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.hybridsix.app.MainActivity@49a8956
+12-25 18:57:56.674 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@49a8956 in: RESUMED
+12-25 18:57:56.674 15514 15514 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.hybridsix.app.MainActivity@49a8956
+12-25 18:57:56.674 15514 15514 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.hybridsix.app.MainActivity@49a8956
+12-25 18:57:56.834 15514 15514 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-25 18:57:56.905   522   539 W ziparchive: Unable to open '/data/app/~~GzXbxN0_7XNTDpbIysdB7A==/com.hybridsix.app-Qwgo9_GWG0f0b2f06aAwJg==/base.dm': No such file or directory
+12-25 18:57:56.915   832   886 D EGL_emulation: app_time_stats: avg=594.95ms min=17.58ms max=1125.73ms count=3
+12-25 18:57:56.942  1052  1131 I ImeTracker: com.google.android.apps.nexuslauncher:65372b79: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-25 18:57:56.942   522  2232 I ImeTracker: com.google.android.apps.nexuslauncher:65372b79: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 18:57:56.942  1052  2155 D OneSearchSuggestProvider: Shut down the binder channel
+12-25 18:57:56.944   522   539 I ActivityTaskManager: Displayed com.hybridsix.app/.MainActivity for user 0: +661ms
+12-25 18:57:56.947  1722  3343 I PBSessionCacheImpl: Deleted sessionId[7575234316061774] from persistence.
+12-25 18:57:56.950  1052  6893 I IPCThreadState: oneway function results for code 2 on binder at 0x7afa1a3a9850 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-25 18:57:56.966  1722  2411 W SearchServiceCore: Abort, client detached.
+12-25 18:57:56.976   832   868 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@97cf90a
+12-25 18:57:57.012   522  2223 W InputManager-JNI: Input channel object '8de5946 Splash Screen com.hybridsix.app (client)' was disposed without first being removed with the input manager!
+12-25 18:57:57.016   522   881 I ImeTracker: com.hybridsix.app:95bf54f8: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 18:57:57.016   522   881 I ImeTracker: com.hybridsix.app:95bf54f8: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 18:57:57.018  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-25 18:57:57.018  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-25 18:57:57.018  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hybridsix.app fieldId=0 fieldName=null extras=null}, false)
+12-25 18:57:57.018  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-25 18:57:57.018  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-25 18:57:57.132 15514 15514 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-25 18:57:57.132 15514 15514 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-25 18:57:57.185   832   886 D EGL_emulation: app_time_stats: avg=431.64ms min=173.97ms max=721.09ms count=3
+12-25 18:57:57.487 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:57:57.540 15514 15520 I m.hybridsix.app: Compiler allocated 5044KB to compile void com.hybridsix.app.ui.SetTableKt.SetTable(java.util.List, boolean, java.lang.String, java.lang.String, java.lang.String, boolean, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function1, java.lang.String, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, androidx.compose.runtime.Composer, int, int, int)
+12-25 18:57:57.627  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:57:57.628  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:57:57.697 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:57:57.786 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:57:57.876  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:57:57.876  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:57:57.879 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:57:57.913   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:57.937   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:57.961 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:57:57.979   832   886 D EGL_emulation: app_time_stats: avg=151.98ms min=17.43ms max=568.35ms count=7
+12-25 18:57:58.047  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:57:58.047  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:57:58.072   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:58.072   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:58.099 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:57:58.108 15514 15514 I LabHarness: READY
+12-25 18:57:58.120 15514 15563 D EGL_emulation: app_time_stats: avg=63.17ms min=13.59ms max=246.73ms count=18
+12-25 18:57:58.231  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:57:58.231  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:57:58.256   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:58.261   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:58.271 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:57:58.426 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:57:58.441  1520  1586 I ProtoXDBBufferWrapper: ProtoXDBBufferWrapper.flushToStorage():153 Flushed 6 data item(s) to storage.
+12-25 18:57:58.482   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:58.486   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:58.573  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:57:58.573  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:57:58.580 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:57:58.633 15514 15514 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@0@com.hybridsix.app>
+12-25 18:57:58.760  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:57:58.760  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:57:58.791 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:57:58.799   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:58.800   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:58.948  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:57:58.948  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:57:58.966 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:57:58.967   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:58.968   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:58.992   832   886 D EGL_emulation: app_time_stats: avg=84.36ms min=30.37ms max=175.05ms count=12
+12-25 18:57:59.132  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:57:59.132  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:57:59.150 15514 15563 D EGL_emulation: app_time_stats: avg=48.55ms min=13.12ms max=150.76ms count=19
+12-25 18:57:59.151   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:59.155   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:59.195 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:57:59.329  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:57:59.329  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:57:59.361   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:59.362   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:59.375 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:57:59.485 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:57:59.599   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:59.600   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:59.666  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:57:59.666  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:57:59.677 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:57:59.823  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:57:59.823  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:57:59.862   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:57:59.863   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:00.007  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:58:00.007  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:58:00.033   832   886 D EGL_emulation: app_time_stats: avg=103.77ms min=43.46ms max=177.33ms count=10
+12-25 18:58:00.046 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:58:00.048  1593  2062 I AiAiEcho: Predicting[0]:
+12-25 18:58:00.048  1593  2062 I AiAiEcho: EchoTargets:
+12-25 18:58:00.048  1593  2062 I AiAiEcho: Filtered by AiAi flag check:
+12-25 18:58:00.048  1593  2062 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-25 18:58:00.048  1593  2062 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-25 18:58:00.051   832   832 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 18:58:00.059   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:00.060   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:00.153 15514 15563 D EGL_emulation: app_time_stats: avg=53.91ms min=17.67ms max=120.36ms count=18
+12-25 18:58:00.153 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:58:00.194  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:58:00.194  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:58:00.223   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:00.224   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:00.417 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:58:00.445   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:00.449   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:00.460  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:58:00.461  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:58:00.592  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:58:00.595  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:58:00.624 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:58:00.627   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:00.628   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:00.812  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:58:00.813  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:58:00.823   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:00.824   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:00.826 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:58:00.976 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:58:01.001  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:58:01.001  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:58:01.039   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:01.040   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:01.058   832   886 D EGL_emulation: app_time_stats: avg=72.07ms min=2.68ms max=203.92ms count=14
+12-25 18:58:01.154 15514 15563 D EGL_emulation: app_time_stats: avg=48.16ms min=11.20ms max=80.95ms count=20
+12-25 18:58:01.234   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:01.235   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:01.268  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:58:01.269  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:58:01.354 15514 15520 I m.hybridsix.app: JIT allocated 67KB for compiled code of void com.hybridsix.app.ui.DayFlowKt.DayFlowScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:58:01.354 15514 15520 I m.hybridsix.app: Compiler allocated 9645KB to compile void com.hybridsix.app.ui.DayFlowKt.DayFlowScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:58:01.356 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:58:01.415 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:58:01.457  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:58:01.457  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:58:01.490   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:01.490   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:01.522 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:58:01.586  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:58:01.586  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:58:01.623   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:01.624   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:01.798 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:58:01.823   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:01.823   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:01.840  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:58:01.841  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:58:01.953 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:58:01.987  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:58:01.988  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:58:02.019   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:02.020   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:02.111 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:58:02.140  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:58:02.140  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:58:02.163   832   886 D EGL_emulation: app_time_stats: avg=85.00ms min=16.36ms max=173.74ms count=13
+12-25 18:58:02.169   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:02.171   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:02.215 15514 15563 D EGL_emulation: app_time_stats: avg=51.89ms min=16.29ms max=88.63ms count=20
+12-25 18:58:02.251 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:58:02.383   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:02.384   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:02.399  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:58:02.400  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:58:02.553  1593  2094 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-25 18:58:02.553  1593  2094 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-25 18:58:02.573 15514 15520 I m.hybridsix.app: Method exceeds compiler instruction limit: 19448 in void com.hybridsix.app.ui.WorkoutScreenKt.WorkoutScreen(com.hybridsix.app.data.Settings, int, com.hybridsix.engine.Weekday, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 18:58:02.606   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:02.607   832   883 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-25 18:58:02.866   832   869 D SplashScreenView: Build android.window.SplashScreenView{a0bdadb V.E...... ......ID 0,0-0,0}
+12-25 18:58:02.866   832   869 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-25 18:58:02.866   832   869 D SplashScreenView: Branding: view: android.view.View{41d1978 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-25 18:58:02.880 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@49a8956 in: PAUSED
+12-25 18:58:02.880 15514 15514 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.hybridsix.app.MainActivity@49a8956
+12-25 18:58:02.880 15514 15514 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.hybridsix.app.MainActivity@49a8956
+12-25 18:58:02.901   405   405 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-25 18:58:03.001 15578 15597 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-25 18:58:03.128  1052  1087 W System  : A resource failed to call release.
+12-25 18:58:03.128  1052  1087 W System  : A resource failed to call release.
+12-25 18:58:03.128  1052  1087 W System  : A resource failed to call release.
+12-25 18:58:03.128  1052  1087 W System  : A resource failed to call release.
+12-25 18:58:03.128  1052  1087 W System  : A resource failed to call release.
+12-25 18:58:03.128  1052  1087 W System  : A resource failed to call release.
+12-25 18:58:03.128  1052  1087 W System  : A resource failed to call release.
+12-25 18:58:03.128  1052  1087 W System  : A resource failed to call release.
+12-25 18:58:03.215   832   886 D EGL_emulation: app_time_stats: avg=104.74ms min=19.34ms max=406.61ms count=10
+12-25 18:58:03.350   832   886 D EGL_emulation: app_time_stats: avg=6164.71ms min=6164.71ms max=6164.71ms count=1
+12-25 18:58:03.362   522   539 W ziparchive: Unable to open '/data/app/~~TCpR_sb6o7yTGkt2JGW50w==/com.hybridsix.app.test-Ydxf8BXqStU_4l7odxaL3w==/base.dm': No such file or directory
+12-25 18:58:03.363   522   539 I ActivityTaskManager: Displayed com.hybridsix.app.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +494ms
+12-25 18:58:03.379   832   868 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@134aa42
+12-25 18:58:03.384   405   405 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-25 18:58:03.396   522  1942 W InputManager-JNI: Input channel object 'd4c137b Splash Screen com.hybridsix.app.test (client)' was disposed without first being removed with the input manager!
+12-25 18:58:03.427 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@49a8956 in: STOPPED
+12-25 18:58:03.428 15514 15514 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.hybridsix.app.MainActivity@49a8956
+12-25 18:58:03.428 15514 15514 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.hybridsix.app.MainActivity@49a8956
+12-25 18:58:03.438 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@49a8956 in: DESTROYED
+12-25 18:58:03.438 15514 15514 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-25 18:58:03.438 15514 15514 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-25 18:58:03.439 15514 15514 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@9eeb59f
+12-25 18:58:03.453   522  1941 W InputManager-JNI: Input channel object '520ae64 com.hybridsix.app/com.hybridsix.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 18:58:03.544   522  1608 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-25 18:58:03.547  1052  2155 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=481, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@3752059
+12-25 18:58:03.572  1722  2411 I A       : Using proto config with mendel
+12-25 18:58:03.572  1722  2411 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-25 18:58:03.574  1722  1722 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-25 18:58:03.582  1722  2411 I A       : Using proto config with mendel
+12-25 18:58:03.583  1593  2062 I AiAiEcho: Predicting[0]:
+12-25 18:58:03.598  1593  2062 I AiAiEcho: EchoTargets:
+12-25 18:58:03.598  1593  2062 I AiAiEcho: Filtered by AiAi flag check:
+12-25 18:58:03.598  1593  2062 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-25 18:58:03.607  1593  2062 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-25 18:58:03.624   522  1942 I ImeTracker: com.google.android.apps.nexuslauncher:d9c58f2: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 18:58:03.624   522  1942 I ImeTracker: com.google.android.apps.nexuslauncher:d9c58f2: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 18:58:03.625  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-25 18:58:03.625  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-25 18:58:03.625  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-25 18:58:03.625  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-25 18:58:03.625  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-25 18:58:03.743   522   531 I system_server: NativeAlloc concurrent copying GC freed 246550(8003KB) AllocSpace objects, 7(128KB) LOS objects, 48% free, 25MB/49MB, paused 47us,43us total 361.989ms
+12-25 18:58:03.745   522   532 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.am.ActivityManagerService$14
+12-25 18:58:03.745   522   532 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-25 18:58:03.974 15514 15535 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@ad04b32]
+12-25 18:58:03.978 15514 15535 I TestRunner: finished: workout_tickSets_finish_summary(com.hybridsix.app.WalkthroughTest)

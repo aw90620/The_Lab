@@ -1,0 +1,224 @@
+12-25 18:56:01.893 15514 15535 I TestRunner: started: today_cantDoIt_skip_andUndo(com.hybridsix.app.WalkthroughTest)
+12-25 18:56:01.907 15514 15535 W FileTestStorage: Output properties is not supported.
+12-25 18:56:01.908 15514 15535 I Tracing : Tracer added: class androidx.test.platform.tracing.AndroidXTracer
+12-25 18:56:01.911 15514 15514 D EventInjectionStrategy: Creating injection strategy with input manager.
+12-25 18:56:01.911 15514 15514 W m.hybridsix.app: Accessing hidden method Landroid/hardware/input/InputManager;->getInstance()Landroid/hardware/input/InputManager; (unsupported, reflection, allowed)
+12-25 18:56:01.912 15514 15514 W m.hybridsix.app: Accessing hidden method Landroid/hardware/input/InputManager;->injectInputEvent(Landroid/view/InputEvent;I)Z (unsupported, reflection, allowed)
+12-25 18:56:01.912 15514 15514 W m.hybridsix.app: Accessing hidden field Landroid/hardware/input/InputManager;->INJECT_INPUT_EVENT_MODE_WAIT_FOR_FINISH:I (unsupported, reflection, allowed)
+12-25 18:56:01.915 15514 15514 W m.hybridsix.app: Accessing hidden method Landroid/os/MessageQueue;->next()Landroid/os/Message; (unsupported, reflection, allowed)
+12-25 18:56:01.915 15514 15514 W m.hybridsix.app: Accessing hidden field Landroid/os/MessageQueue;->mMessages:Landroid/os/Message; (unsupported, reflection, allowed)
+12-25 18:56:01.915 15514 15514 W m.hybridsix.app: Accessing hidden method Landroid/os/Message;->recycleUnchecked()V (unsupported, reflection, allowed)
+12-25 18:56:01.915 15514 15535 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@4feeea8]
+12-25 18:56:01.920 15514 15535 I UiAutomation: Initialized for user 0 on display 0
+12-25 18:56:01.927  1593  6929 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-25 18:56:01.929 15514 15562 V UiAutomation: Init UiAutomation@fd08443[id=1, displayId=0, flags=0]
+12-25 18:56:01.935  1593  2062 I AiAiEcho: Predicting[0]:
+12-25 18:56:01.935  1593  2062 I AiAiEcho: EchoTargets:
+12-25 18:56:01.935  1593  2062 I AiAiEcho: Filtered by AiAi flag check:
+12-25 18:56:01.935  1593  2062 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-25 18:56:01.935  1593  2062 I AiAiEcho: Predicting[0]:
+12-25 18:56:01.935  1593  2062 I AiAiEcho: EchoTargets:
+12-25 18:56:01.935  1593  2062 I AiAiEcho: Filtered by AiAi flag check:
+12-25 18:56:01.937  1593  2062 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-25 18:56:01.937  1593  2062 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-25 18:56:01.938  1593  2062 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-25 18:56:01.961   832   832 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 18:56:01.962  1722  2181 I A       : NGA disabled since it's running Panthera and at least one a11y feature is on.
+12-25 18:56:01.964 15514 15535 I UiAutomationPermGranter: Attempting to grant android.permission.POST_NOTIFICATIONS to com.hybridsix.app
+12-25 18:56:01.965  1722  2181 I A       : Nga state changed to NgaStateDetails{state=DISABLED, isSpecialExperience=false}
+12-25 18:56:01.978 15514 15535 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-25 18:56:02.013  1609  5172 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-25 18:56:02.013  1609  5172 I A       : [Memory] eligibility: StashEligibility{4}
+12-25 18:56:02.020  1609  2148 I A       : Unsubscribed to apa or classic variant change.
+12-25 18:56:02.021   978 15549 D NetworkMonitor/101: PROBE_HTTPS https://www.google.com/generate_204 time=183ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Alt-Svc=[h3=":443"; ma=2592000,h3-29=":443"; ma=2592000], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Fri, 25 Dec 2026 18:56:02 GMT], X-Android-Received-Millis=[1798224962020], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798224961964]}
+12-25 18:56:02.030   978 15548 D NetworkMonitor/101: isCaptivePortal: isSuccessful()=true isPortal()=false RedirectUrl=null isPartialConnectivity()=false Time=213ms
+12-25 18:56:02.032   832   869 D SplashScreenView: Build android.window.SplashScreenView{f7afcad V.E...... ......ID 0,0-0,0}
+12-25 18:56:02.032   832   869 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-25 18:56:02.032   832   869 D SplashScreenView: Branding: view: android.view.View{b287be2 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-25 18:56:02.045   405   405 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-25 18:56:02.073 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@6061fa2 in: PRE_ON_CREATE
+12-25 18:56:02.073 15514 15514 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-25 18:56:02.098   522   764 D ConnectivityService: [101 WIFI] validation passed
+12-25 18:56:02.159  1052  1740 D EGL_emulation: app_time_stats: avg=438.57ms min=8.08ms max=1679.48ms count=4
+12-25 18:56:02.176 15514 15566 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-25 18:56:02.177 15514 15566 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-25 18:56:02.179 15514 15566 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-25 18:56:02.378   832   886 D EGL_emulation: app_time_stats: avg=68124.34ms min=68124.34ms max=68124.34ms count=1
+12-25 18:56:02.468 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@6061fa2 in: CREATED
+12-25 18:56:02.468 15514 15514 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.hybridsix.app.MainActivity@6061fa2
+12-25 18:56:02.472 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@6061fa2 in: STARTED
+12-25 18:56:02.479 15514 15514 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.hybridsix.app.MainActivity@6061fa2
+12-25 18:56:02.486 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@6061fa2 in: RESUMED
+12-25 18:56:02.486 15514 15514 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.hybridsix.app.MainActivity@6061fa2
+12-25 18:56:02.492 15514 15514 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10193; state: DISABLED
+12-25 18:56:02.494 15514 15514 W OpenGLRenderer: Unknown dataspace 0
+12-25 18:56:02.533   832   886 D EGL_emulation: app_time_stats: avg=2402.79ms min=2402.79ms max=2402.79ms count=1
+12-25 18:56:02.600  1018  1018 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 18:56:02.600  1018  1018 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 18:56:02.601  1036  1036 D CarrierSvcBindHelper: onPackageModified: com.hybridsix.app
+12-25 18:56:02.607   522   611 I RoleService: Granting default roles...
+12-25 18:56:02.609  1036  1036 D CarrierSvcBindHelper: No carrier app for: 0
+12-25 18:56:02.618 15181 15335 I PermissionControllerServiceImpl: Updating user sensitive for uid 10193
+12-25 18:56:02.643  1036  1344 D ImsResolver: maybeAddedImsService, packageName: com.hybridsix.app
+12-25 18:56:02.658   522   621 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-25 18:56:02.660   832   832 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-25 18:56:02.662   832   832 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-25 18:56:02.668 15181 15405 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-25 18:56:02.670 15181 15405 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-25 18:56:02.670   832   883 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-25 18:56:02.673 15181 15405 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-25 18:56:02.673   832   883 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-25 18:56:02.674 15181 15405 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-25 18:56:02.675   832   883 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-25 18:56:02.679   832   883 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-25 18:56:02.690   832   883 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-25 18:56:02.694   832   883 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-25 18:56:02.704   832   883 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-25 18:56:02.726   832   883 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-25 18:56:02.728   405   631 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10193 pid=0
+12-25 18:56:02.728   405   631 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10193 => denied (113 us)
+12-25 18:56:02.728   405   631 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10193 pid=0
+12-25 18:56:02.729   405   631 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10193 => denied (821 us)
+12-25 18:56:02.729   405   898 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10193 pid=15514
+12-25 18:56:02.729   405   898 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10193 => denied (235 us)
+12-25 18:56:02.729   405   898 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10193 pid=15514
+12-25 18:56:02.729   405   898 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10193 => denied (175 us)
+12-25 18:56:02.729   405   631 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10193 pid=0
+12-25 18:56:02.729   405   631 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10193 => denied (657 us)
+12-25 18:56:02.756   832   883 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-25 18:56:02.756   832   883 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-25 18:56:02.757   832   883 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-25 18:56:02.760  1593  1593 I AiAiEcho: AppFetcherImpl onPackageChanged com.hybridsix.app.
+12-25 18:56:02.761  1593 15417 I AiAiEcho: AppIndexer Package:[com.hybridsix.app] UserProfile:[0] Enabled:[true].
+12-25 18:56:02.762  1593 15417 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.hybridsix.app], userId:[0], reason:[package is updated.].
+12-25 18:56:02.770 15514 15563 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-25 18:56:02.785   138   138 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-25 18:56:02.786 15514 15563 I Gralloc4: mapper 4.x is not supported
+12-25 18:56:02.907   522  2228 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10193 pid=0
+12-25 18:56:02.908   522  2228 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10193 => denied (177 us)
+12-25 18:56:02.908   522  2228 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10193 pid=0
+12-25 18:56:02.908   522  2228 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10193 => denied (101 us)
+12-25 18:56:02.908   522  2228 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10193 pid=0
+12-25 18:56:02.908   522  2228 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10193 => denied (92 us)
+12-25 18:56:02.912   522   539 W ziparchive: Unable to open '/data/app/~~GzXbxN0_7XNTDpbIysdB7A==/com.hybridsix.app-Qwgo9_GWG0f0b2f06aAwJg==/base.dm': No such file or directory
+12-25 18:56:02.915  1018  1357 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-25 18:56:02.915  1018  1357 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-25 18:56:02.916   522   539 I ActivityTaskManager: Displayed com.hybridsix.app/.MainActivity for user 0: +918ms
+12-25 18:56:02.930   832   868 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@2f7b6a9
+12-25 18:56:02.943   522  1867 W InputManager-JNI: Input channel object '33e3d99 Splash Screen com.hybridsix.app (client)' was disposed without first being removed with the input manager!
+12-25 18:56:02.947  1722  3344 I PBSessionCacheImpl: Deleted sessionId[7575234316061730] from persistence.
+12-25 18:56:02.948   522  1161 I ImeTracker: com.hybridsix.app:7f4ecab3: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 18:56:02.948   522  1161 I ImeTracker: com.hybridsix.app:7f4ecab3: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 18:56:02.960  1722  2411 W SearchServiceCore: Abort, client detached.
+12-25 18:56:02.961  1052  2155 D OneSearchSuggestProvider: Shut down the binder channel
+12-25 18:56:02.962  1052  1669 I IPCThreadState: oneway function results for code 2 on binder at 0x7afa1a393980 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-25 18:56:02.963  1052  1131 I ImeTracker: com.google.android.apps.nexuslauncher:7064d534: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-25 18:56:02.963  1052  1131 I ImeTracker: com.google.android.apps.nexuslauncher:7064d534: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-25 18:56:02.972  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-25 18:56:02.980  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-25 18:56:02.980  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hybridsix.app fieldId=0 fieldName=null extras=null}, false)
+12-25 18:56:02.980  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-25 18:56:02.996  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-25 18:56:03.130  5717  6608 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-25 18:56:03.131  5717  6608 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-25 18:56:03.138  5717 15497 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-25 18:56:03.147  5717 15498 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-25 18:56:03.161  5719  5821 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-25 18:56:03.165  5719  5821 I Icing   : Indexing done com.google.android.gms-apps
+12-25 18:56:03.415  1722  3343 W A       : [Download] response code: 400
+12-25 18:56:03.429  1018  1357 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-25 18:56:03.429  1018  1357 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-25 18:56:03.430  5717  5745 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-25 18:56:03.430  5717  5745 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-25 18:56:03.431  5717  5745 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-25 18:56:03.434  5717  5745 I FontLog : Pulling font file for id = 77, cache size = 7 [CONTEXT service_id=132 ]
+12-25 18:56:03.439  5717  5745 I FontLog : Pulling font file for id = 77, cache size = 7 [CONTEXT service_id=132 ]
+12-25 18:56:03.973   832   832 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-25 18:56:04.176 15514 15526 I OpenGLRenderer: Davey! duration=868ms; Flags=0, FrameTimelineVsyncId=125004, IntendedVsync=1056980559026, Vsync=1057130559020, InputEventId=0, HandleInputStart=1057136730337, AnimationStart=1057136732034, PerformTraversalsStart=1057136733216, DrawStart=1057137956790, FrameDeadline=1056997225692, FrameInterval=1057136610750, FrameStartTime=16666666, SyncQueued=1057182768261, SyncStart=1057182784474, IssueDrawCommandsStart=1057182855275, SwapBuffers=1057769841992, FrameCompleted=1057848851894, DequeueBufferDuration=3519, QueueBufferDuration=135312, GpuCompleted=1057848851894, SwapBuffersCompleted=1057843004871, DisplayPresentTime=0, CommandSubmissionCompleted=1057769841992,
+12-25 18:56:04.181 15514 15514 I Choreographer: Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-25 18:56:04.264 15514 15514 I LabHarness: READY
+12-25 18:56:04.723 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@6061fa2 in: PAUSED
+12-25 18:56:04.724 15514 15514 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.hybridsix.app.MainActivity@6061fa2
+12-25 18:56:04.730   832   869 D SplashScreenView: Build android.window.SplashScreenView{a8350f2 V.E...... ......ID 0,0-0,0}
+12-25 18:56:04.730   832   869 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-25 18:56:04.730   832   869 D SplashScreenView: Branding: view: android.view.View{9bf6343 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-25 18:56:04.734   405   405 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-25 18:56:04.735   338   338 D Zygote  : Forked child process 15578
+12-25 18:56:04.766 15578 15578 I ridsix.app.test: Late-enabling -Xcheck:jni
+12-25 18:56:04.794 15578 15578 I ridsix.app.test: Using CollectorTypeCC GC.
+12-25 18:56:04.795 15578 15578 W ridsix.app.test: Unexpected CPU variant for x86: x86_64.
+12-25 18:56:04.795 15578 15578 W ridsix.app.test: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-25 18:56:04.808   832   886 D EGL_emulation: app_time_stats: avg=447.45ms min=3.87ms max=1790.29ms count=5
+12-25 18:56:04.812   427   443 I adbd    : jdwp connection from 15578
+12-25 18:56:04.835 15578 15578 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10194; state: ENABLED
+12-25 18:56:04.839 15578 15578 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10194; state: ENABLED
+12-25 18:56:04.858 15578 15578 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-25 18:56:04.860 15578 15578 D nativeloader: Configuring clns-6 for other apk /system/framework/android.test.mock.jar. target_sdk_version=36, uses_libraries=ALL, library_path=/data/app/~~TCpR_sb6o7yTGkt2JGW50w==/com.hybridsix.app.test-Ydxf8BXqStU_4l7odxaL3w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.hybridsix.app.test
+12-25 18:56:04.863 15578 15578 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-25 18:56:04.867 15578 15578 D nativeloader: Configuring clns-7 for other apk /system/framework/android.test.runner.jar. target_sdk_version=36, uses_libraries=ALL, library_path=/data/app/~~TCpR_sb6o7yTGkt2JGW50w==/com.hybridsix.app.test-Ydxf8BXqStU_4l7odxaL3w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.hybridsix.app.test
+12-25 18:56:04.872 15578 15578 W ziparchive: Unable to open '/data/app/~~TCpR_sb6o7yTGkt2JGW50w==/com.hybridsix.app.test-Ydxf8BXqStU_4l7odxaL3w==/base.dm': No such file or directory
+12-25 18:56:04.872 15578 15578 W ziparchive: Unable to open '/data/app/~~TCpR_sb6o7yTGkt2JGW50w==/com.hybridsix.app.test-Ydxf8BXqStU_4l7odxaL3w==/base.dm': No such file or directory
+12-25 18:56:04.909   832   886 D EGL_emulation: app_time_stats: avg=1265.26ms min=690.08ms max=1840.44ms count=2
+12-25 18:56:04.917 15578 15578 D nativeloader: Configuring clns-8 for other apk /data/app/~~TCpR_sb6o7yTGkt2JGW50w==/com.hybridsix.app.test-Ydxf8BXqStU_4l7odxaL3w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~TCpR_sb6o7yTGkt2JGW50w==/com.hybridsix.app.test-Ydxf8BXqStU_4l7odxaL3w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.hybridsix.app.test
+12-25 18:56:04.930 15578 15578 V GraphicsEnvironment: Currently set values for:
+12-25 18:56:04.931 15578 15578 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-25 18:56:04.931 15578 15578 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-25 18:56:04.932 15578 15578 V GraphicsEnvironment: ANGLE GameManagerService for com.hybridsix.app.test: false
+12-25 18:56:04.932 15578 15578 V GraphicsEnvironment: com.hybridsix.app.test is not listed in per-application setting
+12-25 18:56:04.932 15578 15578 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-25 18:56:04.940 15578 15599 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-25 18:56:04.941 15578 15599 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-25 18:56:04.943 15578 15599 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-25 18:56:04.970 15578 15578 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10194; state: DISABLED
+12-25 18:56:04.972 15578 15578 W OpenGLRenderer: Unknown dataspace 0
+12-25 18:56:04.975  1018  1357 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-25 18:56:04.975  1018  1357 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-25 18:56:04.996   405   569 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10194 pid=0
+12-25 18:56:04.996   405   569 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10194 => denied (237 us)
+12-25 18:56:04.996   405   569 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10194 pid=0
+12-25 18:56:04.996   405   569 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10194 => denied (282 us)
+12-25 18:56:04.996   405   569 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10194 pid=0
+12-25 18:56:04.996   405   569 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10194 => denied (225 us)
+12-25 18:56:04.997   405   631 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10194 pid=15578
+12-25 18:56:04.997   405   631 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10194 => denied (451 us)
+12-25 18:56:05.008 15578 15597 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-25 18:56:05.017   405   405 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-25 18:56:05.026 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@6061fa2 in: STOPPED
+12-25 18:56:05.029   138   138 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-25 18:56:05.030 15578 15597 I Gralloc4: mapper 4.x is not supported
+12-25 18:56:05.030 15514 15514 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.hybridsix.app.MainActivity@6061fa2
+12-25 18:56:05.032  1018  1357 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-25 18:56:05.032  1018  1357 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-25 18:56:05.073 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@6061fa2 in: DESTROYED
+12-25 18:56:05.074 15514 15514 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-25 18:56:05.080 15514 15514 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@3bf10ea
+12-25 18:56:05.199   522  2232 W InputManager-JNI: Input channel object '67f88c3 com.hybridsix.app/com.hybridsix.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 18:56:05.204   522   535 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10194 pid=0
+12-25 18:56:05.205   522   535 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10194 => denied (911 us)
+12-25 18:56:05.205   522   535 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10194 pid=0
+12-25 18:56:05.205   522   535 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10194 => denied (354 us)
+12-25 18:56:05.206   522   535 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10194 pid=0
+12-25 18:56:05.206   522   535 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10194 => denied (138 us)
+12-25 18:56:05.232   522  1608 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-25 18:56:05.236  1052  2155 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=313, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@7f0d851
+12-25 18:56:05.245  1593  2062 I AiAiEcho: Predicting[0]:
+12-25 18:56:05.245  1593  2062 I AiAiEcho: EchoTargets:
+12-25 18:56:05.245  1593  2062 I AiAiEcho: Filtered by AiAi flag check:
+12-25 18:56:05.245  1593  2062 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-25 18:56:05.245  1593  2062 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-25 18:56:05.275  1722  1722 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-25 18:56:05.287  1722  2411 I A       : Using proto config with mendel
+12-25 18:56:05.288  1722  2411 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-25 18:56:05.309  1722  2411 I A       : Using proto config with mendel
+12-25 18:56:05.525   832   868 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@ff18a3e
+12-25 18:56:05.526   522  2231 W InputManager-JNI: Input channel object '42b17b0 Splash Screen com.hybridsix.app.test (client)' was disposed without first being removed with the input manager!
+12-25 18:56:05.602  1052  1085 I s.nexuslauncher: NativeAlloc concurrent copying GC freed 46084(1780KB) AllocSpace objects, 20(1292KB) LOS objects, 49% free, 5874KB/11MB, paused 51.171ms,10us total 189.121ms
+12-25 18:56:05.729   522  2231 I ImeTracker: com.google.android.apps.nexuslauncher:f2627c94: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 18:56:05.729   522  2231 I ImeTracker: com.google.android.apps.nexuslauncher:f2627c94: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 18:56:05.739 15514 15535 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@4feeea8]
+12-25 18:56:05.740  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-25 18:56:05.740  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-25 18:56:05.741  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-25 18:56:05.741  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-25 18:56:05.741  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-25 18:56:05.801 15514 15535 I TestRunner: finished: today_cantDoIt_skip_andUndo(com.hybridsix.app.WalkthroughTest)

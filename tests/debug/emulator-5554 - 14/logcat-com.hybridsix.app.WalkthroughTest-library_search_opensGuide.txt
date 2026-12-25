@@ -1,0 +1,298 @@
+12-25 18:57:45.962 15514 15535 I TestRunner: started: library_search_opensGuide(com.hybridsix.app.WalkthroughTest)
+12-25 18:57:45.966 15514 15535 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@b911491]
+12-25 18:57:45.967 15514 15535 I UiAutomationPermGranter: Permission: android.permission.POST_NOTIFICATIONS is already granted!
+12-25 18:57:45.983 15514 15535 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-25 18:57:46.093   832   869 D SplashScreenView: Build android.window.SplashScreenView{642e679 V.E...... ......ID 0,0-0,0}
+12-25 18:57:46.093   832   869 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-25 18:57:46.093   832   869 D SplashScreenView: Branding: view: android.view.View{74b2fbe G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-25 18:57:46.152   405   405 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-25 18:57:46.193 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@52fe485 in: PRE_ON_CREATE
+12-25 18:57:46.193 15514 15514 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-25 18:57:46.234   832   886 D EGL_emulation: app_time_stats: avg=450.01ms min=322.28ms max=518.50ms count=3
+12-25 18:57:46.245 15578 15578 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@8bc11fa
+12-25 18:57:46.329   522  2232 W InputManager-JNI: Input channel object 'ddcfd61 com.hybridsix.app.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-25 18:57:46.745 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@52fe485 in: CREATED
+12-25 18:57:46.745 15514 15514 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.hybridsix.app.MainActivity@52fe485
+12-25 18:57:46.750 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@52fe485 in: STARTED
+12-25 18:57:46.751 15514 15514 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.hybridsix.app.MainActivity@52fe485
+12-25 18:57:46.751 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@52fe485 in: RESUMED
+12-25 18:57:46.751 15514 15514 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.hybridsix.app.MainActivity@52fe485
+12-25 18:57:46.794 15514 15514 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-25 18:57:46.836   832   886 D EGL_emulation: app_time_stats: avg=388.01ms min=3.92ms max=1127.11ms count=4
+12-25 18:57:46.893   522   539 W ziparchive: Unable to open '/data/app/~~GzXbxN0_7XNTDpbIysdB7A==/com.hybridsix.app-Qwgo9_GWG0f0b2f06aAwJg==/base.dm': No such file or directory
+12-25 18:57:46.898   522   539 I ActivityTaskManager: Displayed com.hybridsix.app/.MainActivity for user 0: +828ms
+12-25 18:57:46.905  1052  2155 D OneSearchSuggestProvider: Shut down the binder channel
+12-25 18:57:46.910  1052 13958 I IPCThreadState: oneway function results for code 2 on binder at 0x7afa1a3b09f0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-25 18:57:46.911  1722  3347 I PBSessionCacheImpl: Deleted sessionId[7575234316061771] from persistence.
+12-25 18:57:46.913   522   536 I ImeTracker: com.hybridsix.app:fa259101: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 18:57:46.915   522   536 I ImeTracker: com.hybridsix.app:fa259101: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 18:57:46.918  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-25 18:57:46.924  1052  1131 I ImeTracker: com.google.android.apps.nexuslauncher:543edb1d: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-25 18:57:46.925   522   536 I ImeTracker: com.google.android.apps.nexuslauncher:543edb1d: onCancelled at PHASE_SERVER_CLIENT_FOCUSED
+12-25 18:57:46.927  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-25 18:57:46.928  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hybridsix.app fieldId=0 fieldName=null extras=null}, false)
+12-25 18:57:46.928  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-25 18:57:46.928   832   868 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@8c21e58
+12-25 18:57:46.929   522   536 W InputManager-JNI: Input channel object '5ab4dd2 Splash Screen com.hybridsix.app (client)' was disposed without first being removed with the input manager!
+12-25 18:57:46.930  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-25 18:57:46.944  1722  2411 W SearchServiceCore: Abort, client detached.
+12-25 18:57:47.204  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-25 18:57:47.205  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-25 18:57:47.205  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x8001(Normal) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.hybridsix.app fieldId=-1 fieldName=null extras=Bundle[mParcelledData.dataSize=404]}, false)
+12-25 18:57:47.205  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-25 18:57:47.205  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-25 18:57:47.206  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x8001(Normal) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.hybridsix.app fieldId=-1 fieldName=null extras=Bundle[mParcelledData.dataSize=404]}, true)
+12-25 18:57:47.206  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-25 18:57:47.206  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-25 18:57:47.206  1520  1520 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-25 18:57:47.207 15514 15514 I ImeTracker: com.hybridsix.app:44b9c633: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-25 18:57:47.207 15514 15514 D InsetsController: show(ime(), fromIme=false)
+12-25 18:57:47.208 15514 15514 D InputMethodManager: showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{46b85d7 VFED..... .F....ID 0,0-1080,2209 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT_BY_INSETS_API
+12-25 18:57:47.212  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x8001(Normal) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.hybridsix.app fieldId=-1 fieldName=null extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}]}, false)
+12-25 18:57:47.213  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-25 18:57:47.213  1520  1520 W ModuleManager: ModuleManager.loadModule():450 Module erj is not available
+12-25 18:57:47.214  1520  1586 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-25 18:57:47.220 15514 15514 I ImeTracker: com.hybridsix.app:f229bdfb: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-25 18:57:47.221 15514 15514 D InputMethodManager: showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{46b85d7 VFED..... .F....ID 0,0-1080,2209 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-25 18:57:47.222  1520  1520 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-25 18:57:47.222  1520  1520 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x8001(Normal) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.hybridsix.app fieldId=-1 fieldName=null extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}], IncognitoMode = false, DeviceLocked = false
+12-25 18:57:47.223  1520  1520 I Delight5Facilitator: Delight5Facilitator.initializeForIme():777 initializeForIme() : Locale = [en_US], layout = qwerty
+12-25 18:57:47.226  1520  1520 I Delight5Facilitator: Delight5Facilitator.resetDecoder():954 resetDecoder() : Locale = [en_US]
+12-25 18:57:47.228  1520  1520 I Delight5Decoder: Delight5DecoderWrapper.createOrResetDecoder():341 Decoder reset
+12-25 18:57:47.233  1520  1531 I putmethod.latin: JIT allocated 52KB for compiled code of mzo hod.d(java.util.List)
+12-25 18:57:47.305  1520  1520 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.cancelShutdown():55 cancelShutdown()
+12-25 18:57:47.306  1520  1520 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.syncLanguagePacks():67 syncLanguagePacks()
+12-25 18:57:47.306  1520  1782 I MainLanguageModelLoader: MainLanguageModelLoader.call():145 Running LM loader for [en_US]
+12-25 18:57:47.306  1520  1782 I DelightDataFileManagerLanguageModelProvider: DelightDataFileManagerLanguageModelProvider.fetchLanguageModel():73 find data en-840 delight
+12-25 18:57:47.310  1520 15642 I SuperDelight: SuperDelightManager.initializeBundledDelightSuperpacks():376 initializeBundledDelightSuperpacks()
+12-25 18:57:47.310  1520  1782 I LmManager: LmManager.asyncUpdateEnabledLanguageModels():90 asyncUpdateEnabledLanguageModels()
+12-25 18:57:47.310  1520  1782 I SuperDelight: SuperDelightManager.initializeDelightSuperpacks():340 initializeDelightSuperpacks()
+12-25 18:57:47.310  1520  1782 I SuperDelight: SuperDelightManager.getDelightMetadataUriAndVersion():1011 getDelightMetadataUriAndVersion(): Phenotype : 2023020919 : https://www.gstatic.com/android/keyboard/dictionarypack/Omei-normal/metadata.json
+12-25 18:57:47.310  1520  1782 I SuperDelight: SuperDelightAppsSuperpacksManager.initializeDelightAppsSuperpacks():92 initializeDelightAppsSuperpacks()
+12-25 18:57:47.310  1520  1782 I SuperDelight: SuperDelightManager.initializeOverridesSuperpacks():402 initializeOverridesSuperpacks()
+12-25 18:57:47.313  1520  1520 I LatinIme: LatinIme.updateEnableInlineSuggestionsOnDecoderSideFlags():1003 inline flag updated to:false
+12-25 18:57:47.314  1520 15639 I SpeechFactory: SpeechRecognitionFactory.maybeScheduleAutoPackDownloadForFallback():205 maybeScheduleAutoPackDownloadForFallback()
+12-25 18:57:47.314  1520  1782 I DelightDataFileManagerLanguageModelProvider: DelightDataFileManagerLanguageModelProvider.fetchLanguageModel():73 find data en-US delight
+12-25 18:57:47.314  1520 15639 I FallbackOnDeviceRecognitionProvider: FallbackOnDeviceRecognitionProvider.maybeScheduleAutoPackDownload():195 maybeScheduleAutoPackDownload() for language tag en-US
+12-25 18:57:47.315  1520  1782 I LmManager: LmManager.asyncUpdateEnabledLanguageModels():90 asyncUpdateEnabledLanguageModels()
+12-25 18:57:47.315  1520  1782 I SuperDelight: SuperDelightManager.initializeDelightSuperpacks():340 initializeDelightSuperpacks()
+12-25 18:57:47.315  1520  1782 I SuperDelight: SuperDelightManager.getDelightMetadataUriAndVersion():1011 getDelightMetadataUriAndVersion(): Phenotype : 2023020919 : https://www.gstatic.com/android/keyboard/dictionarypack/Omei-normal/metadata.json
+12-25 18:57:47.316  1520  1782 I SuperDelight: SuperDelightAppsSuperpacksManager.initializeDelightAppsSuperpacks():92 initializeDelightAppsSuperpacks()
+12-25 18:57:47.316  1520  1782 I SuperDelight: SuperDelightManager.initializeOverridesSuperpacks():402 initializeOverridesSuperpacks()
+12-25 18:57:47.316  1520  2071 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 1, version [2022102600]
+12-25 18:57:47.319  1520  1782 I MainLanguageModelLoader: MainLanguageModelLoader.updateLmAvailableState():392 updateLmAvailableState(): locale? en_US prevState? AVAILABLE
+12-25 18:57:47.319  1520  1782 I MainLanguageModelLoader: MainLanguageModelLoader.updateLmAvailableState():428 updateLmAvailableState(): locale? en_US newState? AVAILABLE
+12-25 18:57:47.319  1520  1782 I Delight5Facilitator: BlocklistLoader.call():37 Running blocklist loader
+12-25 18:57:47.319  1520  1782 I Delight5Facilitator: ContactsLanguageModelLoader.call():35 Running contacts language model loader
+12-25 18:57:47.319  1520  1782 I Delight5Facilitator: ContactsLanguageModelLoader.call():47 Contacts language model is unloaded: preferences=false, deviceLocked=false
+12-25 18:57:47.319  1520  1782 I Delight5Facilitator: PersonalLanguageModelLoader.call():44 Running personal language model loader
+12-25 18:57:47.319  1520  1782 I Delight5Facilitator: UserHistoryLanguageModelLoader.call():82 Running user history language model loader
+12-25 18:57:47.321  1520  1782 I EmojiShortcutsLoader: EmojiShortcutsLoader.getEmojiShortcuts():117 Reading en_US emoji shortcuts
+12-25 18:57:47.322  1520  1520 I KeyboardWrapper: KeyboardWrapper.consumeEvent():275 Skip consuming an event as current keyboard is deactivated (state=0, keyboard existence=true)
+12-25 18:57:47.324  1520 15638 I SuperDelight: SuperDelightManager.initializeBundledDelightSuperpacks():376 initializeBundledDelightSuperpacks()
+12-25 18:57:47.325  1520 15642 I SuperDelight: SuperDelightManager.lambda$registerAndUpgradeSuperpacks$5():476 SuperDelightManager#registerAndUpgradeSuperpacks(delight): current 2023020919, required 2023020919
+12-25 18:57:47.333  1520  2071 E native  : E0000 00:00:1798225067.333412    2071 scoped-file.cc:106] open() failed for /data/user/0/com.google.android.inputmethod.latin/files/personal/adapt_state.en.dat: No such file or directory [2]
+12-25 18:57:47.333  1520  2071 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():671 Loaded main LM 1.en
+12-25 18:57:47.334  1520  2071 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 7, version [n/a]
+12-25 18:57:47.334  1520  2071 I native  : I0000 00:00:1798225067.334532    2071 blocklist-assembly.cc:121] LoadBlocklist en
+12-25 18:57:47.334  1520  2071 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():690 Loaded dynamic LM 7.en
+12-25 18:57:47.334  1520  2071 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 4, version [n/a]
+12-25 18:57:47.335  1520  2071 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():690 Loaded dynamic LM 4.en
+12-25 18:57:47.335  1520  2071 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 3, version [n/a]
+12-25 18:57:47.335  1520  2071 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():690 Loaded dynamic LM 3.en
+12-25 18:57:47.344  1520  1782 I EmojiShortcutsLoader: EmojiShortcutsLoader.getEmojiShortcuts():134 Read en_US emoji shortcuts successfully.
+12-25 18:57:47.349  1520  1782 I EmojiShortcutsLoader: EmojiShortcutsLoader.call():63 1 emoji shortcut maps loaded.
+12-25 18:57:47.352  1520  1520 I KeyboardViewUtil: KeyboardViewUtil.calculateMaxKeyboardBodyHeight():40 leave 354 height for app when screen height:2274, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1804
+12-25 18:57:47.353  1520  1520 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-25 18:57:47.353  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_OPTIONAL
+12-25 18:57:47.354  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-25 18:57:47.354  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = BODY, shownType = SHOW_MANDATORY
+12-25 18:57:47.355  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-25 18:57:47.355  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = FLOATING_CANDIDATES, shownType = HIDE
+12-25 18:57:47.355  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = false
+12-25 18:57:47.356  1520  1520 I KeyboardViewUtil: KeyboardViewUtil.calculateMaxKeyboardBodyHeight():40 leave 354 height for app when screen height:2274, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1804
+12-25 18:57:47.357  1520 15642 I SuperDelight: SuperDelightManager.lambda$registerAndUpgradeSuperpacks$5():476 SuperDelightManager#registerAndUpgradeSuperpacks(delight): current 2023020919, required 2023020919
+12-25 18:57:47.357  1520 15642 I SuperDelight: SuperDelightManager.lambda$syncOverridesLanguageModels$14():689 SuperDelightManager#syncOverridesLanguageModels(): Superpack delight_overrides not found or negative version provided
+12-25 18:57:47.358  1520 15642 I SuperDelight: SuperDelightManager.lambda$syncOverridesLanguageModels$14():689 SuperDelightManager#syncOverridesLanguageModels(): Superpack delight_overrides not found or negative version provided
+12-25 18:57:47.358  1520  1782 I EmojiShortcutsLoader: EmojiShortcutsLoader.call():72 Finished loading emoji shortcuts
+12-25 18:57:47.358  1520  1782 I Delight5Facilitator: EmailLanguageModelLoader.call():30 Running email language model loader
+12-25 18:57:47.358  1520  1754 I SP      : Registering bundled_delight.2022101700, url: null, constraints: *:*:*:*, flags: *, requested: 2022101700, current: 2022101700
+12-25 18:57:47.359  1520  1754 I SP      : Registering bundled_delight.2022101700, url: null, constraints: *:*:*:*, flags: *, requested: 2022101700, current: 2022101700
+12-25 18:57:47.359  1520  1782 I Delight5Facilitator: KeyCorrectionTfliteModelLoader.call():29 Running Key Correction Tflite Model loader
+12-25 18:57:47.359  1520  2071 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 29, version [n/a]
+12-25 18:57:47.359  1520  2071 W Delight5Decoder: Delight5DecoderWrapper.getTimerTypeForLoadLanguageModule():800 Cannot find timer type for loading language model 29
+12-25 18:57:47.359  1520  2071 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():690 Loaded dynamic LM 29.en
+12-25 18:57:47.360  1520  1782 I Delight5Facilitator: RankingModelLoader.call():28 Running Ranking Model loader
+12-25 18:57:47.362  1520 15642 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight_overrides sync success, adding to data file manager
+12-25 18:57:47.363  1520  1782 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-25 18:57:47.363  1520  1782 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-25 18:57:47.363  1520  1782 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-25 18:57:47.363  1520 15642 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight_overrides sync success, adding to data file manager
+12-25 18:57:47.363  1520 15642 I SuperDelight: SuperDelightManager.lambda$syncDownloadableLanguageModels$8():568 SuperDelightManager#syncDownloadableLanguageModels(delight): [OnDevice] Syncing for version 2023020919
+12-25 18:57:47.364  1520 15638 I SuperDelight: SuperDelightManager.lambda$syncDownloadableLanguageModels$8():568 SuperDelightManager#syncDownloadableLanguageModels(delight): [OnDevice] Syncing for version 2023020919
+12-25 18:57:47.364  1520  1782 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-25 18:57:47.364  1520  1782 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-25 18:57:47.364  1520 15642 I SuperDelight: SuperDelightManager.lambda$syncBundledLanguageModels$16():774 SuperDelightManager#syncBundledLanguageModels(): Syncing for version 2022101700
+12-25 18:57:47.365  1520 15642 I SuperDelight: SuperDelightManager.lambda$syncBundledLanguageModels$16():774 SuperDelightManager#syncBundledLanguageModels(): Syncing for version 2022101700
+12-25 18:57:47.365  1520  1520 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-25 18:57:47.366  1520  1520 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-25 18:57:47.366  1520  1520 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=true
+12-25 18:57:47.367  1520  1782 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-25 18:57:47.367  1520  1754 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():39 BundledSlicing#getSlices() : Locale = [en_US]
+12-25 18:57:47.367  1520  1520 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-25 18:57:47.367  1520  1520 I AndroidIME: KeyboardViewManager.updateKeyboardBodyViewHolderPaddingBottom():604 Set finalPaddingBottom = 0 while keyboardBottomGapFromScreen = 0; navigationHeight = 126
+12-25 18:57:47.368  1520  1520 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-25 18:57:47.368  1520  1520 I AndroidIME: KeyboardViewManager.updateKeyboardBodyViewHolderPaddingBottom():604 Set finalPaddingBottom = 0 while keyboardBottomGapFromScreen = 0; navigationHeight = 126
+12-25 18:57:47.368  1520  1520 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-25 18:57:47.370  1520  1520 I VoiceImeExtension: VoiceImeExtension.shouldStartVoiceInputAutomatically():383 No private IME option set to start voice input.
+12-25 18:57:47.374  5719  5719 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-25 18:57:47.374  5719  5719 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-25 18:57:47.375  5719  5719 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-25 18:57:47.383  1520  1754 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():65 BundledSlicing#getSlices(): result {slices=[bundled_delight:main_en_us_2022051700_2], last batch=true, sync metadata=false}
+12-25 18:57:47.383  1520  1754 I SP      : Syncing bundled_delight (2022101700) with slices: [main_en_us_2022051700_2], metadata: false
+12-25 18:57:47.511 15514 15514 D InsetsController: show(ime(), fromIme=true)
+12-25 18:57:47.513  1520  1754 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():39 BundledSlicing#getSlices() : Locale = [en_US]
+12-25 18:57:47.513  1520  1754 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():65 BundledSlicing#getSlices(): result {slices=[bundled_delight:main_en_us_2022051700_2], last batch=true, sync metadata=false}
+12-25 18:57:47.513  1520  1754 I SP      : Syncing bundled_delight (2022101700) with slices: [main_en_us_2022051700_2], metadata: false
+12-25 18:57:47.514  1520  1754 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():68 DownloadSlicing#getSlices() : Locale = [en_US]
+12-25 18:57:47.516 15514 15514 D InsetsController: show(ime(), fromIme=true)
+12-25 18:57:47.516 15514 15514 I ImeTracker: com.hybridsix.app:f229bdfb: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-25 18:57:47.549  1520  1520 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-25 18:57:47.552  1520  2071 W Delight5Decoder: Delight5DecoderWrapper.shouldAbandonMessage():1983 Detected old [FetchSuggestions] request in background: 10<11
+12-25 18:57:47.574  5719  5719 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-25 18:57:47.574  5719  5719 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-25 18:57:47.578  5719  5719 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-25 18:57:47.579  1520  2071 I Delight5Decoder: Delight5DecoderWrapper.setKeyboardLayout():457 setKeyboardLayout()
+12-25 18:57:47.625 15514 15514 I ImeTracker: com.hybridsix.app:44b9c633: onShown
+12-25 18:57:47.653  1520  1754 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():125 DownloadSlicing#getSlices(): result {slices=[{delight:main_en_840_2022102600_1, m:*:*:*, fg}], last batch=true, sync metadata=false}
+12-25 18:57:47.653  1520  1754 I SP      : Syncing delight (2023020919) with slices: [{main_en_840_2022102600_1, m:*:*:*, fg}], metadata: false
+12-25 18:57:47.653  1520  1754 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():68 DownloadSlicing#getSlices() : Locale = [en_US]
+12-25 18:57:47.658  1520  1754 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():125 DownloadSlicing#getSlices(): result {slices=[{delight:main_en_840_2022102600_1, m:*:*:*, fg}], last batch=true, sync metadata=false}
+12-25 18:57:47.658  1520  1754 I SP      : Syncing delight (2023020919) with slices: [{main_en_840_2022102600_1, m:*:*:*, fg}], metadata: false
+12-25 18:57:47.660  1520  1532 I putmethod.latin: Background young concurrent copying GC freed 349987(13MB) AllocSpace objects, 15(684KB) LOS objects, 44% free, 15MB/28MB, paused 1.164ms,21us total 312.421ms
+12-25 18:57:47.663  1520  1534 W SP      : File ref is being finalized but wasn't closed, file: tflite-nwp-be541314788c7304827a9710c3ac4edb[5]
+12-25 18:57:47.663  1520  1534 W SP      : File ref is being finalized but wasn't closed, file: tflite-nwp-be541314788c7304827a9710c3ac4edb[5]
+12-25 18:57:47.663  1520  1534 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022101700_1[12]
+12-25 18:57:47.663  1520  1534 W SP      : File ref is being finalized but wasn't closed, file: main_en_840_2022102600_1[8]
+12-25 18:57:47.663  1520  1534 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022051700_2[8]
+12-25 18:57:47.663  1520  1534 W SP      : File ref is being finalized but wasn't closed, file: 2023011913_en[2]
+12-25 18:57:47.663  1520  1534 W SP      : File ref is being finalized but wasn't closed, file: 2023011913_en[2]
+12-25 18:57:47.663  1520  1534 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022051700_2[8]
+12-25 18:57:47.663  1520  1534 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022101700_1[12]
+12-25 18:57:47.663  1520  1534 W SP      : File ref is being finalized but wasn't closed, file: main_en_840_2022102600_1[8]
+12-25 18:57:47.673  1520  1782 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-25 18:57:47.727   832   886 D EGL_emulation: app_time_stats: avg=373.30ms min=104.48ms max=637.88ms count=4
+12-25 18:57:47.734  1520  1520 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-25 18:57:47.857 15514 15514 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-25 18:57:47.857 15514 15514 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-25 18:57:47.879 15514 15514 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-25 18:57:47.879 15514 15514 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-25 18:57:47.961  1520  1754 I SP      : GC for 'bundled_delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-25 18:57:47.965  1520  1754 I LmManager: LmManager$1.onFailure():81 Bundled delight sync failed
+12-25 18:57:47.965  1520  1754 I LmManager: java.util.concurrent.CancellationException: Task was cancelled.
+12-25 18:57:47.965  1520  1754 I LmManager: 	at mrp.s(PG:3)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at mrp.get(PG:4)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at mgr.Q(PG:1)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at mfu.V(PG:2)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at mtg.run(PG:4)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at msq.execute(PG:1)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at mrp.q(PG:1)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at mrp.k(PG:12)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at mrp.p(PG:5)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at msm.c(PG:2)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at mso.e(PG:2)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at mtr.run(PG:8)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at hbs.run(PG:2)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at java.lang.Thread.run(Thread.java:1012)
+12-25 18:57:47.965  1520  1754 I LmManager: 	at hbf.run(PG:2)
+12-25 18:57:47.986  1520  1754 I AbstractSyncResultCallback: AbstractSyncResultCallback.onFailure():36 onFailure(): bundled_delight.sync cancelled; expected if new request supersedes pending one.
+12-25 18:57:47.986  1520  1754 I SP      : GC for 'delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-25 18:57:47.986  1520 15638 I AbstractSyncResultCallback: AbstractSyncResultCallback.onFailure():36 onFailure(): delight.sync cancelled; expected if new request supersedes pending one.
+12-25 18:57:47.987  1520 15642 I SuperDelight: SuperDelightManager$2.onSuccess():635 bundled_delight sync success, adding to data file manager
+12-25 18:57:47.987  1520 15642 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-25 18:57:47.987  1520  1754 I AbstractSyncResultCallback: AbstractSyncResultCallback.onFailure():36 onFailure(): delight.sync cancelled; expected if new request supersedes pending one.
+12-25 18:57:48.004   832   886 D EGL_emulation: app_time_stats: avg=274.65ms min=17.90ms max=960.72ms count=4
+12-25 18:57:48.210 15514 15514 I LabHarness: READY
+12-25 18:57:48.233 15514 15563 D EGL_emulation: app_time_stats: avg=121.53ms min=32.68ms max=305.81ms count=11
+12-25 18:57:48.249  1520 15638 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight sync success, adding to data file manager
+12-25 18:57:48.252  1520 15638 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-840 already exists
+12-25 18:57:48.252  1520 15638 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-25 18:57:48.267 15514 15514 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@65806836 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@97289e1
+12-25 18:57:48.273   522  1867 I ImeTracker: com.hybridsix.app:53d746a3: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 18:57:48.277  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onFinishInputView():2241
+12-25 18:57:48.278  1520  1520 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-25 18:57:48.296  1520  1520 I InputBundle: InputBundle.consumeEvent():923 Skip consuming an event as keyboard status is 0
+12-25 18:57:48.296  1520  1520 I KeyboardWrapper: KeyboardWrapper.consumeEvent():275 Skip consuming an event as current keyboard is deactivated (state=0, keyboard existence=true)
+12-25 18:57:48.296  1520  1520 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.shutdown():77 shutdown()
+12-25 18:57:48.296  1520  1520 E native  : E0000 00:00:1798225068.296598    1520 key-correction-manager.cc:322] User feature cache is not ready for key correction!
+12-25 18:57:48.296  1520  1520 I AndroidIME: AbstractIme.onDeactivate():207 LatinIme.onDeactivate()
+12-25 18:57:48.297  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-25 18:57:48.298  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-25 18:57:48.298  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hybridsix.app fieldId=0 fieldName=null extras=null}, false)
+12-25 18:57:48.298  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-25 18:57:48.298  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-25 18:57:48.309  1520  1586 W ModuleManager: ModuleManager.loadModule():450 Module jjj is not available
+12-25 18:57:48.441  1520  1754 I SP      : Sync for bundled_delight succeeded in 1075 ms: no changes
+12-25 18:57:48.441  1520  1754 I SuperDelight: SuperDelightMergingStrategy.merge():55 SuperDelightMergingStrategy#merge(): selected[[main_en_840_2022102600_1, main_en_us_2022101700_1]] synced[[main_en_840_2022102600_1]]
+12-25 18:57:48.441  1520  1754 I SP      : GC for 'bundled_delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-25 18:57:48.441  1520  1754 I LmManager: LmManager$1.onSuccess():76 Bundled delight sync success
+12-25 18:57:48.441  1520  1754 I SP      : Sync for delight succeeded in 788 ms: no changes
+12-25 18:57:48.441  1520  1754 I SP      : GC for 'delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-25 18:57:48.442  1520 15642 I SuperDelight: SuperDelightManager$2.onSuccess():635 bundled_delight sync success, adding to data file manager
+12-25 18:57:48.442  1520 15642 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-25 18:57:48.442  1520 15638 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight sync success, adding to data file manager
+12-25 18:57:48.442  1520 15638 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-840 already exists
+12-25 18:57:48.442  1520 15638 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-25 18:57:48.519 15514 15514 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@65806836 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@97289e1
+12-25 18:57:48.530 15514 15514 I ImeTracker: com.hybridsix.app:53d746a3: onCancelled at PHASE_CLIENT_ANIMATION_CANCEL
+12-25 18:57:48.577 15514 15514 I ImeTracker: com.hybridsix.app:db5b2805: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-25 18:57:48.578 15514 15514 I ImeTracker: com.hybridsix.app:db5b2805: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-25 18:57:48.876   832   869 D SplashScreenView: Build android.window.SplashScreenView{a4e9864 V.E...... ......ID 0,0-0,0}
+12-25 18:57:48.876   832   869 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-25 18:57:48.876   832   869 D SplashScreenView: Branding: view: android.view.View{73d8acd G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-25 18:57:48.878 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@52fe485 in: PAUSED
+12-25 18:57:48.878 15514 15514 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.hybridsix.app.MainActivity@52fe485
+12-25 18:57:48.927   405   405 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-25 18:57:49.151 15578 15597 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-25 18:57:49.275   832   886 D EGL_emulation: app_time_stats: avg=773.94ms min=698.16ms max=849.71ms count=2
+12-25 18:57:49.325   522   531 I system_server: NativeAlloc concurrent copying GC freed 172926(5255KB) AllocSpace objects, 14(280KB) LOS objects, 48% free, 25MB/49MB, paused 51us,27us total 113.603ms
+12-25 18:57:49.375   522   539 W ziparchive: Unable to open '/data/app/~~TCpR_sb6o7yTGkt2JGW50w==/com.hybridsix.app.test-Ydxf8BXqStU_4l7odxaL3w==/base.dm': No such file or directory
+12-25 18:57:49.376   522   539 I ActivityTaskManager: Displayed com.hybridsix.app.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +516ms
+12-25 18:57:49.377   832   841 I ndroid.systemui: NativeAlloc concurrent copying GC freed 149967(6196KB) AllocSpace objects, 1(20KB) LOS objects, 50% free, 18MB/37MB, paused 21us,24us total 290.808ms
+12-25 18:57:49.401   405   405 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-25 18:57:49.427 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@52fe485 in: STOPPED
+12-25 18:57:49.430 15514 15514 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.hybridsix.app.MainActivity@52fe485
+12-25 18:57:49.442 15514 15514 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@2350f6d
+12-25 18:57:49.465   522  2223 W InputManager-JNI: Input channel object 'b88d663 com.hybridsix.app/com.hybridsix.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 18:57:49.483   522  1608 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-25 18:57:49.489  1052  2155 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=469, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@a062fc1
+12-25 18:57:49.490  1722  2411 I A       : Using proto config with mendel
+12-25 18:57:49.493 15514 15514 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@52fe485 in: DESTROYED
+12-25 18:57:49.493 15514 15514 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-25 18:57:49.493 15514 15514 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@fc9eebc
+12-25 18:57:49.526  1722  1722 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-25 18:57:49.531  1722  2411 I A       : Using proto config with mendel
+12-25 18:57:49.542  1593  2062 I AiAiEcho: Predicting[0]:
+12-25 18:57:49.542  1593  2062 I AiAiEcho: EchoTargets:
+12-25 18:57:49.542  1593  2062 I AiAiEcho: Filtered by AiAi flag check:
+12-25 18:57:49.542  1593  2062 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-25 18:57:49.542  1593  2062 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-25 18:57:49.558   522   821 W InputManager-JNI: Input channel object 'a4a56c9 com.hybridsix.app/com.hybridsix.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 18:57:49.563 15514 15514 I ImeTracker: com.hybridsix.app:20b5cbbf: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-25 18:57:49.563 15514 15514 I ImeTracker: com.hybridsix.app:20b5cbbf: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-25 18:57:49.645   832   886 D EGL_emulation: app_time_stats: avg=820.62ms min=69.76ms max=1571.47ms count=2
+12-25 18:57:49.742   522  1332 I ImeTracker: com.google.android.apps.nexuslauncher:ffa4d9d: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 18:57:49.748   522  1332 I ImeTracker: com.google.android.apps.nexuslauncher:ffa4d9d: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 18:57:49.775  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-25 18:57:49.776  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-25 18:57:49.776  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-25 18:57:49.776  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-25 18:57:49.776  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-25 18:57:49.823   832   868 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@d8ed6d0
+12-25 18:57:49.830   522  1161 W InputManager-JNI: Input channel object 'a7fc2fd Splash Screen com.hybridsix.app.test (client)' was disposed without first being removed with the input manager!
+12-25 18:57:50.086 15514 15535 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@b911491]
+12-25 18:57:50.093 15514 15535 I TestRunner: finished: library_search_opensGuide(com.hybridsix.app.WalkthroughTest)

@@ -1,0 +1,51 @@
+INFO: Constructing runner from config.
+INFO: Configuring Android Instrumentation driver: android_instrumentation_runtime {
+  instrumentation_info {
+    app_package: "com.hybridsix.app"
+    test_package: "com.hybridsix.app.test"
+    test_runner_class: "androidx.test.runner.AndroidJUnitRunner"
+  }
+  instrumentation_args {
+    args_map {
+      key: "additionalTestOutputDir"
+      value: "/sdcard/Android/media/com.hybridsix.app/additional_test_output"
+    }
+  }
+}
+am_instrument_timeout: 31536000
+
+INFO: Configuring AndroidTestApkInstallerPlugin: apks_to_install {
+  apk_paths: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/apk/debug/app-debug.apk"
+  install_options {
+  }
+  uninstall_after_test: true
+}
+apks_to_install {
+  apk_paths: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+  install_options {
+  }
+  uninstall_after_test: true
+}
+
+INFO: No installables found in test fixture. Nothing to install.
+INFO: Installing [/home/runner/work/The_Lab/The_Lab/app/build/outputs/apk/debug/app-debug.apk] on device emulator-5554.
+INFO: Installing [/home/runner/work/The_Lab/The_Lab/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk] on device emulator-5554.
+INFO: Start logcat streaming.
+INFO: Running Android Instrumentation driver.
+INFO: Copying files from device to host: /sdcard/Android/media/com.hybridsix.app/additional_test_output to /home/runner/work/The_Lab/The_Lab/app/build/outputs/connected_android_test_additional_output/debugAndroidTest/connected/emulator-5554 - 14
+INFO: Stop logcat streaming.
+INFO: Uninstalling com.hybridsix.app for device emulator-5554.
+INFO: Uninstalling com.hybridsix.app.test for device emulator-5554.
+INFO: Execute com.hybridsix.app.WalkthroughTest.today_cantDoIt_skip_andUndo: PASSED
+INFO: Execute com.hybridsix.app.WalkthroughTest.progress_quickCheckIn_saves: PASSED
+INFO: Execute com.hybridsix.app.WalkthroughTest.fuel_search_add_showsInLog: PASSED
+INFO: Execute com.hybridsix.app.WalkthroughTest.setup_changeBodyweight_updatesFuelContext: PASSED
+INFO: Execute com.hybridsix.app.WalkthroughTest.everyPlan_everyTab_renders: PASSED
+INFO: Execute com.hybridsix.app.WalkthroughTest.train_replaceRun_showsTimeCard_andFillsFromWatch: PASSED
+INFO: Execute com.hybridsix.app.WalkthroughTest.onboarding_pickPlan_reachesToday: PASSED
+INFO: Execute com.hybridsix.app.WalkthroughTest.train_markSessionDone_todayShowsComplete: PASSED
+INFO: Execute com.hybridsix.app.WalkthroughTest.today_logWeight_updatesTile: PASSED
+INFO: Execute com.hybridsix.app.WalkthroughTest.library_search_opensGuide: PASSED
+INFO: Execute com.hybridsix.app.WalkthroughTest.flow_replacedRun_done_advances: PASSED
+INFO: Execute com.hybridsix.app.WalkthroughTest.hyrox_everyTab_renders: PASSED
+INFO: Execute com.hybridsix.app.WalkthroughTest.workout_tickSets_finish_summary: PASSED

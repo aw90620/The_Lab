@@ -1,0 +1,749 @@
+# proto-message: google.testing.platform.proto.api.core.TestSuiteResult
+# 2026-12-25T18:58:05.473849541Z:
+test_suite_meta_data {
+  scheduled_test_case_count: 13
+  device {
+    id: "emulator-5554"
+    friendly_name: "primary"
+  }
+}
+test_status: PASSED
+test_result {
+  test_case {
+    test_class: "WalkthroughTest"
+    test_package: "com.hybridsix.app"
+    test_method: "today_cantDoIt_skip_andUndo"
+    start_time {
+      seconds: 1798224962
+      nanos: 167000000
+    }
+    end_time {
+      seconds: 1798224966
+      nanos: 83000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.hybridsix.app.WalkthroughTest-today_cantDoIt_skip_andUndo.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "WalkthroughTest"
+    test_package: "com.hybridsix.app"
+    test_method: "progress_quickCheckIn_saves"
+    start_time {
+      seconds: 1798224966
+      nanos: 128000000
+    }
+    end_time {
+      seconds: 1798224969
+      nanos: 832000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.hybridsix.app.WalkthroughTest-progress_quickCheckIn_saves.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "WalkthroughTest"
+    test_package: "com.hybridsix.app"
+    test_method: "fuel_search_add_showsInLog"
+    start_time {
+      seconds: 1798224969
+      nanos: 834000000
+    }
+    end_time {
+      seconds: 1798224974
+      nanos: 39000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.hybridsix.app.WalkthroughTest-fuel_search_add_showsInLog.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "WalkthroughTest"
+    test_package: "com.hybridsix.app"
+    test_method: "setup_changeBodyweight_updatesFuelContext"
+    start_time {
+      seconds: 1798224974
+      nanos: 41000000
+    }
+    end_time {
+      seconds: 1798224978
+      nanos: 490000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.hybridsix.app.WalkthroughTest-setup_changeBodyweight_updatesFuelContext.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "WalkthroughTest"
+    test_package: "com.hybridsix.app"
+    test_method: "everyPlan_everyTab_renders"
+    start_time {
+      seconds: 1798224978
+      nanos: 547000000
+    }
+    end_time {
+      seconds: 1798225056
+      nanos: 352000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.hybridsix.app.WalkthroughTest-everyPlan_everyTab_renders.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "WalkthroughTest"
+    test_package: "com.hybridsix.app"
+    test_method: "train_replaceRun_showsTimeCard_andFillsFromWatch"
+    start_time {
+      seconds: 1798225056
+      nanos: 354000000
+    }
+    end_time {
+      seconds: 1798225058
+      nanos: 563000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.hybridsix.app.WalkthroughTest-train_replaceRun_showsTimeCard_andFillsFromWatch.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "WalkthroughTest"
+    test_package: "com.hybridsix.app"
+    test_method: "onboarding_pickPlan_reachesToday"
+    start_time {
+      seconds: 1798225058
+      nanos: 644000000
+    }
+    end_time {
+      seconds: 1798225061
+      nanos: 234000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.hybridsix.app.WalkthroughTest-onboarding_pickPlan_reachesToday.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "WalkthroughTest"
+    test_package: "com.hybridsix.app"
+    test_method: "train_markSessionDone_todayShowsComplete"
+    start_time {
+      seconds: 1798225061
+      nanos: 236000000
+    }
+    end_time {
+      seconds: 1798225063
+      nanos: 791000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.hybridsix.app.WalkthroughTest-train_markSessionDone_todayShowsComplete.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "WalkthroughTest"
+    test_package: "com.hybridsix.app"
+    test_method: "today_logWeight_updatesTile"
+    start_time {
+      seconds: 1798225063
+      nanos: 793000000
+    }
+    end_time {
+      seconds: 1798225066
+      nanos: 252000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.hybridsix.app.WalkthroughTest-today_logWeight_updatesTile.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "WalkthroughTest"
+    test_package: "com.hybridsix.app"
+    test_method: "library_search_opensGuide"
+    start_time {
+      seconds: 1798225066
+      nanos: 254000000
+    }
+    end_time {
+      seconds: 1798225070
+      nanos: 411000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.hybridsix.app.WalkthroughTest-library_search_opensGuide.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "WalkthroughTest"
+    test_package: "com.hybridsix.app"
+    test_method: "flow_replacedRun_done_advances"
+    start_time {
+      seconds: 1798225070
+      nanos: 412000000
+    }
+    end_time {
+      seconds: 1798225072
+      nanos: 284000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.hybridsix.app.WalkthroughTest-flow_replacedRun_done_advances.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "WalkthroughTest"
+    test_package: "com.hybridsix.app"
+    test_method: "hyrox_everyTab_renders"
+    start_time {
+      seconds: 1798225072
+      nanos: 285000000
+    }
+    end_time {
+      seconds: 1798225076
+      nanos: 505000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.hybridsix.app.WalkthroughTest-hyrox_everyTab_renders.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "WalkthroughTest"
+    test_package: "com.hybridsix.app"
+    test_method: "workout_tickSets_finish_summary"
+    start_time {
+      seconds: 1798225076
+      nanos: 531000000
+    }
+    end_time {
+      seconds: 1798225084
+      nanos: 251000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.hybridsix.app.WalkthroughTest-workout_tickSets_finish_summary.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+output_artifact {
+  label {
+    label: "test-results.log"
+    namespace: "com.google.testing.platform.runtime.android.driver.AndroidInstrumentationDriver"
+  }
+  source_path {
+    path: "/home/runner/work/The_Lab/The_Lab/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/testlog/test-results.log"
+  }
+  type: TEST_DATA
+  mime_type: "text/plain"
+}
