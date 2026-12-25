@@ -1,5 +1,9 @@
 # The Lab — changelog
 
+## v1.60
+- Fix: Setup crashed on the Hyrox plan (the best-set helper defaulted to a squat the plan does not have); unknown lift ids can no longer crash any screen.
+- Emulator gate now captures Setup, Progress, Fuel and Library on the Hyrox and Full Body plans too.
+
 ## v1.59
 - Today is a dashboard: glance strip (readiness, sleep, weight with weekly trend, burned, steps — each with a 7-day sparkline), this week as seven dots, a one-line verdict, the session with clock times from your training start, fuel with what's left, yesterday with Share, quick actions (pull the watch, morning check, log weight, share) and the bodyweight goal with ETA and this week's main-lift targets.
 - "Can't do it today?" on the session card: replace the run or conditioning, ease off, or skip the day (counts as missed).

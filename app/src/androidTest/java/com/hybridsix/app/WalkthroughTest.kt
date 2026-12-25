@@ -171,4 +171,19 @@ class WalkthroughTest {
         waitFor("93.4", substring = true)
         }
     }
+
+    @Test fun hyrox_everyTab_renders() {
+        walk {
+        launch("hyrox", "tab" to "TODAY")
+        waitFor("THIS WEEK", substring = true)
+        tap("TRAIN", substring = false); waitFor("WEEK", substring = true)
+        tap("FUEL", substring = false); waitFor("FUEL", substring = true)
+        tap("PROGRESS", substring = false); waitFor("Quick check-in", substring = true)
+        }
+        walk {
+        launch("hyrox", "tab" to "SETUP"); waitFor("BODYWEIGHT")
+        waitFor("FROM A RECENT SET", substring = true)
+        }
+        walk { launch("hyrox", "tab" to "LIB"); rule.waitUntil(15_000) { rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() } }
+    }
 }

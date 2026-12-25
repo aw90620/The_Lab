@@ -64,6 +64,13 @@ run_theme() { # $1 = suffix ("" or "-light"), $2 = name prefix
   shot ${N}28-hyrox-today      hyrox$T      --es tab TODAY
   shot ${N}29-hyrox-train      hyrox$T      --es tab TRAIN --es day WED
   shot ${N}30-hyrox-flow       hyrox$T      --es open 1,WED --es step 0
+  shot ${N}31-hyrox-setup      hyrox$T      --es tab SETUP
+  shot ${N}32-hyrox-progress   hyrox$T      --es tab PROG
+  shot ${N}33-hyrox-fuel       hyrox$T      --es tab FUEL
+  shot ${N}34-hyrox-library    hyrox$T      --es tab LIB
+  shot ${N}35-fb-setup         fb$T         --es tab SETUP
+  shot ${N}36-fb-progress      fb$T         --es tab PROG
+  shot ${N}37-fb-today         fb$T         --es tab TODAY
 }
 run_theme "" "d"
 run_theme "-light" "l"

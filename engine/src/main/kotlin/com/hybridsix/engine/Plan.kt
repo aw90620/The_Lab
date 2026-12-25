@@ -34,7 +34,8 @@ data class Programme(
         val t = cfg.start + step * cfg.increment
         return if (deloadWeek == null && settingsDeload == week) Lifting.roundToStep(t * 0.9, cfg.step) else t
     }
-    fun lift(id: String): LiftDef = lifts.first { it.id == id }
+    /** Never throws: an id from another plan (settings, old logs) resolves to a placeholder named after it. */
+    fun lift(id: String): LiftDef = lifts.firstOrNull { it.id == id } ?: LiftDef(id, id.uppercase(), 0.0, 0.0, 2.5, listOf(listOf(3, 5)))
     fun day(d: Weekday): DayDef = days.first { it.day == d }
     /** Default macro tier for each weekday, from the plan. */
     val weekTiers: Map<Weekday, Tier> get() = days.associate { it.day to it.tier }

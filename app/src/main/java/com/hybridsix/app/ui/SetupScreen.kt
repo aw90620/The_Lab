@@ -192,7 +192,7 @@ private fun ModeCard(title: String, m: ModeSetting, onChange: (ModeSetting) -> U
 
 @Composable
 private fun BestSetHelper(s: Settings) {
-    var liftId by remember { mutableStateOf("sq") }
+    var liftId by remember(s.plan.id) { mutableStateOf(s.plan.lifts.firstOrNull { it.id == "sq" }?.id ?: s.plan.lifts.first().id) }
     var load by remember { mutableStateOf("") }
     var reps by remember { mutableStateOf("") }
     val def = s.plan.lift(liftId)
