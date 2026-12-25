@@ -186,4 +186,17 @@ class WalkthroughTest {
         }
         walk { launch("hyrox", "tab" to "LIB"); rule.waitUntil(15_000) { rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() } }
     }
+
+    /** Every seeded plan on every tab: no crash, no empty screen. */
+    @Test fun everyPlan_everyTab_renders() {
+        for (seed in listOf("demo", "fb", "hyrox", "plain", "done")) for (tab in listOf("TODAY", "TRAIN", "FUEL", "PROG", "LIB", "SETUP")) {
+            walk {
+                launch(seed, "tab" to tab)
+                val expect = when (tab) { "TODAY" -> "THIS WEEK"; "TRAIN" -> "WEEK"; "FUEL" -> "FUEL"; "PROG" -> "Quick check-in"; "SETUP" -> "BODYWEIGHT"; else -> null }
+                rule.waitUntil(20_000) { rule.onAllNodes(if (expect != null) hasText(expect, substring = true) else hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+                if (tab == "SETUP") waitFor("FROM A RECENT SET", substring = true)
+            }
+            close(); scenario = null
+        }
+    }
 }

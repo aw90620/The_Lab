@@ -334,4 +334,19 @@ class IntervalsTest {
         val tcx = """<TrainingCenterDatabase><Activities><Activity Sport="Running"><Id>2026-12-21T07:05:00.000Z</Id><Lap StartTime="x"><TotalTimeSeconds>268.0</TotalTimeSeconds><DistanceMeters>1000.0</DistanceMeters><Calories>60</Calories></Lap><Lap StartTime="y"><TotalTimeSeconds>180.0</TotalTimeSeconds><DistanceMeters>400.0</DistanceMeters><Calories>20</Calories></Lap></Activity></Activities></TrainingCenterDatabase>"""
         val a = Garmin.tcx(tcx).single(); org.junit.jupiter.api.Assertions.assertEquals(2, a.laps.size); org.junit.jupiter.api.Assertions.assertEquals(268, a.laps[0].paceSecPerKm)
     }
+
+    /** Every plan: every exercise's lift id exists in that plan, every exercise resolves for weeks 1–6 with the plan's own starts, and an id from another plan never throws. */
+    @Test fun everyPlan_everyLiftReference_resolves() {
+        val allIds = Plans.all.flatMap { p -> p.lifts.map { it.id } }.toSet()
+        for (p in Plans.all) {
+            val ids = p.lifts.map { it.id }.toSet()
+            val cfgs = p.lifts.associate { it.id to LiftConfig(it.id, it.start, it.increment, it.step) }
+            for (d in p.days) for (e in d.exercises) {
+                e.lift?.let { assertTrue(it in ids, "${p.id}/${d.day}/${e.id}: lift '$it' is not in the plan") }
+                for (w in 1..6) Plans.resolve(p, e, w, cfgs, null)
+            }
+            for (id in allIds + "nope") p.lift(id) // never throws
+            for (l in p.lifts) for (w in 1..6) p.target(cfgs.getValue(l.id), w, null)
+        }
+    }
 }
