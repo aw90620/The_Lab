@@ -176,7 +176,7 @@ class WalkthroughTest {
         walk {
         launch("hyrox", "tab" to "TODAY")
         waitFor("THIS WEEK", substring = true)
-        tap("TRAIN", substring = false); waitFor("WEEK", substring = true)
+        tap("TRAIN", substring = false); waitFor("Edit day", substring = true)
         tap("FUEL", substring = false); waitFor("FUEL", substring = true)
         tap("PROGRESS", substring = false); waitFor("Quick check-in", substring = true)
         }
@@ -192,7 +192,7 @@ class WalkthroughTest {
         for (seed in listOf("demo", "fb", "hyrox", "plain", "done")) for (tab in listOf("TODAY", "TRAIN", "FUEL", "PROG", "LIB", "SETUP")) {
             walk {
                 launch(seed, "tab" to tab)
-                val expect = when (tab) { "TODAY" -> "THIS WEEK"; "TRAIN" -> "WEEK"; "FUEL" -> "FUEL"; "PROG" -> "Quick check-in"; "SETUP" -> "BODYWEIGHT"; else -> null }
+                val expect = when (tab) { "TODAY" -> "THIS WEEK"; "TRAIN" -> "Edit day"; "FUEL" -> "FUEL"; "PROG" -> "Quick check-in"; "SETUP" -> "BODYWEIGHT"; else -> null }
                 rule.waitUntil(20_000) { rule.onAllNodes(if (expect != null) hasText(expect, substring = true) else hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
                 if (tab == "SETUP") waitFor("FROM A RECENT SET", substring = true)
             }
