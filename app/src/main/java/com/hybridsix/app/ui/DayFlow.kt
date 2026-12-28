@@ -43,7 +43,8 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
     fun save(f: (SessionLog) -> SessionLog) = app.io { dao.upsert(f(session)) }
     val totalSets = resolved.filter { !it.skipped }.sumOf { it.sets }
     val doneSets = sets.count { it.done }
-    val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session.done, session.runLogged(), session.condLogged(), session.runLaps, session.runSwap, session.condSwap)
+    val blocks = dayBlocks(s, def, week, resolved, doneSets, totalSets, session.done, session.runLogged(), session.condLogged(), session.runLaps, session.runSwap, session.condSwap, s.start.plusWeeks((week - 1).toLong()).plusDays(day.ordinal.toLong()))
+    val flowDate = s.start.plusWeeks((week - 1).toLong()).plusDays(day.ordinal.toLong())
     var step by rememberSaveable(plan.id, week, day) { mutableStateOf(-1) }
     var liftOpen by rememberSaveable { mutableStateOf(com.hybridsix.app.LaunchTab.lift) }
     LaunchedEffect(setsLoaded != null && sessionsLoaded != null) { if (step < 0 && setsLoaded != null && sessionsLoaded != null) { step = com.hybridsix.app.LaunchTab.step ?: blocks.indexOfFirst { !it.done }.let { if (it < 0) blocks.size else it }; if (blocks.getOrNull(step)?.kind == "lift") liftOpen = true } }
@@ -133,6 +134,13 @@ fun DayFlowScreen(s: Settings, week: Int, day: Weekday, onExit: () -> Unit) {
                     }
                     Spacer(Modifier.height(4.dp))
                     Btn(if (text.startsWith("skip")) "Skipped · next" else "Done ✓", primary = true, modifier = Modifier.fillMaxWidth()) { if (!session.condLogged()) save { it.copy(condNotes = "done") }; step++ }
+                }
+                "cardio-pre", "cardio-post" -> {
+                    val key = "$flowDate|${if (cur.kind == "cardio-pre") "pre" else "post"}"
+                    Card(accent = P.run) { H3(cur.title); Note(cur.detail, color = P.ink, size = 15); Note(if (cur.kind == "cardio-pre") "Conversational pace — this is the warm-up. Stop at ${cur.minutes} min even if you feel good." else "Easy. Heart rate 60–70% of max; the point is minutes, not pace.", size = 12) }
+                    Spacer(Modifier.height(4.dp))
+                    Btn(if (cur.done) "Done ✓ · next" else "Done ✓ · ${cur.minutes} min", primary = true, modifier = Modifier.fillMaxWidth()) { app.save { it.copy(cardioDone = it.cardioDone + key) }; step++ }
+                    Btn("Skip today", modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) { step++ }
                 }
                 "recovery" -> {
                     Card(accent = P.ok) { def.recovery.forEach { r -> Row(Modifier.padding(vertical = 4.dp)) { Note("•  ", color = P.ink, size = 15); Column { Note(r[0], color = P.ink, size = 15); if (r.size > 1) Note(r[1], size = 12) else Unit } } } }

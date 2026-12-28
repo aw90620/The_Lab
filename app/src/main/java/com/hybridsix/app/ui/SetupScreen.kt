@@ -44,7 +44,26 @@ fun SetupScreen(s: Settings) {
                 Chip("Cut", s.goalMode == GoalMode.CUT, modifier = Modifier.weight(1f)) { save { it.copy(goalMode = GoalMode.CUT) } }
                 Chip("Maintain", s.goalMode == GoalMode.MAINTAIN, modifier = Modifier.weight(1f)) { save { it.copy(goalMode = GoalMode.MAINTAIN) } }
             }
-            Note("Cut switches to Maintain at the target. Bodyweight follows the Sunday check-in.", size = 12)
+            Spacer(Modifier.height(10.dp))
+            Labeled("Target date (optional)") { Field(s.targetDate, { v -> save { it.copy(targetDate = v.trim()) } }, placeholder = "2027-02-08") }
+            run {
+                val td = runCatching { java.time.LocalDate.parse(s.targetDate) }.getOrNull()
+                if (td != null && td.isAfter(java.time.LocalDate.now())) {
+                    val wks = java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.now(), td) / 7.0; val need = (s.bodyweight - s.targetWeight) / wks; val pct = need / s.bodyweight * 100
+                    Note(if (need <= 0) "Already there." else "Needs ${"%.1f".format(need)} kg a week (${"%.1f".format(pct)}% of bodyweight). " + when { pct <= 1.05 -> "Inside the 0.5–1% band — doable while keeping strength."; pct <= 1.5 -> "Above 1% — expect some strength loss; cardio add-on and tight logging make it possible."; else -> "Well above 1% a week — that pace costs muscle. At 1%/week you'd reach about ${"%.1f".format(s.bodyweight * Math.pow(0.99, wks))} kg by then." }, color = if (pct <= 1.05) P.ok else if (pct <= 1.5) P.warn else P.acc, size = 12)
+                }
+            }
+            Note("Cut switches to Maintain at the target. Bodyweight follows the scale, or the Sunday check-in.", size = 12)
+            Spacer(Modifier.height(14.dp)); Label("Cardio add-on · lifting days")
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Labeled("Before (min)", Modifier.weight(1f)) { Field(if (s.cardioBefore > 0) "${s.cardioBefore}" else "", { v -> save { it.copy(cardioBefore = v.trim().toIntOrNull() ?: 0) } }, placeholder = "0") }
+                Labeled("After (min)", Modifier.weight(1f)) { Field(if (s.cardioAfter > 0) "${s.cardioAfter}" else "", { v -> save { it.copy(cardioAfter = v.trim().toIntOrNull() ?: 0) } }, placeholder = "0") }
+            }
+            Spacer(Modifier.height(6.dp))
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("Bike", "Stairmaster", "Row", "Incline walk", "Ski erg").forEach { m -> Chip(m, s.cardioMode == m) { save { it.copy(cardioMode = m) } } }
+            }
+            Note("Easy Zone 2 minutes around the lift, shown as their own blocks on Today and in the flow. Before = the warm-up; after = fat-loss minutes (~8–10 kcal/min). Off on run days.", size = 12)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Labeled("Max HR (bpm)", Modifier.weight(1f)) { Field(s.maxHr?.toString() ?: "", { v -> save { it.copy(maxHr = v.i()) } }, numeric = true, placeholder = "190") }

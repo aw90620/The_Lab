@@ -66,6 +66,14 @@ data class Settings(
     val bodyFat: Map<String, Double> = emptyMap(),
     /** Dates whose weight came from the scale, so a manual Log weight never overwrites a reading. */
     val scaleDays: Set<String> = emptySet(),
+    /** Optional date for the target weight ("2027-02-08"); the goal card compares the required rate with the trend. */
+    val targetDate: String = "",
+    /** Cardio add-on around lifting days: minutes of easy (Zone 2) cardio before and after, and the machine. 0 = off. */
+    val cardioBefore: Int = 0,
+    val cardioAfter: Int = 0,
+    val cardioMode: String = "Bike",
+    /** "date|pre" / "date|post" ticks for the cardio add-on. */
+    val cardioDone: Set<String> = emptySet(),
     /** When training starts, for the session card's clock times. */
     val trainStart: String = "18:00",
     /** The one-time hint above Share on the finish screen has been shown. */

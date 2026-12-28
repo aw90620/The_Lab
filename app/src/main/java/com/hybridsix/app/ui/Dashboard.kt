@@ -185,6 +185,12 @@ fun GoalCard(s: Settings, checkIns: List<CheckInRow>, week: Int) {
             MonoText("%.1f".format(cur) + (eta?.let { " · ETA ${it.format(java.time.format.DateTimeFormatter.ofPattern("d MMM"))}" } ?: if (cur <= target) " · THERE" else ""), color = P.ink, size = 10)
         }
         Box(Modifier.fillMaxWidth().padding(top = 4.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(P.inset)) { Box(Modifier.fillMaxWidth(frac.toFloat()).fillMaxHeight().background(P.acc)) }
+        // A target date turns the bar into a pace check: needed rate against the 7-day trend.
+        runCatching { LocalDate.parse(s.targetDate) }.getOrNull()?.takeIf { it.isAfter(LocalDate.now()) }?.let { td ->
+            val wks = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), td) / 7.0; val need = (cur - target) / wks
+            val onPace = perWeek != null && -perWeek >= need * 0.9
+            MonoText("BY ${td.format(java.time.format.DateTimeFormatter.ofPattern("d MMM")).uppercase()}: NEED ${"%.1f".format(need)} KG/WK · TREND ${perWeek?.let { "%.1f".format(-it) } ?: "–"}" + (if (perWeek == null) "" else if (onPace) " · ON PACE" else " · BEHIND"), color = if (perWeek == null) P.mute else if (onPace) P.ok else P.warn, size = 10, modifier = Modifier.padding(top = 6.dp))
+        }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             MonoText("WEEK $week TARGETS", size = 10)
             MonoText(lifts.joinToString(" · ") { "${it.first} ${s.dk(it.second)}" }, color = P.ink, size = 10)

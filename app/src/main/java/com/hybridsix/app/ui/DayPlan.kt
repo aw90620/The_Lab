@@ -12,7 +12,19 @@ data class Block(val kind: String, val title: String, val detail: String, val do
 fun lapsLine(runLaps: String): String? { if (runLaps.isBlank()) return null; val parts = runLaps.split("||"); val reps = parts[0].split("|").filter { it.isNotBlank() }; return "Reps: " + reps.joinToString("  ") { val (p, v) = it.split(" "); p + (if (v == "on") " ✓" else if (v == "fast") " ↑" else " ↓") } }
 fun lapsSummary(runLaps: String): String? = runLaps.split("||").getOrNull(1)?.takeIf { it.isNotBlank() }
 
-fun dayBlocks(s: Settings, def: DayDef, week: Int, resolved: List<Plans.Resolved>, setsDone: Int, setsTotal: Int, sessionDone: Boolean, runLogged: Boolean, condLogged: Boolean, runLaps: String = "", runSwap: String = "", condSwap: String = ""): List<Block> {
+fun dayBlocks(s: Settings, def: DayDef, week: Int, resolved: List<Plans.Resolved>, setsDone: Int, setsTotal: Int, sessionDone: Boolean, runLogged: Boolean, condLogged: Boolean, runLaps: String = "", runSwap: String = "", condSwap: String = "", date: java.time.LocalDate? = null): List<Block> {
+    val core = dayBlocksCore(s, def, week, resolved, setsDone, setsTotal, sessionDone, runLogged, condLogged, runLaps, runSwap, condSwap)
+    // Cardio add-on: easy minutes before and after a lifting day. Off on run days and rest days; the warm-up doubles as the first block.
+    val isLift = s.exercises(def).any { it.lift != null } || core.any { it.kind == "lift" }
+    if (!isLift || (s.cardioBefore <= 0 && s.cardioAfter <= 0)) return core
+    val d = (date ?: java.time.LocalDate.now()).toString()
+    val pre = if (s.cardioBefore > 0) listOf(Block("cardio-pre", "${s.cardioMode} · easy", "${s.cardioBefore} min Zone 2, warm-up pace · before the lift", "$d|pre" in s.cardioDone, s.cardioBefore)) else emptyList()
+    val post = if (s.cardioAfter > 0) listOf(Block("cardio-post", "${s.cardioMode} · easy", "${s.cardioAfter} min Zone 2 · after the lift, fat-loss minutes", "$d|post" in s.cardioDone, s.cardioAfter)) else emptyList()
+    val liftIdx = core.indexOfFirst { it.kind == "lift" }.let { if (it < 0) core.size - 1 else it }
+    return core.take(liftIdx) + pre + core[liftIdx] + post + core.drop(liftIdx + 1)
+}
+
+private fun dayBlocksCore(s: Settings, def: DayDef, week: Int, resolved: List<Plans.Resolved>, setsDone: Int, setsTotal: Int, sessionDone: Boolean, runLogged: Boolean, condLogged: Boolean, runLaps: String, runSwap: String, condSwap: String): List<Block> {
     val plan = s.plan
     val order = def.order.ifEmpty { listOfNotNull(if (s.exercises(def).isNotEmpty()) "lift" else null, if (def.conditioning.isNotBlank()) "conditioning" else null, if (def.run != null) "run" else null, if (def.recovery.isNotEmpty()) "recovery" else null) }
     val active = resolved.filter { !it.skipped }
