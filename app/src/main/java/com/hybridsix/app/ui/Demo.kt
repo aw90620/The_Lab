@@ -22,7 +22,9 @@ object Demo {
             healthOn = hc, healthAt = if (hc) System.currentTimeMillis() else 0, healthSleepH = 7.2, healthRhr = 52, healthRhrBase = 54, healthHrv = 61.0, healthHrvBase = 58.0,
             healthKcal = 2140, healthActiveKcal = 610, healthSteps = 8420, healthBurnDay = today,
             daily = if (hc) (6 downTo 0).associate { i -> LocalDate.now().minusDays(i.toLong()).toString() to com.hybridsix.app.data.DayVitals(listOf(72, 80, 65, 88, 84, 78, 90)[6 - i], listOf(6.8, 7.4, 6.1, 7.9, 7.2, 6.9, 7.2)[6 - i], listOf(2310, 2480, 1990, 2620, 2210, 2050, 2140)[6 - i], listOf(9100, 11200, 6400, 12800, 8900, 7300, 8420)[6 - i]) } else emptyMap(),
-            weights = if (hc) (13 downTo 0).associate { i -> LocalDate.now().minusDays(i.toLong()).toString() to (95.0 - (13 - i) * 0.07 + listOf(0.2, -0.1, 0.3, 0.0, -0.2, 0.1, 0.0)[i % 7]) } else emptyMap()) }
+            weights = if (hc) (13 downTo 0).associate { i -> LocalDate.now().minusDays(i.toLong()).toString() to (95.0 - (13 - i) * 0.07 + listOf(0.2, -0.1, 0.3, 0.0, -0.2, 0.1, 0.0)[i % 7]) } else emptyMap(),
+            bodyFat = if (hc) (13 downTo 0).associate { i -> LocalDate.now().minusDays(i.toLong()).toString() to (24.6 - (13 - i) * 0.05) } else emptyMap(),
+            scaleDays = if (hc) (13 downTo 0).map { i -> LocalDate.now().minusDays(i.toLong()).toString() }.toSet() else emptySet()) }
         val dao = app.db.dao()
         if (hy) {
             dao.upsert(SessionLog(SessionLog.id("hyrox", 1, 1, "MON"), 1, 1, "MON", plan = "hyrox", watch = "3900|151|172|720|hiit|", done = true))

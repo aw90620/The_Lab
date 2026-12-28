@@ -22,6 +22,7 @@ import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import com.hybridsix.app.App
@@ -80,6 +81,7 @@ val HC_PERMS = setOf(
     HealthPermission.getReadPermission(RestingHeartRateRecord::class), HealthPermission.getReadPermission(WeightRecord::class),
     HealthPermission.getReadPermission(ExerciseSessionRecord::class), HealthPermission.getReadPermission(DistanceRecord::class), HealthPermission.getReadPermission(HeartRateRecord::class), HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class),
     HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class), HealthPermission.getReadPermission(StepsRecord::class),
+    HealthPermission.getReadPermission(BodyFatRecord::class),
 )
 
 data class HealthSnap(val sleepH: Double?, val hrv: Double?, val hrvBase: Double?, val rhr: Int?, val rhrBase: Int?, val weightKg: Double?, val sleepAvg: Double?, val kcal: Int? = null, val activeKcal: Int? = null, val steps: Int? = null)
@@ -125,11 +127,25 @@ suspend fun refreshHealth(ctx: Context): Int {
     val app = App.instance; val s = app.settings.current()
     if (!s.healthOn || HealthConnectClient.getSdkStatus(ctx) != HealthConnectClient.SDK_AVAILABLE) return 0
     runCatching { val h = readHealth(ctx); app.settings.update { it.copy(healthSleepH = h.sleepH, healthHrv = h.hrv, healthHrvBase = h.hrvBase, healthRhr = h.rhr, healthRhrBase = h.rhrBase, healthWeight = h.weightKg, healthSleepAvg = h.sleepAvg, healthAt = System.currentTimeMillis(), healthKcal = h.kcal, healthActiveKcal = h.activeKcal, healthSteps = h.steps, healthBurnDay = java.time.LocalDate.now().toString()) } }
+    val scaleNew = runCatching { readScale(ctx, app) }.getOrDefault(0)
     recordToday(app)
-    return runCatching { val runs = readHealthRuns(ctx).filter { !it.isRun || it.distanceKm > 0.3 }; if (runs.isNotEmpty()) applyRuns(app.settings.current(), app.db.dao(), runs, "health").first else 0 }.getOrDefault(0)
+    return scaleNew + runCatching { val runs = readHealthRuns(ctx).filter { !it.isRun || it.distanceKm > 0.3 }; if (runs.isNotEmpty()) applyRuns(app.settings.current(), app.db.dao(), runs, "health").first else 0 }.getOrDefault(0)
 }
 
 /** Writes today's vitals (readiness, sleep, burn, steps) into the daily history the dashboard draws from. */
+/** The scale's history: the last 90 days of weight and body fat from Health Connect (Garmin Connect writes the Index readings there). Last reading of each day wins; scale days are protected from manual edits. */
+suspend fun readScale(ctx: Context, app: App): Int {
+    val c = HealthConnectClient.getOrCreate(ctx); val now = Instant.now(); val zone = ZoneId.systemDefault()
+    val w = runCatching { c.readRecords(ReadRecordsRequest(WeightRecord::class, TimeRangeFilter.between(now.minus(90, ChronoUnit.DAYS), now))).records }.getOrDefault(emptyList())
+    val f = runCatching { c.readRecords(ReadRecordsRequest(BodyFatRecord::class, TimeRangeFilter.between(now.minus(90, ChronoUnit.DAYS), now))).records }.getOrDefault(emptyList())
+    val kgByDay = w.sortedBy { it.time }.associate { it.time.atZone(zone).toLocalDate().toString() to Math.round(it.weight.inKilograms * 10) / 10.0 }
+    val fatByDay = f.sortedBy { it.time }.associate { it.time.atZone(zone).toLocalDate().toString() to Math.round(it.percentage.value * 10) / 10.0 }
+    if (kgByDay.isEmpty() && fatByDay.isEmpty()) return 0
+    val before = app.settings.current()
+    app.settings.update { it.copy(weights = it.weights + kgByDay, bodyFat = it.bodyFat + fatByDay, scaleDays = it.scaleDays + kgByDay.keys, bodyweight = kgByDay.values.lastOrNull() ?: it.bodyweight) }
+    return kgByDay.keys.count { it !in before.weights || before.weights[it] != kgByDay[it] }
+}
+
 suspend fun recordToday(app: App) {
     val s = app.settings.current(); val d = java.time.LocalDate.now().toString()
     val r = if (s.hasReadiness()) readiness(s, null).score else null

@@ -28,6 +28,22 @@ const Garmin = (() => {
   const splitCsv = l => { const out = []; let cur = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; };
   const parseTime = s => { const p = String(s || '').trim().split(':'); if (!p.length || p.some(x => x === '' || isNaN(+x))) return null; return p.reduce((t, x) => t * 60 + (+x), 0); };
   function csv(s) { const lines = s.split(/\r?\n/).filter(l => l.trim()); if (lines.length < 2) return []; const head = splitCsv(lines[0]).map(x => x.trim().toLowerCase()); const col = (...n) => { for (const x of n) { const i = head.indexOf(x); if (i >= 0) return i; } return -1; }; const cT = col('activity type'), cD = col('date'), cTi = col('title'), cDi = col('distance'), cTm = col('time', 'elapsed time', 'moving time'), cH = col('avg hr'), cMx = col('max hr'), cCal = col('calories'); if (cT < 0 || cD < 0) return []; return lines.slice(1).map(l => { const c = splitCsv(l); if (c.length <= Math.max(cT, cD)) return null; const dist = parseFloat(String(c[cDi] || '').replace(/,/g, '')) || 0; const secs = parseTime(c[cTm]) || 0; const hr = parseInt(c[cH]) || null; return act(local(c[cD]), c[cT], dist, secs, hr, c[cTi] || '', [], Math.round(parseFloat(String(c[cCal] || '').replace(/,/g, ''))) || null, parseInt(c[cMx]) || null); }).filter(Boolean); }
+  /** Garmin Connect's weight export (Health Stats → Weight → ⋯ → Export): a "Date,Weight,…,Body Fat,…" header, then a date row with blank cells and time rows under it ("7:12 AM","94.3 kg",…). Also accepts a plain date,kg[,fat%] CSV. Returns [{date:'YYYY-MM-DD', kg, fat|null}] with the last reading of each day. */
+  function weights(s) {
+    const lines = s.split(/\r?\n/).filter(l => l.trim()); if (!lines.length) return [];
+    const head = splitCsv(lines[0]).map(x => x.trim().toLowerCase()); const iW = head.findIndex(h => /weight/.test(h) && !/change/.test(h)); const iF = head.findIndex(h => /body ?fat/.test(h)); const iD = head.findIndex(h => /date/.test(h));
+    const numIn = x => { const m = String(x || '').replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? +m[0] : null; };
+    const out = {}; let cur = null;
+    for (const l of lines.slice(1)) { const c = splitCsv(l).map(x => x.trim().replace(/^"|"$/g, ''));
+      const first = c[0] || ''; const dm = first.match(/^(\d{4})-(\d{2})-(\d{2})/); let d = null;
+      if (dm) d = dm[0]; else if (/^[A-Za-z]{3}\s+\d{1,2},?\s+\d{4}/.test(first) || /^\d{1,2}\s+[A-Za-z]{3}\s+\d{4}/.test(first)) { const p = new Date(first); if (!isNaN(p)) d = `${p.getFullYear()}-${String(p.getMonth() + 1).padStart(2, '0')}-${String(p.getDate()).padStart(2, '0')}`; }
+      if (d) cur = d; const day = d || cur; if (!day) continue;
+      const kg = numIn(iW >= 0 ? c[iW] : c[1]); if (kg == null || kg < 20 || kg > 400) continue;
+      const fatRaw = iF >= 0 ? c[iF] : (iW < 0 ? c[2] : null); const fat = numIn(fatRaw); out[day] = { date: day, kg: Math.round(kg * 10) / 10, fat: fat != null && fat > 2 && fat < 70 ? Math.round(fat * 10) / 10 : null }; }
+    return Object.values(out).sort((a, b) => a.date < b.date ? -1 : 1);
+  }
+  /** True when a CSV is the weight export rather than an activities list. */
+  function isWeightCsv(s) { const h = (s.split(/\r?\n/)[0] || '').toLowerCase(); return /weight/.test(h) && !/activity type/.test(h); }
   function parse(name, bytes) { const lower = name.toLowerCase(); if (lower.endsWith('.fit') || isFit(bytes)) return fit(bytes); const s = new TextDecoder().decode(bytes); if (lower.endsWith('.tcx') || s.includes('<TrainingCenterDatabase')) return tcx(s); if (lower.endsWith('.gpx') || s.includes('<gpx')) return gpx(s); if (lower.endsWith('.csv') || s.includes('Activity Type')) return csv(s); return []; }
   const fmt = sec => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; const pad = n => String(n).padStart(2, '0'); return h ? `${h}:${pad(m)}:${pad(x)}` : `${m}:${pad(x)}`; };
   const runA = (a, timed) => timed ? (a.seconds / 60 % 1 < 0.05 ? String(Math.round(a.seconds / 60)) : (a.seconds / 60).toFixed(1)) : fmt(a.seconds);
@@ -38,6 +54,6 @@ const Garmin = (() => {
   const riegel = (sec, fromKm, toKm) => Math.round(sec * Math.pow(toKm / fromKm, 1.06));
   const races = fiveK => [['5 km', 5], ['10 km', 10], ['Half', 21.0975], ['Marathon', 42.195]].map(([name, km]) => ({ name, km, seconds: riegel(fiveK, 5, km) }));
   const sleepDebt = (avg, nights, target = 7.5) => (target - avg) * nights;
-  return { parse, watch, fit, tcx, gpx, csv, runA, ics, isFit, score, riegel, races, sleepDebt };
+  return { parse, watch, fit, tcx, gpx, csv, weights, isWeightCsv, runA, ics, isFit, score, riegel, races, sleepDebt };
 })();
 if (typeof module !== 'undefined') module.exports = Garmin;

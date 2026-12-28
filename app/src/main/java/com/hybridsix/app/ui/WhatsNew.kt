@@ -12,6 +12,10 @@ import com.hybridsix.app.data.Settings
 
 /** What changed in the installed version, shown once at the top of Today, with the one action it needs. Keep to three lines; newest release first. */
 private val NOTES: List<Pair<String, List<String>>> = listOf(
+    "1.61" to listOf(
+        "Garmin Index scale: every reading and body fat come in through Health Connect with the watch pull — Progress → Bodyweight shows the daily line, 7-day trend, lean mass and ETA.",
+        "Sunday check-in fills with the week's scale average. Log weight never overwrites a scale day.",
+    ),
     "1.59" to listOf(
         "Today is a dashboard: glance tiles with 7-day trends, the week, the session with clock times, fuel left, yesterday, quick actions and your goal.",
         "Can't do it today? — on the session card: replace the run, ease off, or skip the day.",

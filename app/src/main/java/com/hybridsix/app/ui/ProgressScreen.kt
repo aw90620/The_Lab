@@ -107,7 +107,8 @@ fun ProgressScreen(s: Settings) {
         }
 
         H2("Bodyweight", modifier = Modifier.padding(top = 22.dp), key = "bodyweight")
-        Card {
+        if (s.weights.isNotEmpty()) ScaleCard(s, allCheckIns)
+        else Card {
             val pts = allCheckIns.mapNotNull { r -> r.avgWeight.d()?.let { absWeek(r.cycle, r.week) to it } }.sortedBy { it.first }
             if (pts.size < 1) Note("Enter a Sunday check-in to start the chart.")
             else {
@@ -209,7 +210,7 @@ fun ProgressScreen(s: Settings) {
                 }
                 // Quick check-in: everything the phone already knows, one tap. Edit the boxes below if you'd rather.
                 if (row.avgWeight.isBlank() && w == todayWeek) {
-                    val qw = s.healthWeight ?: s.bodyweight; val qs = s.healthSleepAvg ?: s.healthSleepH
+                    val wk7 = (0..6).mapNotNull { s.weights[LocalDate.now().minusDays(it.toLong()).toString()] }; val qw = wk7.takeIf { it.isNotEmpty() }?.average() ?: s.healthWeight ?: s.bodyweight; val qs = s.healthSleepAvg ?: s.healthSleepH
                     Spacer(Modifier.height(8.dp))
                     Btn("Quick check-in: ${qw.kg()} kg · sleep ${qs?.let { "%.1f h".format(it) } ?: "–"} · energy 3 · soreness 2" + (avgP?.let { " · protein %.0f g".format(it) } ?: ""), primary = true, small = true) {
                         save { it.copy(avgWeight = qw.kg(), avgSleep = qs?.let { x -> "%.1f".format(x) } ?: it.avgSleep, energy = it.energy.ifBlank { "3" }, soreness = it.soreness.ifBlank { "2" }, avgProtein = it.avgProtein.ifBlank { avgP?.let { x -> "%.0f".format(x) } ?: "" }) }

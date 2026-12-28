@@ -165,7 +165,7 @@ fun QuickActions(s: Settings, onMorning: () -> Unit, onShare: (() -> Unit)?) {
     if (weighing) Card {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Labeled("Weight today (kg)", Modifier.weight(1f)) { Field(kg, { kg = it }, decimal = true, placeholder = "%.1f".format(s.bodyweight)) }
-            Btn("Save", primary = true, small = true) { kg.toDoubleOrNull()?.let { v -> app.save { it.copy(weights = it.weights + (LocalDate.now().toString() to v)) }; weighing = false; kg = "" } }
+            Btn("Save", primary = true, small = true) { kg.toDoubleOrNull()?.let { v -> val d = LocalDate.now().toString(); if (d in s.scaleDays) android.widget.Toast.makeText(ctx, "Today already has a scale reading", android.widget.Toast.LENGTH_SHORT).show() else app.save { it.copy(weights = it.weights + (d to v), bodyweight = v) }; weighing = false; kg = "" } }
             Btn("Cancel", small = true) { weighing = false }
         }
     }
@@ -189,5 +189,37 @@ fun GoalCard(s: Settings, checkIns: List<CheckInRow>, week: Int) {
             MonoText("WEEK $week TARGETS", size = 10)
             MonoText(lifts.joinToString(" · ") { "${it.first} ${s.dk(it.second)}" }, color = P.ink, size = 10)
         }
+    }
+}
+
+/** Progress · Bodyweight when the scale (or the weight log) has daily readings: last 8 weeks, 7-day trend, lean mass from body fat, and the rate against the cut band. */
+@Composable
+fun ScaleCard(s: Settings, checkIns: List<CheckInRow>) {
+    val series = weightSeries(s, checkIns).filter { it.first >= LocalDate.now().minusWeeks(8) }
+    val (kg, perWeek) = weightTrend(series)
+    val fat = s.bodyFat.entries.sortedBy { it.key }.lastOrNull()
+    val lean = fat?.let { f -> s.weights[f.key]?.let { w -> w * (1 - f.value / 100) } }
+    val eta = if (perWeek != null && perWeek < -0.05 && (kg ?: 0.0) > s.targetWeight) LocalDate.now().plusDays(((kg!! - s.targetWeight) / -perWeek * 7).toLong()) else null
+    Card {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            KV(kg?.let { "%.1f".format(it) } ?: "–", "Scale (kg)", P.ink, Modifier.weight(1f))
+            KV(perWeek?.let { "${if (it >= 0) "+" else ""}%.1f".format(it) } ?: "–", "Per week", if ((perWeek ?: 0.0) <= 0) P.ok else P.warn, Modifier.weight(1f))
+            KV(fat?.let { "%.1f%%".format(it.value) } ?: "–", "Body fat", P.run, Modifier.weight(1f))
+            KV(eta?.format(java.time.format.DateTimeFormatter.ofPattern("d MMM")) ?: "–", "ETA ${s.targetWeight.kg()}", P.acc, Modifier.weight(1f))
+        }
+        if (series.size >= 2) {
+            Spacer(Modifier.height(10.dp))
+            val first = series.first().first; val days = java.time.temporal.ChronoUnit.DAYS.between(first, series.last().first).toInt().coerceAtLeast(6)
+            val pts = series.mapIndexed { i, it -> Triple(java.time.temporal.ChronoUnit.DAYS.between(first, it.first).toInt(), it.second, if (i == series.lastIndex) "%.1f".format(it.second) else "") }
+            val trend = series.indices.map { i -> val win = series.filter { x -> !x.first.isAfter(series[i].first) && x.first.isAfter(series[i].first.minusDays(7)) }; Triple(pts[i].first, win.map { it.second }.average(), null as String?) }
+            val leanPts = s.bodyFat.entries.sortedBy { it.key }.mapNotNull { e -> runCatching { LocalDate.parse(e.key) }.getOrNull()?.let { d -> s.weights[e.key]?.let { w -> if (d >= first) Triple(java.time.temporal.ChronoUnit.DAYS.between(first, d).toInt(), w * (1 - e.value / 100), "") else null } } }
+            val labels = (0..days).map { d -> val dt = first.plusDays(d.toLong()); if (d % 7 == 0) dt.format(java.time.format.DateTimeFormatter.ofPattern("d MMM")) else "" }
+            LineChart(listOfNotNull(Series("Scale", P.run, pts), Series("7-day trend", P.acc, trend, dashed = true), if (leanPts.size >= 2) Series("Lean mass", P.ok, leanPts) else null), labels, { "%.0f".format(it) }, Target(s.targetWeight, "target"))
+            if (perWeek != null && kg != null) {
+                val rate = -perWeek / kg * 100; val cut = s.goalMode == com.hybridsix.engine.GoalMode.CUT
+                SoWhat(if (cut) when { rate in 0.5..1.1 -> "Losing ${"%.1f".format(rate)}% a week — the 0.5–1% band where strength holds. Nothing to change."; rate > 1.1 -> "Losing ${"%.1f".format(rate)}% a week, faster than 1% — that's muscle too. Add 150–200 kcal on training days."; rate > 0.1 -> "Losing ${"%.1f".format(rate)}% a week — slower than the 0.5% floor. Hold a week, then trim 100 kcal if it stays flat."; else -> "Weight isn't moving down. Check the deficit: logging, portions, weekend." } else if (rate < -0.1) "Gaining ${"%.1f".format(-rate)}% a week." else "Holding steady.")
+            }
+        } else Note("One scale reading so far — the trend needs a week.")
+        Note("From the Garmin Index via Health Connect; the 7-day trend smooths day-to-day water swings. Sunday check-ins use the week's average.")
     }
 }

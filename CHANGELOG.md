@@ -1,5 +1,9 @@
 # The Lab — changelog
 
+## v1.61
+- Garmin Index scale import: 90 days of weight and body fat from Health Connect on every pull (Android); Garmin Connect weight CSV import on the web. Scale readings feed the KG tile, the goal bar, Progress → Bodyweight (daily line, 7-day trend, lean mass, ETA, rate verdict) and the Sunday check-in's quick fill.
+- Log weight never overwrites a scale reading.
+
 ## v1.60
 - Fix: Setup crashed on the Hyrox plan (the best-set helper defaulted to a squat the plan does not have); unknown lift ids can no longer crash any screen.
 - Emulator gate now captures Setup, Progress, Fuel and Library on the Hyrox and Full Body plans too.

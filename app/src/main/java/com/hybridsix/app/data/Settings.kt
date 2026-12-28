@@ -62,6 +62,10 @@ data class Settings(
     val daily: Map<String, DayVitals> = emptyMap(),
     /** Weight log, date → kg: Log weight on Today, later the scale. Feeds the kg tile and Progress. */
     val weights: Map<String, Double> = emptyMap(),
+    /** Body fat % by date, from the Garmin Index scale via Health Connect (or the Garmin weight CSV on the web). */
+    val bodyFat: Map<String, Double> = emptyMap(),
+    /** Dates whose weight came from the scale, so a manual Log weight never overwrites a reading. */
+    val scaleDays: Set<String> = emptySet(),
     /** When training starts, for the session card's clock times. */
     val trainStart: String = "18:00",
     /** The one-time hint above Share on the finish screen has been shown. */
