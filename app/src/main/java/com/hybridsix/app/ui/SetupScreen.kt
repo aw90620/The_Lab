@@ -63,7 +63,7 @@ fun SetupScreen(s: Settings) {
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("Bike", "Stairmaster", "Row", "Incline walk", "Ski erg").forEach { m -> Chip(m, s.cardioMode == m) { save { it.copy(cardioMode = m) } } }
             }
-            Note("Easy Zone 2 minutes around the lift, shown as their own blocks on Today and in the flow. Before = the warm-up; after = fat-loss minutes (~8–10 kcal/min). Off on run days.", size = 12)
+            Note("Easy Zone 2 minutes around the lift, shown as their own blocks on Today and in the flow. Before = the warm-up; after = fat-loss minutes (~8–10 kcal/min). Only on days with a lift.", size = 12)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Labeled("Max HR (bpm)", Modifier.weight(1f)) { Field(s.maxHr?.toString() ?: "", { v -> save { it.copy(maxHr = v.i()) } }, numeric = true, placeholder = "190") }
