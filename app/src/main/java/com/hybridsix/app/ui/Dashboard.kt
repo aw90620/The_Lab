@@ -217,7 +217,7 @@ fun ScaleCard(s: Settings, checkIns: List<CheckInRow>) {
             Spacer(Modifier.height(10.dp))
             val first = series.first().first; val days = java.time.temporal.ChronoUnit.DAYS.between(first, series.last().first).toInt().coerceAtLeast(6)
             val pts = series.mapIndexed { i, it -> Triple(java.time.temporal.ChronoUnit.DAYS.between(first, it.first).toInt(), it.second, if (i == series.lastIndex) "%.1f".format(it.second) else "") }
-            val trend = series.indices.map { i -> val win = series.filter { x -> !x.first.isAfter(series[i].first) && x.first.isAfter(series[i].first.minusDays(7)) }; Triple(pts[i].first, win.map { it.second }.average(), null as String?) }
+            val trend = series.indices.map { i -> val win = series.filter { x -> !x.first.isAfter(series[i].first) && x.first.isAfter(series[i].first.minusDays(7)) }; Triple(pts[i].first, win.map { it.second }.average(), "") }
             val leanPts = s.bodyFat.entries.sortedBy { it.key }.mapNotNull { e -> runCatching { LocalDate.parse(e.key) }.getOrNull()?.let { d -> s.weights[e.key]?.let { w -> if (d >= first) Triple(java.time.temporal.ChronoUnit.DAYS.between(first, d).toInt(), w * (1 - e.value / 100), "") else null } } }
             val labels = (0..days).map { d -> val dt = first.plusDays(d.toLong()); if (d % 7 == 0) dt.format(java.time.format.DateTimeFormatter.ofPattern("d MMM")) else "" }
             LineChart(listOfNotNull(Series("Scale", P.run, pts), Series("7-day trend", P.acc, trend, dashed = true), if (leanPts.size >= 2) Series("Lean mass", P.ok, leanPts) else null), labels, { "%.0f".format(it) }, Target(s.targetWeight, "target"))
