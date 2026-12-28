@@ -37,7 +37,7 @@ class WalkthroughTest {
             scenario!!.close(); Thread.sleep(1500)
         }
     }
-    @After fun close() { scenario?.let { sc -> sc.close(); val t0 = System.currentTimeMillis(); while (System.currentTimeMillis() - t0 < 10_000 && runCatching { sc.state }.getOrNull() != androidx.lifecycle.Lifecycle.State.DESTROYED) Thread.sleep(100) }; Thread.sleep(500); LaunchTab.tab = null; LaunchTab.day = null; LaunchTab.open = null; LaunchTab.step = null; LaunchTab.lift = false; LaunchTab.summary = false; LaunchTab.guide = false; LaunchTab.history = false; LaunchTab.editor = false; LaunchTab.fuel = null; LaunchTab.lib = false; LaunchTab.cant = false }
+    @After fun close() { scenario?.let { sc -> sc.close(); val t0 = System.currentTimeMillis(); while (System.currentTimeMillis() - t0 < 10_000 && runCatching { sc.state }.getOrNull() != androidx.lifecycle.Lifecycle.State.DESTROYED) Thread.sleep(100) }; Thread.sleep(500); LaunchTab.tab = null; LaunchTab.day = null; LaunchTab.open = null; LaunchTab.step = null; LaunchTab.lift = false; LaunchTab.summary = false; LaunchTab.guide = false; LaunchTab.history = false; LaunchTab.editor = false; LaunchTab.fuel = null; LaunchTab.lib = false; LaunchTab.cant = false; LaunchTab.cardio = false }
 
     private fun waitFor(text: String, substring: Boolean = true, timeout: Long = 25_000) =
         rule.waitUntil(timeout) { rule.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
@@ -158,7 +158,7 @@ class WalkthroughTest {
         tap("Skip the day")
         waitFor("SKIPPED")
         tap("Skipped today · undo", substring = true)
-        waitFor("Start", substring = false)
+        waitFor("Can't do it today?", substring = false)
         }
     }
 
@@ -197,6 +197,15 @@ class WalkthroughTest {
                 if (tab == "SETUP") waitFor("FROM A RECENT SET", substring = true)
             }
             close(); scenario = null
+        }
+    }
+
+    @Test fun flow_cardioAddOn_done_advancesToLift() {
+        walk {
+        launch("demo", "open" to "1,MON", "step" to "0", "cardio" to "1")
+        waitFor("warm-up pace", substring = true)
+        tap("Done ✓ · 15 min", substring = true)
+        waitFor("Start lifting", substring = true)
         }
     }
 }

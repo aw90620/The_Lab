@@ -52,6 +52,7 @@ run_theme() { # $1 = suffix ("" or "-light"), $2 = name prefix
   shot ${N}16-library          demo$T       --es tab LIB
   shot ${N}17-library-guide    demo$T       --es tab LIB --es lib 1
   shot ${N}18-flow-lift        demo$T       --es open 1,MON --es step 0
+  shot ${N}18b-flow-cardio     demo$T       --es open 1,MON --es step 0 --es cardio 1
   shot ${N}19-flow-cond        demo$T       --es open 1,MON --es step 1
   shot ${N}20-flow-swap        demo$T       --es open 1,MON --es step 2
   shot ${N}21-flow-run         plain$T      --es open 1,TUE --es step 1
