@@ -17,6 +17,7 @@ import com.hybridsix.app.data.Settings
 import com.hybridsix.app.data.TierSetting
 import com.hybridsix.engine.*
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun SetupScreen(s: Settings) {
     val app = App.instance
