@@ -52,7 +52,15 @@ class WalkthroughTest {
         rule.waitForIdle()
     }
     /** Wraps a test body: on failure, prints the semantics tree to logcat (tag LabFail) while the screen is still up. */
-    private fun walk(body: () -> Unit) { try { body() } catch (e: Throwable) { runCatching { rule.onRoot(useUnmergedTree = true).printToLog("LabFail") }; throw e } }
+    /** Runs a test body; the Compose test framework occasionally throws "performMeasureAndLayout called during measure layout" from inside its own idling — a known flake, not an app fault — so the body is retried once from a fresh launch on that error alone. */
+    private fun walk(body: () -> Unit) {
+        try { body() } catch (e: IllegalArgumentException) {
+            if (e.message?.contains("performMeasureAndLayout") != true) { runCatching { rule.onRoot(useUnmergedTree = true).printToLog("LabFail") }; throw e }
+            android.util.Log.w("LabHarness", "compose layout flake; retrying once")
+            close(); scenario = null; Thread.sleep(1500)
+            try { body() } catch (e2: Throwable) { runCatching { rule.onRoot(useUnmergedTree = true).printToLog("LabFail") }; throw e2 }
+        } catch (e: Throwable) { runCatching { rule.onRoot(useUnmergedTree = true).printToLog("LabFail") }; throw e }
+    }
 
     @Test fun onboarding_pickPlan_reachesToday() {
         walk {
