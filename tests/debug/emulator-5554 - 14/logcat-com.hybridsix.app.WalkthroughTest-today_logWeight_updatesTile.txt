@@ -1,0 +1,148 @@
+01-02 12:44:26.315 17578 17598 I TestRunner: started: today_logWeight_updatesTile(com.hybridsix.app.WalkthroughTest)
+01-02 12:44:26.333 17578 17598 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@74a02a6]
+01-02 12:44:26.339 17578 17598 I UiAutomationPermGranter: Permission: android.permission.POST_NOTIFICATIONS is already granted!
+01-02 12:44:26.341 17578 17598 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+01-02 12:44:26.350   830   871 D SplashScreenView: Build android.window.SplashScreenView{aa49771 V.E...... ......ID 0,0-0,0}
+01-02 12:44:26.350   830   871 D SplashScreenView: Icon: view: null drawable: null size: 0
+01-02 12:44:26.350   830   871 D SplashScreenView: Branding: view: android.view.View{9f1956 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+01-02 12:44:26.380   830   830 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 12:44:26.392   400   400 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+01-02 12:44:26.488 17578 17578 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@668668a in: PRE_ON_CREATE
+01-02 12:44:26.488 17578 17578 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+01-02 12:44:26.889 17578 17578 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@668668a in: CREATED
+01-02 12:44:26.889 17578 17578 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.hybridsix.app.MainActivity@668668a
+01-02 12:44:26.890 17578 17578 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@668668a in: STARTED
+01-02 12:44:26.890 17578 17578 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.hybridsix.app.MainActivity@668668a
+01-02 12:44:26.891 17578 17578 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@668668a in: RESUMED
+01-02 12:44:26.891 17578 17578 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.hybridsix.app.MainActivity@668668a
+01-02 12:44:26.903 17578 17578 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+01-02 12:44:26.952   518  2228 I ImeTracker: com.hybridsix.app:e79b5ef1: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+01-02 12:44:26.952   518  2228 I ImeTracker: com.hybridsix.app:e79b5ef1: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-02 12:44:26.958   518   537 W ziparchive: Unable to open '/data/app/~~-BHDsZHUiOvry9cEWzm4yg==/com.hybridsix.app-qYvRQwaRBXqiFHsXTneo7Q==/base.dm': No such file or directory
+01-02 12:44:26.959   518   537 I ActivityTaskManager: Displayed com.hybridsix.app/.MainActivity for user 0: +604ms
+01-02 12:44:26.973  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+01-02 12:44:26.976  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+01-02 12:44:26.976  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hybridsix.app fieldId=0 fieldName=null extras=null}, false)
+01-02 12:44:26.977  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+01-02 12:44:26.977  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+01-02 12:44:26.984  1773  2854 I PBSessionCacheImpl: Deleted sessionId[7799535356710769] from persistence.
+01-02 12:44:26.984  1083  1145 I ImeTracker: com.google.android.apps.nexuslauncher:f143558f: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+01-02 12:44:26.984  1083  1145 I ImeTracker: com.google.android.apps.nexuslauncher:f143558f: onFailed at PHASE_CLIENT_VIEW_SERVED
+01-02 12:44:26.985  1773  2778 W SearchServiceCore: Abort, client detached.
+01-02 12:44:26.986  1083  2196 D OneSearchSuggestProvider: Shut down the binder channel
+01-02 12:44:26.989  1083 13565 I IPCThreadState: oneway function results for code 2 on binder at 0x7099dd4e2ef0 will be dropped but finished with status UNKNOWN_TRANSACTION
+01-02 12:44:27.022   830   869 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@662fb30
+01-02 12:44:27.023   518   594 W InputManager-JNI: Input channel object '887516e Splash Screen com.hybridsix.app (client)' was disposed without first being removed with the input manager!
+01-02 12:44:27.167   830   874 D EGL_emulation: app_time_stats: avg=225.15ms min=8.88ms max=441.75ms count=5
+01-02 12:44:27.431  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+01-02 12:44:27.431  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+01-02 12:44:27.431  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x2002(Number) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.hybridsix.app fieldId=-1 fieldName=null extras=Bundle[mParcelledData.dataSize=404]}, false)
+01-02 12:44:27.432  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+01-02 12:44:27.432  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+01-02 12:44:27.434  1514  1514 I HardKeyTracker: HardKeyTracker.unregisterKeySequence():88 Unregister key sequence hox{callback=bxi@fddc9c0, lastModifier=0, keyCodes=[57, 57], actions=[1, 0]}
+01-02 12:44:27.434  1514  1514 I HardKeyTracker: HardKeyTracker.unregisterKeySequence():88 Unregister key sequence hox{callback=bxi@fddc9c0, lastModifier=0, keyCodes=[58, 58], actions=[1, 0]}
+01-02 12:44:27.436 17578 17578 I ImeTracker: com.hybridsix.app:a11b8108: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+01-02 12:44:27.436 17578 17578 D InsetsController: show(ime(), fromIme=false)
+01-02 12:44:27.437  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x2002(Number) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.hybridsix.app fieldId=-1 fieldName=null extras=Bundle[mParcelledData.dataSize=404]}, true)
+01-02 12:44:27.437  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+01-02 12:44:27.437  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+01-02 12:44:27.437  1514  1514 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+01-02 12:44:27.438 17578 17578 D InputMethodManager: showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{7fe02eb VFED..... .F....ID 0,0-1080,2209 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT_BY_INSETS_API
+01-02 12:44:27.444  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x2002(Number) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.hybridsix.app fieldId=-1 fieldName=null extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}]}, false)
+01-02 12:44:27.445  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+01-02 12:44:27.445  1514  1514 W ModuleManager: ModuleManager.loadModule():450 Module erj is not available
+01-02 12:44:27.445  1514  1586 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+01-02 12:44:27.526 17578 17578 I ImeTracker: com.hybridsix.app:c27aba98: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 12:44:27.527 17578 17578 D InputMethodManager: showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{7fe02eb VFED..... .F....ID 0,0-1080,2209 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+01-02 12:44:27.531  1514  1514 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+01-02 12:44:27.532  1514  1514 I KeyboardViewUtil: KeyboardViewUtil.calculateMaxKeyboardBodyHeight():40 leave 354 height for app when screen height:2274, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1804
+01-02 12:44:27.532  1514  1514 W Keyboard: Keyboard.getKeyboardViewHelper():619 null helper is returned: keyboardDef=iia{className=.latin.keyboard.LatinNumberKeyboard, id=#0x7f0b063e, initialStates=0, keyboardViewDefs=[iit{direction=LOCALE, id=#0x7f0b0132, isScalable=false, layoutId=#0x7f0e0403, type=HEADER, touchable=true}, iit{direction=null, id=#0x7f0b0132, isScalable=true, layoutId=#0x7f0e044c, type=BODY, touchable=true}], keyTextSizeRatio=1.0, persistentStates=0, persistentStatesPrefKey=null, popupBubbleLayoutId=#0x7f0e04dd, recentKeyLayoutId=0, recentKeyPopupLayoutId=0, recentKeyType=null, rememberRecentKey=NONE, sessionStates=0}, type=FLOATING_CANDIDATES, helpersCreated=[hzo@baa8b12, hzo@fe8e2e3, null],
+01-02 12:44:27.532  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = HIDE
+01-02 12:44:27.532  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = false
+01-02 12:44:27.533  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = BODY, shownType = SHOW_MANDATORY
+01-02 12:44:27.533  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+01-02 12:44:27.533  1514  1514 W Keyboard: Keyboard.getKeyboardViewHelper():619 null helper is returned: keyboardDef=iia{className=.latin.keyboard.LatinNumberKeyboard, id=#0x7f0b063e, initialStates=0, keyboardViewDefs=[iit{direction=LOCALE, id=#0x7f0b0132, isScalable=false, layoutId=#0x7f0e0403, type=HEADER, touchable=true}, iit{direction=null, id=#0x7f0b0132, isScalable=true, layoutId=#0x7f0e044c, type=BODY, touchable=true}], keyTextSizeRatio=1.0, persistentStates=0, persistentStatesPrefKey=null, popupBubbleLayoutId=#0x7f0e04dd, recentKeyLayoutId=0, recentKeyPopupLayoutId=0, recentKeyType=null, rememberRecentKey=NONE, sessionStates=0}, type=FLOATING_CANDIDATES, helpersCreated=[hzo@baa8b12, hzo@fe8e2e3, null],
+01-02 12:44:27.533  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = FLOATING_CANDIDATES, shownType = HIDE
+01-02 12:44:27.533  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = false
+01-02 12:44:27.533  1514  1514 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+01-02 12:44:27.534  1514  1514 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+01-02 12:44:27.534  1514  1514 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=true
+01-02 12:44:27.534  1514  1514 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+01-02 12:44:27.534  1514  1514 I AndroidIME: KeyboardViewManager.updateKeyboardBodyViewHolderPaddingBottom():604 Set finalPaddingBottom = 0 while keyboardBottomGapFromScreen = 0; navigationHeight = 126
+01-02 12:44:27.534  1514  1514 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+01-02 12:44:27.535  1514  1514 I AndroidIME: KeyboardViewManager.updateKeyboardBodyViewHolderPaddingBottom():604 Set finalPaddingBottom = 0 while keyboardBottomGapFromScreen = 0; navigationHeight = 126
+01-02 12:44:27.535  1514  1514 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+01-02 12:44:27.536  1514  1514 I CurrentMicStatusHolder: CurrentMicStatusHolder.onStartInputView():79 Current Mic status = {MicIconHidden-SettingOff,MicIconHidden-PasswordOrNumberOrDateInputType,}
+01-02 12:44:27.536  1514  1514 I VoiceImeExtension: VoiceImeExtension.shouldStartVoiceInputAutomatically():383 No private IME option set to start voice input.
+01-02 12:44:27.567 12569 12569 D BoundBrokerSvc: onBind: Intent { act=com.google.firebase.dynamiclinks.service.START pkg=com.google.android.gms }
+01-02 12:44:27.567 12569 12569 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.firebase.dynamiclinks.service.START pkg=com.google.android.gms }
+01-02 12:44:27.643 17578 17578 D InsetsController: show(ime(), fromIme=true)
+01-02 12:44:27.657 17578 17578 D InsetsController: show(ime(), fromIme=true)
+01-02 12:44:27.657 17578 17578 I ImeTracker: com.hybridsix.app:c27aba98: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+01-02 12:44:27.679 12569 12569 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+01-02 12:44:27.679 12569 12569 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+01-02 12:44:27.686 12569 12569 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+01-02 12:44:27.695 12569 12569 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+01-02 12:44:27.695 12569 12569 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+01-02 12:44:27.697 12569 12569 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+01-02 12:44:27.788 17578 17578 I ImeTracker: com.hybridsix.app:f01bc4c8: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+01-02 12:44:27.788 17578 17578 I ImeTracker: com.hybridsix.app:1b40b747: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+01-02 12:44:27.793  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.onFinishInputView():2241
+01-02 12:44:27.793  1514  1514 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+01-02 12:44:27.796 17578 17578 I ImeTracker: com.hybridsix.app:a11b8108: onCancelled at PHASE_CLIENT_ANIMATION_CANCEL
+01-02 12:44:27.800  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hybridsix.app fieldId=0 fieldName=null extras=null}, true)
+01-02 12:44:27.800  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+01-02 12:44:27.800  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+01-02 12:44:27.800  1514  1514 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+01-02 12:44:27.800  1514  1514 I HardKeyTracker: HardKeyTracker.registerKeySequence():62 Register key sequence hox{callback=eac@2a3912a, lastModifier=0, keyCodes=[57, 57], actions=[1, 0]}
+01-02 12:44:27.801  1514  1514 I HardKeyTracker: HardKeyTracker.registerKeySequence():62 Register key sequence hox{callback=eac@4c6a291, lastModifier=0, keyCodes=[58, 58], actions=[1, 0]}
+01-02 12:44:27.835 17578 17578 I ImeTracker: com.hybridsix.app:a11b8108: onShown
+01-02 12:44:27.837   518  2228 I ImeTracker: com.hybridsix.app:a11b8108: setFinished on previously finished token at PHASE_NOT_SET with STATUS_SUCCESS
+01-02 12:44:27.839 17578 17578 I ImeTracker: com.hybridsix.app:1b40b747: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+01-02 12:44:27.846 17578 17578 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@184800303 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@21b519e
+01-02 12:44:27.869   830   874 D EGL_emulation: app_time_stats: avg=521.70ms min=321.19ms max=661.37ms count=3
+01-02 12:44:27.987 17578 17578 I ImeTracker: com.hybridsix.app:2d769503: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+01-02 12:44:27.990   518   594 I ImeTracker: com.hybridsix.app:2d769503: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-02 12:44:27.991 17578 17578 I ImeTracker: com.hybridsix.app:f01bc4c8: onHidden
+01-02 12:44:28.068 17578 17585 I m.hybridsix.app: Background concurrent copying GC freed 480804(18MB) AllocSpace objects, 15(1104KB) LOS objects, 49% free, 19MB/38MB, paused 82us,55us total 384.990ms
+01-02 12:44:28.146   830   871 D SplashScreenView: Build android.window.SplashScreenView{bc476bc V.E...... ......ID 0,0-0,0}
+01-02 12:44:28.146   830   871 D SplashScreenView: Icon: view: null drawable: null size: 0
+01-02 12:44:28.146   830   871 D SplashScreenView: Branding: view: android.view.View{3c0645 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+01-02 12:44:28.154 17578 17578 I LabHarness: READY
+01-02 12:44:28.154 17578 17578 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@668668a in: PAUSED
+01-02 12:44:28.155 17578 17578 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.hybridsix.app.MainActivity@668668a
+01-02 12:44:28.161 17578 17587 W System  : A resource failed to call release.
+01-02 12:44:28.180   400   400 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+01-02 12:44:28.250 17630 17651 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+01-02 12:44:28.461   518   537 W ziparchive: Unable to open '/data/app/~~zK1UgTJg3e407t7mvxmEiA==/com.hybridsix.app.test-cHAyWbluKZ_oUjptl1pMkw==/base.dm': No such file or directory
+01-02 12:44:28.475   830   874 D EGL_emulation: app_time_stats: avg=654.08ms min=15.63ms max=1292.53ms count=2
+01-02 12:44:28.495   518   537 I ActivityTaskManager: Displayed com.hybridsix.app.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +291ms
+01-02 12:44:28.532   830   869 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@4eea8a7
+01-02 12:44:28.539   518  2253 W InputManager-JNI: Input channel object '73e1b18 Splash Screen com.hybridsix.app.test (client)' was disposed without first being removed with the input manager!
+01-02 12:44:28.596   400   400 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+01-02 12:44:28.643 17578 17578 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@668668a in: STOPPED
+01-02 12:44:28.644 17578 17578 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.hybridsix.app.MainActivity@668668a
+01-02 12:44:28.663   518  1650 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+01-02 12:44:28.685  1083  2196 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=541, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@d8ed63a
+01-02 12:44:28.696 17578 17578 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@668668a in: DESTROYED
+01-02 12:44:28.696 17578 17578 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+01-02 12:44:28.697 17578 17578 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@7ce50a7
+01-02 12:44:28.703   518  2229 W InputManager-JNI: Input channel object 'be6b659 com.hybridsix.app/com.hybridsix.app.MainActivity (client)' was disposed without first being removed with the input manager!
+01-02 12:44:28.709  1643  1939 I AiAiEcho: Predicting[0]:
+01-02 12:44:28.709  1643  1939 I AiAiEcho: EchoTargets:
+01-02 12:44:28.709  1643  1939 I AiAiEcho: Filtered by AiAi flag check:
+01-02 12:44:28.709  1643  1939 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+01-02 12:44:28.711  1643  1939 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+01-02 12:44:28.839  1773  1773 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+01-02 12:44:28.859  1773  2778 I A       : Using proto config with mendel
+01-02 12:44:28.879  1773  2778 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+01-02 12:44:28.947   518   594 I ImeTracker: com.google.android.apps.nexuslauncher:367f3b4a: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+01-02 12:44:28.948   518   594 I ImeTracker: com.google.android.apps.nexuslauncher:367f3b4a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-02 12:44:28.959  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+01-02 12:44:28.961  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+01-02 12:44:28.961  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+01-02 12:44:28.961  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+01-02 12:44:28.961  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+01-02 12:44:28.984  1773  2778 I A       : Using proto config with mendel
+01-02 12:44:29.280 17578 17598 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@74a02a6]
+01-02 12:44:29.295 17578 17598 I TestRunner: finished: today_logWeight_updatesTile(com.hybridsix.app.WalkthroughTest)

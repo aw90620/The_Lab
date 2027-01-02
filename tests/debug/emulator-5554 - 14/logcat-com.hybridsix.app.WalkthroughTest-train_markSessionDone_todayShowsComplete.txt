@@ -1,0 +1,82 @@
+01-02 12:44:21.650 17578 17598 I TestRunner: started: train_markSessionDone_todayShowsComplete(com.hybridsix.app.WalkthroughTest)
+01-02 12:44:21.655 17578 17598 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@c487e7f]
+01-02 12:44:21.656 17578 17598 I UiAutomationPermGranter: Permission: android.permission.POST_NOTIFICATIONS is already granted!
+01-02 12:44:21.658 17578 17598 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+01-02 12:44:21.666   830   871 D SplashScreenView: Build android.window.SplashScreenView{c7b8484 V.E...... ......ID 0,0-0,0}
+01-02 12:44:21.666   830   871 D SplashScreenView: Icon: view: null drawable: null size: 0
+01-02 12:44:21.666   830   871 D SplashScreenView: Branding: view: android.view.View{50fd46d G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+01-02 12:44:21.755   400   400 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+01-02 12:44:21.899 17578 17578 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@691cb13 in: PRE_ON_CREATE
+01-02 12:44:21.900 17578 17578 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+01-02 12:44:22.023   830   874 D EGL_emulation: app_time_stats: avg=331.93ms min=24.70ms max=901.85ms count=4
+01-02 12:44:22.079   830   874 D EGL_emulation: app_time_stats: avg=289.50ms min=139.20ms max=494.59ms count=4
+01-02 12:44:22.159 17578 17578 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@691cb13 in: CREATED
+01-02 12:44:22.159 17578 17578 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.hybridsix.app.MainActivity@691cb13
+01-02 12:44:22.160 17578 17578 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@691cb13 in: STARTED
+01-02 12:44:22.161 17578 17578 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.hybridsix.app.MainActivity@691cb13
+01-02 12:44:22.165 17578 17578 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@691cb13 in: RESUMED
+01-02 12:44:22.166 17578 17578 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.hybridsix.app.MainActivity@691cb13
+01-02 12:44:22.178 17578 17578 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+01-02 12:44:22.235   518   537 W ziparchive: Unable to open '/data/app/~~-BHDsZHUiOvry9cEWzm4yg==/com.hybridsix.app-qYvRQwaRBXqiFHsXTneo7Q==/base.dm': No such file or directory
+01-02 12:44:22.236   518   537 I ActivityTaskManager: Displayed com.hybridsix.app/.MainActivity for user 0: +570ms
+01-02 12:44:22.249  1083  2196 D OneSearchSuggestProvider: Shut down the binder channel
+01-02 12:44:22.251   518   594 I ImeTracker: com.hybridsix.app:6b40941c: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+01-02 12:44:22.251   518   594 I ImeTracker: com.hybridsix.app:6b40941c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-02 12:44:22.252  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+01-02 12:44:22.256  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+01-02 12:44:22.256  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hybridsix.app fieldId=0 fieldName=null extras=null}, false)
+01-02 12:44:22.256  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+01-02 12:44:22.256  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+01-02 12:44:22.263   830   869 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@461c58f
+01-02 12:44:22.264   518   594 W InputManager-JNI: Input channel object 'c66fa04 Splash Screen com.hybridsix.app (client)' was disposed without first being removed with the input manager!
+01-02 12:44:22.266  1083  1145 I ImeTracker: com.google.android.apps.nexuslauncher:87c333c5: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+01-02 12:44:22.266  1083  1145 I ImeTracker: com.google.android.apps.nexuslauncher:87c333c5: onFailed at PHASE_CLIENT_VIEW_SERVED
+01-02 12:44:22.267  1083  1422 I IPCThreadState: oneway function results for code 2 on binder at 0x7099dd4c2670 will be dropped but finished with status UNKNOWN_TRANSACTION
+01-02 12:44:22.340  1773  2778 W SearchServiceCore: Abort, client detached.
+01-02 12:44:22.363  1773  2953 I PBSessionCacheImpl: Deleted sessionId[7799535356710767] from persistence.
+01-02 12:44:22.861 17578 17578 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@691cb13 in: PAUSED
+01-02 12:44:22.862 17578 17578 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.hybridsix.app.MainActivity@691cb13
+01-02 12:44:22.873   830   871 D SplashScreenView: Build android.window.SplashScreenView{bf2a567 V.E...... ......ID 0,0-0,0}
+01-02 12:44:22.873   830   871 D SplashScreenView: Icon: view: null drawable: null size: 0
+01-02 12:44:22.873   830   871 D SplashScreenView: Branding: view: android.view.View{95fff14 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+01-02 12:44:22.896   400   400 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+01-02 12:44:22.925 17630 17651 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+01-02 12:44:23.275   830   874 D EGL_emulation: app_time_stats: avg=307.26ms min=26.03ms max=862.57ms count=4
+01-02 12:44:23.277   518  1650 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+01-02 12:44:23.280  1083  2196 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=533, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@aa8e6c2
+01-02 12:44:23.294 17578 17578 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@691cb13 in: STOPPED
+01-02 12:44:23.295 17578 17578 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.hybridsix.app.MainActivity@691cb13
+01-02 12:44:23.300  1643  1939 I AiAiEcho: Predicting[0]:
+01-02 12:44:23.300  1643  1939 I AiAiEcho: EchoTargets:
+01-02 12:44:23.300  1643  1939 I AiAiEcho: Filtered by AiAi flag check:
+01-02 12:44:23.300  1643  1939 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+01-02 12:44:23.300  1643  1939 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+01-02 12:44:23.354 17578 17578 D LifecycleMonitor: Lifecycle status change: com.hybridsix.app.MainActivity@691cb13 in: DESTROYED
+01-02 12:44:23.354 17578 17578 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+01-02 12:44:23.355 17578 17578 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@820c35b
+01-02 12:44:23.357  1773  1773 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+01-02 12:44:23.375  1773  2778 I A       : Using proto config with mendel
+01-02 12:44:23.376  1773  2778 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+01-02 12:44:23.414   518  2253 W InputManager-JNI: Input channel object 'd1b58a3 com.hybridsix.app/com.hybridsix.app.MainActivity (client)' was disposed without first being removed with the input manager!
+01-02 12:44:23.441 17578 17578 I LabHarness: READY
+01-02 12:44:23.514  1773  2778 I A       : Using proto config with mendel
+01-02 12:44:23.538   830   874 D EGL_emulation: app_time_stats: avg=729.24ms min=374.78ms max=1083.71ms count=2
+01-02 12:44:23.572   518   527 I system_server: NativeAlloc concurrent copying GC freed 172227(5335KB) AllocSpace objects, 9(180KB) LOS objects, 48% free, 25MB/49MB, paused 39us,58us total 395.331ms
+01-02 12:44:23.723   830   869 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@3fa3103
+01-02 12:44:23.734   518   594 W InputManager-JNI: Input channel object '11ae4f5 Splash Screen com.hybridsix.app.test (client)' was disposed without first being removed with the input manager!
+01-02 12:44:23.762  1083  1099 I s.nexuslauncher: NativeAlloc concurrent copying GC freed 22000(3033KB) AllocSpace objects, 2(48KB) LOS objects, 49% free, 5823KB/11MB, paused 17us,14us total 270.015ms
+01-02 12:44:23.763  1083  1101 W System  : A resource failed to call release.
+01-02 12:44:23.763  1083  1101 W System  : A resource failed to call release.
+01-02 12:44:23.763  1083  1101 W System  : A resource failed to call release.
+01-02 12:44:23.765  1083  1101 W System  : A resource failed to call release.
+01-02 12:44:23.765  1083  1101 W System  : A resource failed to call release.
+01-02 12:44:23.765  1083  1101 W System  : A resource failed to call release.
+01-02 12:44:23.805   518  2224 I ImeTracker: com.google.android.apps.nexuslauncher:cda6deb9: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+01-02 12:44:23.806   518  2224 I ImeTracker: com.google.android.apps.nexuslauncher:cda6deb9: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-02 12:44:23.865  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+01-02 12:44:23.865  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+01-02 12:44:23.866  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+01-02 12:44:23.872  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+01-02 12:44:23.872  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+01-02 12:44:23.948 17578 17598 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@c487e7f]
+01-02 12:44:23.954 17578 17598 I TestRunner: finished: train_markSessionDone_todayShowsComplete(com.hybridsix.app.WalkthroughTest)
