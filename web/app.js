@@ -28,6 +28,8 @@ try { const raw = localStorage.getItem(LS); if (raw) S = merge(defaults(), JSON.
 function persist() { S.t = Date.now(); try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
 const plan = () => PLANS[S.cfg.planId] || PLANS.athx;
 const nutrition = () => S.cfg.mode === 'CUT' ? S.cfg.cut : S.cfg.maintain;
+/** Switching plan takes the plan's nutrition defaults (or the engine's), so a plan built for a different person starts with the right targets. */
+function applyPlan(id) { const p = PLANS[id]; S.cfg.planId = id; S.cfg.tierOverride = null; const n = (p && p.nutrition) || {}; S.cfg.cut = n.cut ? JSON.parse(JSON.stringify(n.cut)) : { ...E.CUT }; S.cfg.maintain = n.maintain ? JSON.parse(JSON.stringify(n.maintain)) : { ...E.MAINTAIN }; persist(); }
 const weekTiers = () => S.cfg.tierOverride || Object.fromEntries(plan().days.map(d => [d.day, d.tier]));
 function liftCfg(id) { const def = plan().lifts.find(l => l.id === id); const c = S.cfg.lifts[id] || {}; return { start: num(c.start, def.start), increment: num(c.increment, def.increment), step: def.step }; }
 function liftCfgs() { const o = {}; plan().lifts.forEach(l => o[l.id] = liftCfg(l.id)); return o; }
@@ -970,7 +972,7 @@ document.addEventListener('click', ev => {
   const el = t.closest('[data-act]'); if (!el) return; const a = el.dataset.act, v = el.dataset.v;
   if (a === 'tab') { ui.tab = v; $('#dd').classList.remove('open'); render(); window.scrollTo(0, 0); return; }
   if (a === 'selplan') { ui.pick = el.dataset.id; return render(); }
-  if (a === 'pickplan') { S.cfg.planId = ui.pick; S.cfg.tierOverride = null; persist(); ui.onb = true; return render(); }
+  if (a === 'pickplan') { applyPlan(ui.pick); ui.onb = true; return render(); }
   if (a === 'onboarded') { S.cfg.onboarded = true; persist(); return render(); }
   if (a === 'cardiomode') { S.cfg.cardioMode = v; persist(); return render(); }
   if (a === 'mode') { S.cfg.mode = v; persist(); return render(); }
@@ -1067,7 +1069,7 @@ document.addEventListener('click', ev => {
   if (a === 'apply') { const g = +el.dataset.g; el.dataset.tiers.split(',').forEach(t => S.cfg.carbAdjust[t] = (S.cfg.carbAdjust[t] || 0) + g); const latest = Object.values(S.checkIns).filter(r => r.plan === plan().id && r.cycle === S.cfg.cycle && num(r.bw, null) != null).sort((a, b) => b.week - a.week)[0]; if (latest) latest.applied = ((latest.applied || '') + ` ${g > 0 ? '+' : ''}${g} g carbs`).trim(); persist(); return render(); }
   if (a === 'tomaintain') { S.cfg.mode = 'MAINTAIN'; S.cfg.carbAdjust = {}; persist(); return render(); } if (a === 'clearadj') { S.cfg.carbAdjust = {}; persist(); return render(); }
   if (a === 'nextcycle') { if (!ui.arm) { ui.arm = true; setTimeout(() => { ui.arm = false; render(); }, 4000); return render(); } const p = plan(); p.lifts.forEach(l => { const ids = l.id === 'dl' ? ['dl', 'dl2'] : [l.id]; const best = Math.max(-1, ...Object.entries(S.sets).filter(([id, s]) => { const q = id.split('|'); return q[0] === p.id && +q[1] === S.cfg.cycle && +q[2] === 6 && ids.includes(q[4]) && s.done; }).map(([, s]) => num(s.kg, -1))); if (best >= 0) S.cfg.lifts[l.id] = { ...liftCfg(l.id), start: best }; }); S.cfg.cycle++; const d = new Date(S.cfg.start + 'T12:00:00'); d.setDate(d.getDate() + 42); S.cfg.start = iso(d); S.cfg.deload = ''; ui.arm = false; persist(); return render(); }
-  if (a === 'switchplan') { if (S.cfg.planId !== el.dataset.id) { S.cfg.planId = el.dataset.id; S.cfg.tierOverride = null; persist(); } return render(); }
+  if (a === 'switchplan') { if (S.cfg.planId !== el.dataset.id) applyPlan(el.dataset.id); return render(); }
   if (a === 'helplift') { ui.helpLift = v; return render(); } if (a === 'usestart') { S.cfg.lifts[el.dataset.id] = { ...liftCfg(el.dataset.id), start: +v }; persist(); return render(); }
   if (a === 'settier') { S.cfg.tierOverride = { ...weekTiers(), [el.dataset.d]: el.dataset.t }; persist(); return render(); } if (a === 'resettiers') { S.cfg.tierOverride = null; persist(); return render(); }
   if (a === 'wolfavatar') { S.cfg.avatar = ''; persist(); return render(); }
@@ -1108,5 +1110,5 @@ document.addEventListener('change', ev => { const el = ev.target; if (el.id === 
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
 
 /* ---------- Boot ---------- */
-Promise.all(['athx', 'fullbody', 'hyrox'].map(id => fetch(`plans/${id}.json`).then(r => r.json()))).then(ps => { ps.forEach(p => PLANS[p.id] = p); return Promise.all(['foods', 'exercises', 'diagrams', 'bodymap'].map(n => fetch(`plans/${n}.json`).then(r => r.json()))); }).then(([f, g, d, b]) => { FOODS = f; GUIDE = g; DIAGRAMS = d; BODYMAP = b; render(); }).catch(e => { $('#view').innerHTML = `<p class="note">Could not load the plan files: ${esc(e.message)}. Check the connection and reload.</p>`; });
+Promise.all(['athx', 'fullbody', 'hyrox', 'fcut'].map(id => fetch(`plans/${id}.json`).then(r => r.json()))).then(ps => { ps.forEach(p => PLANS[p.id] = p); return Promise.all(['foods', 'exercises', 'diagrams', 'bodymap'].map(n => fetch(`plans/${n}.json`).then(r => r.json()))); }).then(([f, g, d, b]) => { FOODS = f; GUIDE = g; DIAGRAMS = d; BODYMAP = b; render(); }).catch(e => { $('#view').innerHTML = `<p class="note">Could not load the plan files: ${esc(e.message)}. Check the connection and reload.</p>`; });
 })();

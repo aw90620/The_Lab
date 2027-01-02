@@ -98,7 +98,7 @@ fun Root() {
     if (!s.onboarded) {
         val planId = chosen
         if (planId == null) Welcome { chosen = it.id }
-        else Onboarding(s.copy(planId = planId, tierOverride = null)) { done -> app.save { done.copy(onboarded = true, avatarFile = it.avatarFile) } }
+        else Onboarding(s.withPlan(planId)) { done -> app.save { done.copy(onboarded = true, avatarFile = it.avatarFile) } }
         return
     }
     Shell(s)

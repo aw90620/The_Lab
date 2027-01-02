@@ -23,6 +23,8 @@ data class Programme(
     val lifts: List<LiftDef>,
     val days: List<DayDef>,
     val runs: RunDefs,
+    /** Optional nutrition defaults for this plan (g/kg), applied when the plan is picked. */
+    val nutrition: PlanNutrition? = null,
 ) {
     /** Target load for a lift in a week. A Setup deload week (ATHX) applies only to plans without a built-in deload. */
     fun target(cfg: LiftConfig, week: Int, settingsDeload: Int? = null): Double {
@@ -103,6 +105,11 @@ data class DayDef(
     fun finisherFor(week: Int) = finisherByWeek.getOrNull(week - 1)
 }
 
+@Serializable data class ModeValues(val proteinGkg: Double, val floorGkg: Double, val tiers: Map<Tier, List<Double>>) {
+    fun toConfig() = NutritionConfig(proteinGkg, floorGkg, tiers.mapValues { TierValues(it.value[0], it.value[1]) })
+}
+@Serializable data class PlanNutrition(val cut: ModeValues? = null, val maintain: ModeValues? = null)
+
 @Serializable
 data class RunDefs(val zone2: List<String>, val vo2max: List<String>, val intervals: List<String>)
 
@@ -132,7 +139,7 @@ object Plans {
     private val json = Json { ignoreUnknownKeys = true }
     private fun res(name: String) = Plans::class.java.getResourceAsStream(name)!!.bufferedReader().readText()
 
-    val ids = listOf("athx", "fullbody", "hyrox")
+    val ids = listOf("athx", "fullbody", "hyrox", "fcut")
     val all: List<Programme> by lazy { ids.map { json.decodeFromString(Programme.serializer(), res("/plans/$it.json")) } }
     fun get(id: String): Programme = all.firstOrNull { it.id == id } ?: all.first()
 

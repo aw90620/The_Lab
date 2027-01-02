@@ -1,5 +1,9 @@
 # The Lab — changelog
 
+## v1.62
+- New plan: Lean 6 · Women's Cut — 4 lifting days (squat-led lower, push/pull upper, glute-led lower, pull-led upper + circuit), 2 easy cardio days, Sunday off; 5 progressing lifts, deload W4, rep re-test W6. Picking it sets cut nutrition for a smaller body (2.0 g/kg protein, lower carb tiers).
+- Plans can now carry their own nutrition defaults; switching plan applies them (or the engine defaults).
+
 ## v1.61
 - Garmin Index scale import: 90 days of weight and body fat from Health Connect on every pull (Android); Garmin Connect weight CSV import on the web. Scale readings feed the KG tile, the goal bar, Progress → Bodyweight (daily line, 7-day trend, lean mass, ETA, rate verdict) and the Sunday check-in's quick fill.
 - Log weight never overwrites a scale reading.

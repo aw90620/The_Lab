@@ -63,6 +63,12 @@ run_theme() { # $1 = suffix ("" or "-light"), $2 = name prefix
   shot ${N}26-summary-run      done$T       --es open 1,TUE --es step 0 --es lift 1 --es summary 1
   shot ${N}27-summary-fb       fb$T         --es open 1,WED --es step 1 --es lift 1 --es summary 1 --es share 1
   shot ${N}28-hyrox-today      hyrox$T      --es tab TODAY
+  shot ${N}38-fcut-today       fcut$T       --es tab TODAY
+  shot ${N}39-fcut-train       fcut$T       --es tab TRAIN --es day THU
+  shot ${N}40-fcut-flow        fcut$T       --es open 1,THU --es step 0
+  shot ${N}41-fcut-fuel        fcut$T       --es tab FUEL
+  shot ${N}42-fcut-setup       fcut$T       --es tab SETUP
+  shot ${N}43-fcut-progress    fcut$T       --es tab PROG
   shot ${N}29-hyrox-train      hyrox$T      --es tab TRAIN --es day WED
   shot ${N}30-hyrox-flow       hyrox$T      --es open 1,WED --es step 0
   shot ${N}31-hyrox-setup      hyrox$T      --es tab SETUP

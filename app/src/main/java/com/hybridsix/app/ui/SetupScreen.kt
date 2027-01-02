@@ -30,7 +30,7 @@ fun SetupScreen(s: Settings) {
         H2("Plan", modifier = Modifier.padding(top = 22.dp), key = "plan")
         Card {
             Spacer(Modifier.height(8.dp))
-            Plans.all.forEach { p -> PlanCard(p, s.planId == p.id, compact = true) { if (s.planId != p.id) save { it.copy(planId = p.id, tierOverride = null) } } }
+            Plans.all.forEach { p -> PlanCard(p, s.planId == p.id, compact = true) { if (s.planId != p.id) save { it.withPlan(p.id).copy(tierOverride = null) } } }
         }
 
         if (s.plan.id == "hyrox") { var goalTxt by remember(s.hyroxGoal) { mutableStateOf(s.hyroxGoal.toString()) }; Spacer(Modifier.height(8.dp)); Labeled("Hyrox goal finish time (minutes)") { Field(goalTxt, { v -> goalTxt = v; v.toIntOrNull()?.let { g -> if (g in 45..180) save { it.copy(hyroxGoal = g) } } }, placeholder = "90") } }

@@ -158,6 +158,13 @@ data class Settings(
     val weekTiers: Map<Weekday, Tier> get() = tierOverride ?: plan.weekTiers
     val mode: ModeSetting get() = if (goalMode == GoalMode.CUT) cut else maintain
     val nutrition: NutritionConfig get() = mode.toConfig()
+    /** Switching plan: take the plan's nutrition defaults (or the engine's) so a plan built for a different person starts with the right targets. */
+    fun withPlan(id: String): Settings {
+        val p = Plans.get(id); val n = p.nutrition
+        return copy(planId = id, tierOverride = null,
+            cut = ModeSetting.from(n?.cut?.toConfig() ?: NutritionConfig.CUT),
+            maintain = ModeSetting.from(n?.maintain?.toConfig() ?: NutritionConfig.MAINTAIN))
+    }
     val adjust: CarbAdjust get() = CarbAdjust(carbAdjust)
     fun liftConfig(id: String): LiftConfig {
         val def = plan.lift(id); val s = lifts[id] ?: LiftSetting(def.start, def.increment)

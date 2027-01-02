@@ -1,0 +1,1759 @@
+{
+ "id": "fcut",
+ "name": "Lean 6 · Women's Cut",
+ "tagline": "Four lifting days, two easy cardio days, one rest day. Built to lose fat and keep (or build) muscle.",
+ "description": "A 6-week fat-loss block for a woman who lifts: two lower days (squat-led Monday, glute-led Thursday), two upper days (push/pull Tuesday, pull-led Friday with a circuit), easy aerobic minutes Wednesday and Saturday, Sunday off. Five main lifts progress every week; week 4 is a built-in deload; week 6 repeats week 5's loads for a rep re-test instead of max singles. Nutrition is set for a cut at 2.0 g/kg protein with carbs highest on lifting days. Realistic target: 0.5–1% of bodyweight a week — 4–6 kg in six weeks plus the water drop of the first fortnight. Faster than that costs muscle.",
+ "summary": [
+  "4 lifting days",
+  "2 easy cardio days",
+  "5 progressing lifts",
+  "Deload W4 · Re-test W6"
+ ],
+ "weeks": 6,
+ "loadSteps": [
+  0,
+  1,
+  2,
+  null,
+  3,
+  3
+ ],
+ "deloadWeek": 4,
+ "testWeek": 6,
+ "rules": [
+  "Main lifts 2 reps in reserve; accessories 0–2. Never grind a rep — in a deficit, recovery is the limit.",
+  "All reps hit → next week's load. Missed reps → repeat the load.",
+  "Protein first at every meal; carbs around the lifting sessions; fat stays moderate.",
+  "8,000 steps on lifting days, 10,000 on cardio and rest days.",
+  "Slept under 6 h or hungry and flat → lift at 3 RIR, skip the finisher, keep the walk.",
+  "Short on time → main lifts, then the finisher. Drop the last two accessories."
+ ],
+ "paces": false,
+ "lifts": [
+  {
+   "id": "hip",
+   "name": "Barbell hip thrust",
+   "start": 50.0,
+   "increment": 5.0,
+   "step": 2.5,
+   "setsReps": [
+    [
+     3,
+     10
+    ],
+    [
+     3,
+     10
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   "test": false,
+   "source": "Start light: 50 kg, 3×10 with 2 reps in reserve. Set your own start in Setup."
+  },
+  {
+   "id": "sq",
+   "name": "Back squat",
+   "start": 35.0,
+   "increment": 2.5,
+   "step": 1.25,
+   "setsReps": [
+    [
+     3,
+     8
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     6
+    ]
+   ],
+   "test": false,
+   "source": "Start 35 kg. Goblet squat with a 16–20 kg DB if the bar is new to you."
+  },
+  {
+   "id": "rdl",
+   "name": "Romanian deadlift",
+   "start": 40.0,
+   "increment": 2.5,
+   "step": 1.25,
+   "setsReps": [
+    [
+     3,
+     10
+    ],
+    [
+     3,
+     10
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     3,
+     8
+    ]
+   ],
+   "test": false,
+   "source": "Start 40 kg, hinge not squat."
+  },
+  {
+   "id": "dbb",
+   "name": "DB bench press",
+   "start": 10.0,
+   "increment": 2.0,
+   "step": 1.0,
+   "setsReps": [
+    [
+     3,
+     10
+    ],
+    [
+     3,
+     10
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   "test": false,
+   "source": "Per dumbbell. Start 10 kg."
+  },
+  {
+   "id": "lpd",
+   "name": "Lat pulldown",
+   "start": 30.0,
+   "increment": 2.5,
+   "step": 2.5,
+   "setsReps": [
+    [
+     3,
+     10
+    ],
+    [
+     3,
+     10
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   "test": false,
+   "source": "Start 30 kg. Chest up, elbows to the hips."
+  }
+ ],
+ "days": [
+  {
+   "day": "MON",
+   "title": "Lower A · Squat",
+   "subtitle": "Squat and hinge, then lunges. The week's heaviest legs.",
+   "load": "HARD",
+   "tag": "LIFT · LOWER",
+   "tier": "HIGH",
+   "duration": "~60 min",
+   "why": "Fresh legs after Sunday off, so the squat and RDL come first and go heaviest. Everything after them is higher-rep and lighter; legs get four days before Thursday's glute session.",
+   "exercises": [
+    {
+     "id": "sq",
+     "rest": 150,
+     "effort": "2 RIR",
+     "note": "Main lift. Goblet squat if the bar is new; move to the bar by week 3.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "8",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "8",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "8",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "8",
+     "lift": "sq"
+    },
+    {
+     "id": "rdl",
+     "rest": 120,
+     "effort": "2 RIR",
+     "note": "Hinge: hips back, bar on the thighs, soft knees. Stop when the hamstrings pull.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "10",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10",
+     "lift": "rdl"
+    },
+    {
+     "id": "wl",
+     "name": "Walking lunges",
+     "rest": 90,
+     "effort": "1–2 RIR",
+     "note": "Dumbbells at the sides. Long step, back knee to an inch off the floor.",
+     "repLabel": "reps/leg",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10/leg",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10/leg",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10/leg",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "10/leg",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "10/leg",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10/leg",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10/leg"
+    },
+    {
+     "id": "shc",
+     "name": "Hamstring curl",
+     "rest": 60,
+     "effort": "1 RIR",
+     "note": "Slow on the way down (3 s).",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "12",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "12"
+    },
+    {
+     "id": "calf",
+     "name": "Standing calf raise",
+     "rest": 45,
+     "effort": "0–1 RIR",
+     "note": "Full stretch at the bottom, pause at the top.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "15",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "15"
+    },
+    {
+     "id": "splank",
+     "name": "Side plank",
+     "rest": 45,
+     "effort": "",
+     "note": "Hips high, straight line.",
+     "repLabel": "s/side",
+     "noLoad": true,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "30 s/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "30 s/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "30 s/side",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "30 s/side",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "30 s/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "30 s/side",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "30 s/side"
+    }
+   ],
+   "conditioning": "",
+   "conditioningLog": false,
+   "finisher": "Incline walk",
+   "finisherNote": "Treadmill 10–12% at 5–5.5 km/h, or stairs. Easy breathing, this is fat-loss minutes, not a test.",
+   "finisherByWeek": [
+    "10 min",
+    "12 min",
+    "15 min",
+    "Deload: 10 min",
+    "15 min",
+    "15 min"
+   ],
+   "order": [
+    "lift",
+    "finisher"
+   ]
+  },
+  {
+   "day": "TUE",
+   "title": "Upper A · Push + Pull",
+   "subtitle": "Press and pull in pairs, then 15 minutes of incline.",
+   "load": "MODERATE",
+   "tag": "LIFT · UPPER",
+   "tier": "HIGH",
+   "duration": "~60 min",
+   "why": "Upper body the day after legs so the legs recover while you still train. The incline walk at the end adds 100–150 kcal without touching tomorrow's cardio.",
+   "exercises": [
+    {
+     "id": "dbb",
+     "rest": 120,
+     "effort": "2 RIR",
+     "note": "Main press. Per dumbbell. Elbows at 45°, feet planted.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "10",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10",
+     "lift": "dbb"
+    },
+    {
+     "id": "lpd",
+     "rest": 120,
+     "effort": "2 RIR",
+     "note": "Main pull. Chest up, pull the elbows to the hips, no swinging.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "10",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10",
+     "lift": "lpd"
+    },
+    {
+     "id": "scr",
+     "name": "Seated cable row",
+     "rest": 90,
+     "effort": "1–2 RIR",
+     "note": "Squeeze the shoulder blades, pause 1 s.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "12",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "12"
+    },
+    {
+     "id": "sdp",
+     "name": "Seated DB shoulder press",
+     "rest": 90,
+     "effort": "1–2 RIR",
+     "note": "Ribs down, press to lock-out.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "10",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10"
+    },
+    {
+     "id": "dblat",
+     "name": "DB lateral raise",
+     "rest": 60,
+     "effort": "0–1 RIR",
+     "note": "Light, lead with the elbows.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "15",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "15"
+    },
+    {
+     "id": "ohte",
+     "name": "Overhead cable triceps extension",
+     "rest": 60,
+     "effort": "1 RIR",
+     "note": "Elbows still.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "12",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "12"
+    },
+    {
+     "id": "curl",
+     "name": "EZ-bar curl",
+     "rest": 60,
+     "effort": "1 RIR",
+     "note": "No swing.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "12",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "12"
+    }
+   ],
+   "conditioning": "Incline walk 15 min, 10–12% at 5 km/h. Conversational.",
+   "conditioningLog": true,
+   "conditioningByWeek": [
+    "15 min",
+    "15 min",
+    "18 min",
+    "Deload: 12 min",
+    "20 min",
+    "20 min"
+   ],
+   "order": [
+    "lift",
+    "conditioning"
+   ]
+  },
+  {
+   "day": "WED",
+   "title": "Cardio + Core",
+   "subtitle": "Easy aerobic minutes and core. No lifting.",
+   "load": "EASY",
+   "tag": "EASY CARDIO",
+   "tier": "MODERATE",
+   "duration": "~50 min",
+   "why": "Mid-week fat-loss minutes at a pace you could talk through: run/walk, bike or cross-trainer all count. Easy on purpose, so Thursday's glute session is fresh.",
+   "run": "EASY",
+   "runWarmup": "5 min easy walk first. If you don't run, swap it for the bike or cross-trainer — the time is what counts.",
+   "runByWeek": [
+    "35 min easy (run/walk, bike or cross-trainer)",
+    "40 min easy",
+    "40 min easy",
+    "Deload: 30 min easy",
+    "45 min easy",
+    "45 min easy"
+   ],
+   "exercises": [
+    {
+     "id": "dbug",
+     "name": "Dead bug",
+     "rest": 45,
+     "effort": "",
+     "note": "Lower back pressed into the floor.",
+     "repLabel": "reps/side",
+     "noLoad": true,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10/side",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "10/side",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "10/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10/side",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10/side"
+    },
+    {
+     "id": "splank2",
+     "name": "Side plank",
+     "rest": 45,
+     "effort": "",
+     "note": "Hips high.",
+     "repLabel": "s/side",
+     "noLoad": true,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "30 s/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "30 s/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "30 s/side",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "30 s/side",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "30 s/side",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "30 s/side",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "30 s/side"
+    },
+    {
+     "id": "mob",
+     "name": "Mobility",
+     "rest": 0,
+     "effort": "",
+     "note": "Hips, hamstrings, T-spine.",
+     "repLabel": "min",
+     "noLoad": true,
+     "schedule": [
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": ""
+      },
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": ""
+      },
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": "deload"
+      },
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": ""
+      },
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": ""
+      }
+     ],
+     "sets": 1,
+     "reps": "10 min"
+    }
+   ],
+   "conditioning": "",
+   "conditioningLog": false,
+   "order": [
+    "run",
+    "lift"
+   ]
+  },
+  {
+   "day": "THU",
+   "title": "Lower B · Glutes",
+   "subtitle": "Hip thrust heavy, single-leg work, hamstrings.",
+   "load": "HARD",
+   "tag": "LIFT · GLUTES",
+   "tier": "HIGH",
+   "duration": "~60 min",
+   "why": "The hip thrust is the lift that changes shape fastest in a cut, so it gets its own day with fresh legs. Split squats and leg press fill in the quads without the spinal load of Monday.",
+   "exercises": [
+    {
+     "id": "hip",
+     "rest": 120,
+     "effort": "2 RIR",
+     "note": "Main lift. Chin tucked, full lock-out, 1 s squeeze at the top.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "10",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10",
+     "lift": "hip"
+    },
+    {
+     "id": "bss",
+     "name": "Bulgarian split squat",
+     "rest": 90,
+     "effort": "1–2 RIR",
+     "note": "Dumbbells at the sides. Front shin vertical.",
+     "repLabel": "reps/leg",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10/leg",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10/leg",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10/leg",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "10/leg",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "10/leg",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10/leg",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10/leg"
+    },
+    {
+     "id": "lp",
+     "name": "Leg press",
+     "rest": 90,
+     "effort": "1–2 RIR",
+     "note": "Feet high and wide for glutes. Don't lock the knees.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "12",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "12"
+    },
+    {
+     "id": "shc2",
+     "name": "Hamstring curl",
+     "rest": 60,
+     "effort": "1 RIR",
+     "note": "3 s down.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "12",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "12"
+    },
+    {
+     "id": "abd",
+     "name": "Hip abduction",
+     "rest": 45,
+     "effort": "0–1 RIR",
+     "note": "Machine or band. Lean forward slightly for more glute.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "15",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "15"
+    },
+    {
+     "id": "calf2",
+     "name": "Standing calf raise",
+     "rest": 45,
+     "effort": "0–1 RIR",
+     "note": "Pause at the top.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "15",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "15"
+    }
+   ],
+   "conditioning": "",
+   "conditioningLog": false,
+   "finisher": "KB swings + step-ups",
+   "finisherNote": "EMOM: odd minutes 12 kettlebell swings (12–16 kg), even minutes 8 box step-ups per leg. Whatever's left of the minute is rest.",
+   "finisherByWeek": [
+    "8 min",
+    "10 min",
+    "12 min",
+    "Deload: 6 min",
+    "12 min",
+    "12 min"
+   ],
+   "order": [
+    "lift",
+    "finisher"
+   ]
+  },
+  {
+   "day": "FRI",
+   "title": "Upper B + Conditioning",
+   "subtitle": "Pull-focused upper body, then a 12-minute circuit.",
+   "load": "MODERATE",
+   "tag": "LIFT + CIRCUIT",
+   "tier": "HIGH",
+   "duration": "~60 min",
+   "why": "Second upper day is pull-heavy (posture, the muscles a cut reveals first). The circuit is the week's hardest breathing — Saturday is easy, so you can empty the tank.",
+   "exercises": [
+    {
+     "id": "apu",
+     "name": "Assisted pull-up",
+     "rest": 120,
+     "effort": "1–2 RIR",
+     "note": "Machine or band. Chest to the bar, control the way down. Add assistance if 8 isn't there yet.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "8",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "8",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "8",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "8",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "8"
+    },
+    {
+     "id": "inc",
+     "name": "Incline DB press",
+     "rest": 90,
+     "effort": "1–2 RIR",
+     "note": "30° bench.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "10",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "10",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "10"
+    },
+    {
+     "id": "scr2",
+     "name": "Seated cable row",
+     "rest": 90,
+     "effort": "1–2 RIR",
+     "note": "Pause 1 s at the chest.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "12",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "12"
+    },
+    {
+     "id": "face",
+     "name": "Face pull",
+     "rest": 60,
+     "effort": "1 RIR",
+     "note": "Elbows high, pull to the forehead.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "15",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "15"
+    },
+    {
+     "id": "lat2",
+     "name": "Cable lateral raise",
+     "rest": 60,
+     "effort": "0–1 RIR",
+     "note": "Lead with the elbow.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "15",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "15",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "15"
+    },
+    {
+     "id": "idbc",
+     "name": "Incline DB curl",
+     "rest": 60,
+     "effort": "1 RIR",
+     "note": "Full stretch at the bottom.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "12",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "12"
+    },
+    {
+     "id": "pd",
+     "name": "Cable pushdown",
+     "rest": 60,
+     "effort": "1 RIR",
+     "note": "Elbows pinned.",
+     "repLabel": "reps",
+     "noLoad": false,
+     "schedule": [
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 2,
+       "reps": "12",
+       "note": "deload"
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      },
+      {
+       "sets": 3,
+       "reps": "12",
+       "note": ""
+      }
+     ],
+     "sets": 3,
+     "reps": "12"
+    }
+   ],
+   "conditioning": "Circuit, 3 stations, 40 s work / 20 s rest: kettlebell swings · bike (hard) · step-back burpees. Effort 8/10, form first.",
+   "conditioningLog": true,
+   "conditioningByWeek": [
+    "3 rounds (9 min)",
+    "4 rounds (12 min)",
+    "4 rounds (12 min)",
+    "Deload: 2 rounds",
+    "5 rounds (15 min)",
+    "5 rounds (15 min)"
+   ],
+   "order": [
+    "lift",
+    "conditioning"
+   ]
+  },
+  {
+   "day": "SAT",
+   "title": "Long Easy",
+   "subtitle": "The longest cardio of the week, at the easiest pace.",
+   "load": "EASY",
+   "tag": "LONG EASY",
+   "tier": "MODERATE",
+   "duration": "~60 min",
+   "why": "Sixty easy minutes burn 350–450 kcal and cost nothing in recovery. Walk, hike, bike or cross-trainer — outdoors if you can. Hit your step target today.",
+   "run": "EASY",
+   "runWarmup": "Start slow. Zone 2: you can talk in full sentences the whole way.",
+   "runByWeek": [
+    "45 min easy walk / hike / bike",
+    "50 min easy",
+    "55 min easy",
+    "Deload: 40 min easy",
+    "60 min easy",
+    "60 min easy"
+   ],
+   "exercises": [
+    {
+     "id": "mob2",
+     "name": "Mobility",
+     "rest": 0,
+     "effort": "",
+     "note": "Hips, calves, T-spine.",
+     "repLabel": "min",
+     "noLoad": true,
+     "schedule": [
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": ""
+      },
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": ""
+      },
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": "add a rep or 2.5 kg"
+      },
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": "deload"
+      },
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": ""
+      },
+      {
+       "sets": 1,
+       "reps": "10 min",
+       "note": ""
+      }
+     ],
+     "sets": 1,
+     "reps": "10 min"
+    }
+   ],
+   "conditioning": "",
+   "conditioningLog": false,
+   "order": [
+    "run",
+    "lift"
+   ]
+  },
+  {
+   "day": "SUN",
+   "title": "Rest",
+   "subtitle": "Full rest. The scale moves on rest days too.",
+   "load": "REST",
+   "tag": "REST",
+   "tier": "REST",
+   "exercises": [],
+   "conditioning": "",
+   "recovery": [
+    [
+     "Walk",
+     "20–40 min easy — steps still count."
+    ],
+    [
+     "Meal prep",
+     "Protein for the week: chicken, fish, Greek yoghurt, eggs, cottage cheese."
+    ],
+    [
+     "Sleep",
+     "8 h. Under 7 h and hunger goes up the next day."
+    ],
+    [
+     "Check-in",
+     "Fill in the weekly check-in in Progress: average weight, waist, hunger, energy."
+    ]
+   ],
+   "order": [
+    "recovery"
+   ]
+  }
+ ],
+ "runs": {
+  "zone2": [
+   "35 min",
+   "45 min",
+   "60 min"
+  ],
+  "vo2max": [
+   "—",
+   "—",
+   "—"
+  ],
+  "intervals": [
+   "—",
+   "—",
+   "—"
+  ]
+ },
+ "nutrition": {
+  "cut": {
+   "proteinGkg": 2.0,
+   "floorGkg": 1.6,
+   "tiers": {
+    "VERY_HIGH": [
+     2.6,
+     0.7
+    ],
+    "HIGH": [
+     2.0,
+     0.7
+    ],
+    "MODERATE": [
+     1.6,
+     0.75
+    ],
+    "REST": [
+     1.2,
+     0.8
+    ]
+   }
+  },
+  "maintain": {
+   "proteinGkg": 1.8,
+   "floorGkg": 1.5,
+   "tiers": {
+    "VERY_HIGH": [
+     3.5,
+     0.85
+    ],
+    "HIGH": [
+     3.0,
+     0.85
+    ],
+    "MODERATE": [
+     2.5,
+     0.9
+    ],
+    "REST": [
+     2.0,
+     0.95
+    ]
+   }
+  }
+ }
+}

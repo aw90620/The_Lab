@@ -12,6 +12,9 @@ import com.hybridsix.app.data.Settings
 
 /** What changed in the installed version, shown once at the top of Today, with the one action it needs. Keep to three lines; newest release first. */
 private val NOTES: List<Pair<String, List<String>>> = listOf(
+    "1.62" to listOf(
+        "New plan: Lean 6 · Women's Cut — four lifting days, two easy cardio days, nutrition set for a cut. Setup → Plan to switch; pick it on a fresh install for a client.",
+    ),
     "1.61" to listOf(
         "Cardio add-on (Setup → You): easy minutes before and after lifting days, as their own blocks with clock times. Target date: the goal card shows needed rate vs trend.",
         "Garmin Index scale: every reading and body fat come in through Health Connect with the watch pull — Progress → Bodyweight shows the daily line, 7-day trend, lean mass and ETA.",

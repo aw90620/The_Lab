@@ -197,7 +197,7 @@ class PlanTest {
     }
 
     @Test fun bothPlansLoadWithTiers() {
-        assertEquals(listOf("athx", "fullbody", "hyrox"), Plans.all.map { it.id })
+        assertEquals(listOf("athx", "fullbody", "hyrox", "fcut"), Plans.all.map { it.id })
         val fb = Plans.get("fullbody")
         assertEquals(7, fb.days.size); assertEquals(2, fb.runsPerWeek); assertEquals(3, fb.liftDays)
         assertEquals(Tier.VERY_HIGH, fb.weekTiers.getValue(Weekday.MON)); assertEquals(Tier.MODERATE, fb.weekTiers.getValue(Weekday.WED))

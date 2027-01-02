@@ -197,7 +197,7 @@ class WalkthroughTest {
 
     /** Every seeded plan on every tab: no crash, no empty screen. */
     @Test fun everyPlan_everyTab_renders() {
-        for (seed in listOf("demo", "fb", "hyrox", "plain", "done")) for (tab in listOf("TODAY", "TRAIN", "FUEL", "PROG", "LIB", "SETUP")) {
+        for (seed in listOf("demo", "fb", "hyrox", "fcut", "plain", "done")) for (tab in listOf("TODAY", "TRAIN", "FUEL", "PROG", "LIB", "SETUP")) {
             walk {
                 launch(seed, "tab" to tab)
                 val expect = when (tab) { "TODAY" -> "THIS WEEK"; "TRAIN" -> "Edit day"; "FUEL" -> "FUEL"; "PROG" -> "Quick check-in"; "SETUP" -> "BODYWEIGHT"; else -> null }
