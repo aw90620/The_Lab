@@ -1,7 +1,7 @@
 # The Lab — changelog
 
 ## v1.62
-- New plan: Lean 6 · Women's Cut — 4 lifting days (squat-led lower, push/pull upper, glute-led lower, pull-led upper + circuit), 2 easy cardio days, Sunday off; 5 progressing lifts, deload W4, rep re-test W6. Picking it sets cut nutrition for a smaller body (2.0 g/kg protein, lower carb tiers).
+- New plan: Lean 6 · Women's Cut — for someone new to the gym: 4 × 45-min lifting days of dumbbell and bodyweight work (five exercises each), 2 easy cardio days, Sunday off; 3 dumbbell lifts progress by load, the rest by reps; deload W4, rep re-test W6. Picking it sets cut nutrition for a smaller body (2.0 g/kg protein, lower carb tiers).
 - Plans can now carry their own nutrition defaults; switching plan applies them (or the engine defaults).
 
 ## v1.61

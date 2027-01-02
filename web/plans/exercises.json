@@ -1597,5 +1597,279 @@
    "Yoga flow"
   ],
   "q": "Mobility"
+ },
+ "gsq": {
+  "name": "Goblet squat",
+  "muscles": [
+   "quads",
+   "glutes",
+   "core"
+  ],
+  "pattern": "squat",
+  "setup": "One dumbbell held vertically at the chest, elbows in, feet shoulder-width, toes slightly out.",
+  "cues": [
+   "Sit down between the knees, chest up",
+   "Elbows brush the inside of the knees at the bottom",
+   "Drive the floor away"
+  ],
+  "mistake": "Heels lifting — widen the stance or raise the heels on plates.",
+  "alts": [
+   "Box squat",
+   "Leg press",
+   "Back squat"
+  ],
+  "q": "Goblet squat"
+ },
+ "dbrdl": {
+  "name": "DB Romanian deadlift",
+  "muscles": [
+   "hamstrings",
+   "glutes",
+   "back"
+  ],
+  "pattern": "hinge",
+  "setup": "Dumbbells in front of the thighs, soft knees, shoulders back.",
+  "cues": [
+   "Push the hips back, dumbbells slide down the thighs",
+   "Stop when the hamstrings pull, usually mid-shin",
+   "Squeeze the glutes to stand"
+  ],
+  "mistake": "Bending the knees into a squat.",
+  "alts": [
+   "Romanian deadlift",
+   "Hamstring curl",
+   "Glute bridge"
+  ],
+  "q": "Dumbbell Romanian deadlift"
+ },
+ "dbhip": {
+  "name": "DB hip thrust",
+  "muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "pattern": "hipthrust",
+  "setup": "Upper back on a bench, dumbbell across the hips (a towel under it), feet flat with shins vertical at the top.",
+  "cues": [
+   "Drive through the heels, chin tucked",
+   "Full lock-out with a 2 s squeeze",
+   "Lower under control"
+  ],
+  "mistake": "Over-arching the lower back at the top.",
+  "alts": [
+   "Glute bridge",
+   "Barbell hip thrust",
+   "Machine hip thrust"
+  ],
+  "q": "Dumbbell hip thrust"
+ },
+ "stepup": {
+  "name": "Step-up",
+  "muscles": [
+   "quads",
+   "glutes",
+   "balance"
+  ],
+  "pattern": "lunge",
+  "setup": "Box or bench at knee height. Whole foot on the box.",
+  "cues": [
+   "Push through the front foot, not off the back leg",
+   "Stand tall at the top",
+   "Lower slowly"
+  ],
+  "mistake": "Bouncing off the back foot.",
+  "alts": [
+   "Reverse lunge",
+   "Walking lunges",
+   "Bulgarian split squat"
+  ],
+  "q": "Step-up exercise"
+ },
+ "gbr": {
+  "name": "Glute bridge",
+  "muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "pattern": "hipthrust",
+  "setup": "On the floor, knees bent, feet flat and hip-width.",
+  "cues": [
+   "Drive through the heels, squeeze the glutes 2 s at the top",
+   "Ribs down — don't arch the back",
+   "Lower slowly"
+  ],
+  "mistake": "Pushing through the toes.",
+  "alts": [
+   "DB hip thrust",
+   "Single-leg glute bridge"
+  ],
+  "q": "Glute bridge"
+ },
+ "plank": {
+  "name": "Plank",
+  "muscles": [
+   "core",
+   "glutes"
+  ],
+  "pattern": "plank",
+  "setup": "Forearms on the floor, elbows under the shoulders, feet together.",
+  "cues": [
+   "Straight line from head to heels",
+   "Squeeze the glutes, tuck the ribs",
+   "Breathe"
+  ],
+  "mistake": "Hips sagging or piking.",
+  "alts": [
+   "Side plank",
+   "Dead bug",
+   "Bird dog"
+  ],
+  "q": "Plank exercise"
+ },
+ "ipu": {
+  "name": "Incline push-up",
+  "muscles": [
+   "chest",
+   "front delts",
+   "triceps",
+   "core"
+  ],
+  "pattern": "bench",
+  "setup": "Hands on a bench, bar or box, body in a straight line.",
+  "cues": [
+   "Chest to the edge, elbows at 45°",
+   "Push the floor away, lock out",
+   "Lower the hands as it gets easier"
+  ],
+  "mistake": "Hips dropping or head reaching forward.",
+  "alts": [
+   "Knee push-up",
+   "Push-up",
+   "DB floor press"
+  ],
+  "q": "Incline push-up"
+ },
+ "dbrow": {
+  "name": "Single-arm DB row",
+  "muscles": [
+   "back",
+   "biceps",
+   "rear delts"
+  ],
+  "pattern": "row",
+  "setup": "One hand and knee on a bench, back flat, dumbbell hanging.",
+  "cues": [
+   "Pull the elbow to the hip",
+   "Pause 1 s, squeeze the shoulder blade",
+   "Lower to a full stretch"
+  ],
+  "mistake": "Twisting the torso to lift the weight.",
+  "alts": [
+   "Seated cable row",
+   "Chest-supported row",
+   "Band row"
+  ],
+  "q": "Single arm dumbbell row"
+ },
+ "bpa": {
+  "name": "Band pull-apart",
+  "muscles": [
+   "rear delts",
+   "upper back"
+  ],
+  "pattern": "facepull",
+  "setup": "Band at shoulder height, arms straight, hands shoulder-width.",
+  "cues": [
+   "Pull the band to the chest, arms straight",
+   "Squeeze the shoulder blades",
+   "Control the way back"
+  ],
+  "mistake": "Shrugging the shoulders up.",
+  "alts": [
+   "Face pull",
+   "Rear delt fly"
+  ],
+  "q": "Band pull apart"
+ },
+ "dbcurl": {
+  "name": "DB curl",
+  "muscles": [
+   "biceps"
+  ],
+  "pattern": "curl",
+  "setup": "Dumbbells at the sides, elbows by the ribs.",
+  "cues": [
+   "Curl without swinging",
+   "Squeeze at the top",
+   "Lower slowly"
+  ],
+  "mistake": "Swinging the hips.",
+  "alts": [
+   "EZ-bar curl",
+   "Hammer curl"
+  ],
+  "q": "Dumbbell curl"
+ },
+ "bwalk": {
+  "name": "Band walk",
+  "muscles": [
+   "glutes",
+   "abductors"
+  ],
+  "pattern": "lunge",
+  "setup": "Band just above the knees, quarter squat, feet hip-width.",
+  "cues": [
+   "Small steps sideways, keep tension on the band",
+   "Stay low the whole way",
+   "Toes forward"
+  ],
+  "mistake": "Standing up between steps.",
+  "alts": [
+   "Hip abduction",
+   "Clamshell"
+  ],
+  "q": "Lateral band walk"
+ },
+ "dbfp": {
+  "name": "DB floor press",
+  "muscles": [
+   "chest",
+   "triceps",
+   "front delts"
+  ],
+  "pattern": "bench",
+  "setup": "On the floor, knees bent, dumbbells over the chest.",
+  "cues": [
+   "Lower until the upper arms touch the floor",
+   "Pause, then press",
+   "Elbows at 45°"
+  ],
+  "mistake": "Bouncing the elbows off the floor.",
+  "alts": [
+   "DB bench press",
+   "Incline push-up"
+  ],
+  "q": "Dumbbell floor press"
+ },
+ "bird": {
+  "name": "Bird dog",
+  "muscles": [
+   "core",
+   "glutes",
+   "back"
+  ],
+  "pattern": "plank",
+  "setup": "Hands under shoulders, knees under hips.",
+  "cues": [
+   "Reach the opposite arm and leg out long",
+   "Hips stay level — a cup of water on the lower back wouldn't spill",
+   "Slow back in"
+  ],
+  "mistake": "Arching the back as the leg lifts.",
+  "alts": [
+   "Dead bug",
+   "Plank"
+  ],
+  "q": "Bird dog exercise"
  }
 }
