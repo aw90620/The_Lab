@@ -25,7 +25,8 @@ fun runInfo(s: Settings, def: DayDef, week: Int): RunInfo? {
         val b = Running.bands(cur, hr)
         val session = def.runByWeek.getOrNull(week - 1) ?: ""
         return when (run) {
-            "EASY" -> RunInfo("Easy run · $session", "Full sentences. 5 km pace + 80–110 s/km. If HR drifts over ${b.easyHrMax}, slow down or walk.",
+            "EASY" -> if (!plan.paces) { val z = Running.zone2(hr); RunInfo("Easy · $session", "Talking pace the whole way. Heart rate ${z.first}–${z.second}; run, walk, bike or cross-trainer — the minutes count.", listOf("${z.first}–${z.second}" to "bpm"), def.runWarmup) }
+                else RunInfo("Easy run · $session", "Full sentences. 5 km pace + 80–110 s/km. If HR drifts over ${b.easyHrMax}, slow down or walk.",
                 listOf(Running.paceRange(b.easyPace) to "easy pace", "< ${b.easyHrMax}" to "bpm"), def.runWarmup)
             else -> RunInfo("Hard run", session + ". Hit the target rep times; don't run rep 1 faster than target.", band = b.intervalPace, repKm = repKmOf(session), repSec = repSecOf(session), hard = true,
                 stats = listOf(Running.paceRange(b.intervalPace) to "interval pace", "${b.intervalHr.first}–${b.intervalHr.last}" to "bpm by end of rep", Running.paceRange(b.thresholdPace) to "threshold pace", "${b.thresholdHr.first}–${b.thresholdHr.last}" to "threshold bpm"), warmup = def.runWarmup)
